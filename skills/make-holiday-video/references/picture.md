@@ -29,7 +29,7 @@ After two tries, offer to work with what there is, or to draw a room. Never make
 `start.py draw OCCASION WORK` draws a living room, or with `--room porch` a yard, in the holiday's colors, with its places already marked. It looks like a picture book, not a photo; say so.
 
 ## Marking places on their picture
-Look at the picture at full size and write `WORK/scene.json`: `version`, `title`, `occasion`, `picture`, `size`, and `regions`, with ids in plain words because guests read them ("sofa", "window", "bookcase"). Mark at least one `object` to hide behind and the `sky` or window. Region types: `engine.md`. `holiday.py suggest` gives first guesses, `holiday.py look` draws a grid of fractions over the picture, and `holiday.py look --regions` shows what you marked. Add where characters may stand, which `plan` reads:
+`picture` has written a first `WORK/scene.json`. Look at the picture at full size and add `title`, `occasion` and `regions`, with ids in plain words because guests read them ("sofa", "window", "bookcase"). Mark at least one `object` to hide behind and the `sky` or window. Region types: `engine.md`. `holiday.py suggest` gives first guesses, often wrong ones; `holiday.py look` draws a grid of fractions over the picture, and `holiday.py look --regions` shows what you marked. Add where characters may stand, which `plan` reads:
 
 ```json
 "notes": {"seats": [[0.33, 0.93]], "walk": [[-0.1, 0.97], [1.1, 0.97]], "air": [[-0.1, 0.3], [1.1, 0.22]]}

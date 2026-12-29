@@ -28,16 +28,16 @@
  ],
  "surprises": [
   {"do": "peek", "who": "pet", "or": "cat", "say": "{who} looks over the top of the {behind}"},
-  {"do": "fly", "who": "bat", "say": "{who} flies across the room"},
+  {"do": "fly", "who": "bat", "say": "{who} flies across"},
   {"do": "wave", "who": "ghost", "say": "{who} waves hello"},
   {"do": "shooting-star", "say": "A shooting star crosses the sky"},
-  {"do": "sit", "who": "pumpkin", "say": "{who} turns up on the floor"},
+  {"do": "sit", "who": "pumpkin", "say": "{who} turns up"},
   {"do": "giant", "who": "pet", "or": "gray cat", "say": "A giant {who} appears in the {where}"},
   {"do": "walk", "who": "pet", "or": "fox", "say": "{who} walks across the front"},
   {"do": "leaves", "say": "Autumn leaves blow through"},
   {"do": "peek", "who": "ghost", "say": "{who} peeks out from behind the {behind}"},
   {"do": "sit", "who": "owl", "say": "{who} sits and looks around"},
-  {"do": "fly", "who": "ghost", "say": "{who} floats across the room"},
+  {"do": "fly", "who": "ghost", "say": "{who} floats across"},
   {"do": "peek", "who": "mouse", "say": "{who} peeks over the {behind}"},
   {"do": "message", "say": "The sign says: Boo!"}
  ]

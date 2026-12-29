@@ -24,7 +24,8 @@ class Ideas(unittest.TestCase):
         s.assertGreaterEqual(len(ALL), 20)
         for o in ALL:
             with s.subTest(o):
-                d = start.occasion(o); s.assertEqual(d['id'], o); s.assertEqual(len(d['rooms']), 3); s.assertGreaterEqual(len(d['surprises']), 10); s.assertTrue(d['care'])
+                d = start.occasion(o); s.assertEqual(d['id'], o); s.assertEqual(len(d['rooms']), 3); s.assertGreaterEqual(len(d['surprises']), 10); s.assertTrue(d['care']); s.assertIn(d['bed'], ('fire', 'embers', 'rain', 'wind', 'crickets', 'waves', 'bells'))      # never silent
+                s.assertNotRegex(json.dumps(d['surprises']), 'floor|room')      # it may be a garden
                 s.assertIn(d['draw']['palette'], draw.PALETTES); s.assertIn(d['draw']['room'], draw.ROOMS); s.assertLessEqual(set(d['draw']['props']), set(draw.PROPS))
                 for e in d['surprises']:
                     who = e.get('or') if e.get('who') == 'pet' else e.get('who')
@@ -76,6 +77,15 @@ class Show(unittest.TestCase):
 
     def test_countdown(s): d = s.make('new-year', '--countdown'); s.assertFalse([n for n in s.check(d) if 'competes' in n or 'Quiet for more' in n]); s.assertEqual(d['countdown']['zero_at'], '10:00'); s.assertEqual(d['repeat_to'], d['loop'])
 
+    def test_one_more_character(s):
+        s.make('birthday'); code, out = run('character', 'owl', s.w, '--wearing', 'glasses'); s.assertEqual(code, 0, out); d = json.loads((s.w / 'scene.json').read_text()); s.assertTrue((s.w / 'owl-with-glasses.png').exists())
+        d['events'][0].update(who='owl-with-glasses'); s.check(d); code, out = run('character', 'unicorn', s.w); s.assertEqual(code, 1); s.assertIn('owl', out); s.assertEqual(run('character', 'balloon', s.w, '--wearing', 'hat')[0], 1)
+
+    def test_tall_things_are_looked_around(s):
+        Image.new('RGB', (1920, 1080), '#456').save(s.w / 'room.png'); (s.w / 'scene.json').write_text(json.dumps({'picture': 'room.png', 'regions': [{'id': 'tree', 'type': 'object', 'box': [0, 0, .3, .9]}, {'id': 'sky', 'type': 'sky', 'box': [.3, 0, 1, .4]}]}))
+        code, out = run('plan', 'halloween', s.w); s.assertEqual(code, 0, out); d = json.loads((s.w / 'scene.json').read_text()); s.check(d); e = next(e for e in d['events'] if e['do'] == 'peek'); s.assertEqual(e['side'], 'right'); s.assertIn('around the side of the tree', e['say'])
+
+    def test_saving_test_leaves_nothing(s): code, out = run('ready', s.w, '--folder', s.w); s.assertIn('was saved', out); s.assertEqual(list(s.w.iterdir()), [])
     def test_does_not_overwrite(s): s.make('halloween'); s.assertEqual(run('draw', 'halloween', s.w)[0], 1); s.assertEqual(run('plan', 'halloween', s.w)[0], 1)
     def test_never_inside_the_plugin(s): code, out = run('draw', 'halloween', HERE / 'x'); s.assertEqual(code, 1); s.assertFalse((HERE / 'x').exists())
 
@@ -98,6 +108,7 @@ class Picture(unittest.TestCase):
     def test_trimmed(s):
         code, out = s.send((1536, 1024)); s.assertEqual(code, 0, out); s.assertIn('trimmed', out)
         with Image.open(s.w / 'v/room.png') as im: s.assertAlmostEqual(im.width / im.height, 16 / 9, 2)
+        s.assertEqual(json.loads((s.w / 'v/scene.json').read_text())['size'], '1080p')
     def test_square(s): code, out = s.send((2048, 2048)); s.assertEqual(code, 1); s.assertIn('16:9', out)
     def test_shrunk(s): code, out = s.send((640, 360)); s.assertEqual(code, 1); s.assertIn('download', out)
     def test_not_a_picture(s): (s.w / 'a.png').write_text('hi'); code, out = run('picture', s.w / 'a.png', s.w / 'v'); s.assertEqual(code, 1); s.assertIn('PNG or JPEG', out)

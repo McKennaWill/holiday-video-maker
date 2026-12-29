@@ -4,7 +4,7 @@
  "when": "Dates differ by country: look it up",
  "care": "Families come in every shape, and some people are missing someone. Use the words the family uses, and ask rather than assume a mom or a dad.",
  "font": "classic",
- "bed": "none",
+ "bed": "bells",
  "sky": [
   "petals"
  ],
@@ -30,7 +30,7 @@
   {"do": "peek", "who": "pet", "or": "puppy", "say": "{who} looks over the top of the {behind}"},
   {"do": "petals", "say": "Petals float down"},
   {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
-  {"do": "sit", "who": "present", "say": "{who} appears on the floor"},
+  {"do": "sit", "who": "present", "say": "{who} appears"},
   {"do": "hearts", "say": "Hearts float down"},
   {"do": "walk", "who": "duckling", "say": "{who} walks across the front"},
   {"do": "fly", "who": "robin", "say": "{who} flies across"},

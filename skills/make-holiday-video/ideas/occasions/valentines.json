@@ -29,14 +29,14 @@
  "surprises": [
   {"do": "hearts", "say": "Hearts float down"},
   {"do": "peek", "who": "pet", "or": "cat", "say": "{who} looks over the top of the {behind}"},
-  {"do": "fly", "who": "dove", "say": "{who} flies across the room"},
+  {"do": "fly", "who": "dove", "say": "{who} flies across"},
   {"do": "sit", "who": "pet", "or": "teddy", "say": "{who} sits and looks around"},
   {"do": "petals", "say": "Rose petals float down"},
   {"do": "fly", "who": "balloon", "say": "{who} floats across"},
   {"do": "walk", "who": "pet", "or": "puppy", "say": "{who} walks across the front"},
-  {"do": "sit", "who": "present", "say": "{who} appears on the floor"},
+  {"do": "sit", "who": "present", "say": "{who} appears"},
   {"do": "shooting-star", "say": "A shooting star crosses the sky"},
-  {"do": "fly", "who": "butterfly", "say": "{who} flutters across the room"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
   {"do": "wave", "who": "pet", "or": "bunny", "say": "{who} waves hello"},
   {"do": "peek", "who": "mouse", "say": "{who} peeks over the {behind}"},
   {"do": "message", "say": "The sign says: I love you"}

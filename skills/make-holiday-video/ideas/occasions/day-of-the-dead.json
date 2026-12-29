@@ -29,16 +29,16 @@
  ],
  "surprises": [
   {"do": "petals", "say": "Marigold petals float down"},
-  {"do": "fly", "who": "butterfly", "say": "{who} flutters across the room"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
   {"do": "peek", "who": "pet", "or": "cat", "say": "{who} looks over the top of the {behind}"},
   {"do": "shooting-star", "say": "A shooting star crosses the sky"},
-  {"do": "fly", "who": "dove", "say": "{who} flies across the room"},
+  {"do": "fly", "who": "dove", "say": "{who} flies across"},
   {"do": "sit", "who": "pet", "or": "puppy", "say": "{who} sits and looks around"},
   {"do": "leaves", "say": "Leaves blow through"},
-  {"do": "fly", "who": "robin", "say": "{who} flies across the room"},
+  {"do": "fly", "who": "robin", "say": "{who} flies across"},
   {"do": "sit", "who": "owl", "say": "{who} sits and looks around"},
   {"do": "walk", "who": "pet", "or": "fox", "say": "{who} walks across the front"},
-  {"do": "fly", "who": "lantern", "say": "{who} floats across the room"},
+  {"do": "fly", "who": "lantern", "say": "{who} floats across"},
   {"do": "peek", "who": "pet", "or": "bunny", "say": "{who} peeks over the {behind}"},
   {"do": "message", "say": "The sign says: We remember you"}
  ]

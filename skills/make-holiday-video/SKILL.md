@@ -12,7 +12,7 @@ The person says one sentence, answers at most five questions, approves one previ
 **The rule that matters most: anything that needs the person happens before they approve the preview. After that, ask nothing.**
 
 ## 1. Can it be made here?
-Run `python3 SKILL/ideas/start.py ready WORK` first. Fix what it names yourself where you can. If this place cannot run commands, or a big file cannot reach the person from here, say so now, kindly, and tell them where it works: `references/where-it-runs.md`. Do not interview someone for a video you cannot give them.
+Run `python3 SKILL/ideas/start.py ready WORK --folder HOME` first. It also tries saving a big file where the finished video will go. Fix what it names yourself where you can. If this place cannot run commands, or a big file cannot reach the person from here, say so now, kindly, and tell them where it works: `references/where-it-runs.md`. Do not interview someone for a video you cannot give them.
 
 ## 2. Look for last time
 If `HOME/profile.json` exists, offer it back in one line ("Same pets as last time, and the joke about the socks?") and skip what it answers. See `references/profile.md`.
@@ -37,17 +37,18 @@ Read `references/picture.md`: how to give them the words to paste, how to send i
 ## 5. The show
 1. Add pets to `cutouts` first, so the plan uses them.
 2. `start.py plan OCCASION WORK` (`--quiz` leaves two pauses for QR codes, so ignore the note about quiet until the codes are in; `--countdown` for midnight) writes a full show.
-3. Make it theirs: change two or three surprises, and the messages on the sign, to their jokes and traditions. `say` must describe only what is seen.
-4. Run the video maker's commands from `WORK`: `python3 SKILL/scripts/holiday.py check`, then `still` at two or three moments of each surprise (someone peeking also ducks and blinks). Everything it can do: `references/engine.md`.
-5. Look at every still as a guest on a sofa would. Fix sizes, places and light before the person sees anything.
+3. Make it theirs: change two or three surprises, and the messages on the sign, to their jokes and traditions. `start.py character owl WORK --wearing glasses` draws one more character; any wrong name lists them all. `say` must describe only what is seen.
+4. Size: leave 4K, or set `"size": "1080p"` when `ready` or `picture` advises it or the file must be sent in a chat.
+5. Run the video maker's commands from `WORK`: `python3 SKILL/scripts/holiday.py check`, then `still` at two or three moments of each surprise (someone peeking also ducks and blinks). Everything it can do: `references/engine.md`.
+6. Look at every still as a guest on a sofa would. Fix sizes, places and light before the person sees anything.
 
 ## 6. The extras
-If they want a quiz, QR codes or a vote, follow the `party-pack` skill next to this one (`SKILL/../party-pack/SKILL.md`), steps 1 to 6, now. Its question about names is already answered: put every real person named so far in `private.names`, and any town or street in `places`. Then run `check` again.
+If they want a quiz, QR codes or a vote, follow the `party-pack` skill next to this one (`SKILL/../party-pack/SKILL.md`), steps 1 to 6, now. Its question about names is already answered: put every real person named so far in `private.names`, and any town or street in `places`. Votes: use its default and do not ask for a phone number or email. Then run `check` again.
 
 If a YouTube upload is wanted, have them do the one-time phone check now (`references/tv.md`).
 
 ## 7. One preview, one yes
-Run `preview`. Show: the room, a picture of each surprise with its time, and the short film with sound. Say that you cannot hear, so please listen once. Say in one line which names are kept off guests' pages, how long the making takes, and where the file will be. Ask one question: **"Shall I make it?"** with "Yes, make it" and "Change something". Fix and show again as often as they like; it costs minutes, not hours.
+Run `preview`. Show: the room, a picture of each surprise with its time, and the short film with sound. Say that you cannot hear, so please listen once. Say in one line each: which names are on the sign and which are kept off guests' pages; that it runs 30 minutes, ten minutes of surprises three times over (or its real length), and can repeat all evening; how long the making takes; and where the file will be. Ask one question: **"Shall I make it?"** with "Yes, make it" and "Change something". Fix and show again as often as they like; it costs minutes, not hours.
 
 ## 8. Make it, check it, hand it over
 No more questions.

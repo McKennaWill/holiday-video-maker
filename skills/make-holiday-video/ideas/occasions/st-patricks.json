@@ -29,10 +29,10 @@
  "surprises": [
   {"do": "peek", "who": "pet", "or": "fox", "say": "{who} looks over the top of the {behind}"},
   {"do": "walk", "who": "lamb", "say": "{who} walks across the front"},
-  {"do": "fly", "who": "butterfly", "say": "{who} flutters across the room"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
   {"do": "shooting-star", "say": "A shooting star crosses the sky"},
   {"do": "sit", "who": "pet", "or": "puppy", "say": "{who} sits and looks around"},
-  {"do": "fly", "who": "robin", "say": "{who} flies across the room"},
+  {"do": "fly", "who": "robin", "say": "{who} flies across"},
   {"do": "peek", "who": "pet", "or": "bunny", "say": "{who} peeks over the {behind}"},
   {"do": "leaves", "say": "Green leaves blow through"},
   {"do": "fly", "who": "balloon", "say": "{who} floats across"},

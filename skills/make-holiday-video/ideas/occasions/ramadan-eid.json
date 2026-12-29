@@ -5,7 +5,7 @@
  "care": "Lanterns, crescent moon, dates and family are welcome. Never show prophets, and never put moving things over Quran text or a mosque's prayer hall. During Ramadan keep food messages for after sunset. Some families prefer no dogs or no music: ask, do not assume. There are two Eids: ask which.",
  "ask": "Is this for Ramadan evenings, Eid al-Fitr or Eid al-Adha? And would you like music, or no music?",
  "font": "classic",
- "bed": "none",
+ "bed": "fire",
  "sky": [
   "stars"
  ],
@@ -29,14 +29,14 @@
  ],
  "surprises": [
   {"do": "shooting-star", "say": "A shooting star crosses the sky"},
-  {"do": "fly", "who": "lantern", "say": "{who} floats across the room"},
+  {"do": "fly", "who": "lantern", "say": "{who} floats across"},
   {"do": "peek", "who": "pet", "or": "cat", "say": "{who} looks over the top of the {behind}"},
-  {"do": "fly", "who": "dove", "say": "{who} flies across the room"},
-  {"do": "sit", "who": "present", "say": "{who} appears on the floor"},
+  {"do": "fly", "who": "dove", "say": "{who} flies across"},
+  {"do": "sit", "who": "present", "say": "{who} appears"},
   {"do": "petals", "say": "Petals float down"},
   {"do": "fly", "who": "balloon", "say": "{who} floats across"},
   {"do": "walk", "who": "pet", "or": "lamb", "say": "{who} walks across the front"},
-  {"do": "fly", "who": "butterfly", "say": "{who} flutters across the room"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
   {"do": "sit", "who": "owl", "say": "{who} sits and looks around"},
   {"do": "dance", "say": "The string lights dance"},
   {"do": "peek", "who": "pet", "or": "bunny", "say": "{who} peeks over the {behind}"},

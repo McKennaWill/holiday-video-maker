@@ -27,15 +27,15 @@
   {"name": "Window on the city", "why": "Family tea, with the moon over the roofs.", "words": "A cozy living room at night with a very wide window over a city, a large full moon, a sofa in front, a tray of mooncakes and tea, paper lanterns"}
  ],
  "surprises": [
-  {"do": "fly", "who": "lantern", "say": "{who} floats across the room"},
+  {"do": "fly", "who": "lantern", "say": "{who} floats across"},
   {"do": "peek", "who": "pet", "or": "bunny", "say": "{who} looks over the top of the {behind}"},
   {"do": "shooting-star", "say": "A shooting star crosses the sky"},
   {"do": "walk", "who": "pet", "or": "cat", "say": "{who} walks across the front"},
   {"do": "giant", "who": "bunny", "say": "A giant {who} appears in the {where}"},
   {"do": "petals", "say": "Petals float down"},
   {"do": "sit", "who": "owl", "say": "{who} sits and looks around"},
-  {"do": "fly", "who": "butterfly", "say": "{who} flutters across the room"},
-  {"do": "fly", "who": "goldfish", "say": "{who} floats across the room"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
+  {"do": "fly", "who": "goldfish", "say": "{who} floats across"},
   {"do": "leaves", "say": "Autumn leaves blow through"},
   {"do": "wave", "who": "pet", "or": "bunny", "say": "{who} waves hello"},
   {"do": "peek", "who": "mouse", "say": "{who} peeks over the {behind}"},

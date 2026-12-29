@@ -4,7 +4,7 @@
  "when": "Any day",
  "care": "Keep everything slow, soft and quiet. The baby's photo stays untouched in a frame, and the name, birth date and weight stay off pages guests open. Ask before sharing any photo by link. Not every arrival is simple: follow their mood.",
  "font": "whimsical",
- "bed": "none",
+ "bed": "bells",
  "sky": [
   "stars"
  ],
@@ -33,11 +33,11 @@
   {"do": "sit", "who": "teddy", "say": "{who} sits and looks around"},
   {"do": "shooting-star", "say": "A shooting star crosses the sky"},
   {"do": "walk", "who": "duckling", "say": "{who} walks across the front"},
-  {"do": "fly", "who": "butterfly", "say": "{who} flutters across the room"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
   {"do": "sit", "who": "lamb", "say": "{who} sits and looks around"},
   {"do": "hearts", "say": "Hearts float down"},
   {"do": "peek", "who": "pet", "or": "cat", "say": "{who} peeks over the {behind}"},
-  {"do": "fly", "who": "dove", "say": "{who} flies across the room"},
+  {"do": "fly", "who": "dove", "say": "{who} flies across"},
   {"do": "sit", "who": "owl", "say": "{who} sits and looks around"},
   {"do": "wave", "who": "pet", "or": "teddy", "say": "{who} waves hello"},
   {"do": "message", "say": "The sign says: Shhh"}

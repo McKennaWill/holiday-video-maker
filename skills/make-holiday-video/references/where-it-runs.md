@@ -16,7 +16,7 @@ Making a video takes Python, ffmpeg (the video maker fetches it if it is missing
 > "I can plan your video here, but making it takes a stronger place than this chat. Open the Claude app on your computer, choose Cowork, connect a folder, and say the same sentence. I'll take it from there."
 
 ## Before a long job
-Write a 100 MB test file to the folder the finished video will go to, check its size, and delete it. If it fails, solve it before the interview. Afterwards compare the size of the finished copy.
+`ready WORK --folder PATH` saves a 100 MB test file where the finished video will go, checks it, and removes it. If that fails, solve it before the interview. Afterwards compare the size of the finished copy.
 
 ## Adding it
 **Customize > Plugins > Add**, then either **Add marketplace** and the repository's link, then **Install**; or **Upload plugin** and the single file (`holiday-video-maker.plugin`). In Claude Code: `/plugin install holiday-video-maker --marketplace OWNER/REPOSITORY` (older versions: `/plugin marketplace add LINK`, then `/plugin install holiday-video-maker@holiday-video-maker`); for one session from the file: `claude --plugin-dir FILE` (rename it to end in `.zip`).

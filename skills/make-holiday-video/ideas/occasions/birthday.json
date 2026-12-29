@@ -4,7 +4,7 @@
  "when": "Any day",
  "care": "Ask before showing an age. A first name on the video is fine if they say so, but keep it off the pages guests open.",
  "font": "whimsical",
- "bed": "none",
+ "bed": "fire",
  "sky": [
   "stars"
  ],
@@ -31,7 +31,7 @@
   {"do": "confetti", "say": "Confetti falls"},
   {"do": "peek", "who": "pet", "or": "puppy", "say": "{who} looks over the top of the {behind}"},
   {"do": "fly", "who": "balloon", "say": "{who} floats across"},
-  {"do": "sit", "who": "present", "say": "{who} appears on the floor"},
+  {"do": "sit", "who": "present", "say": "{who} appears"},
   {"do": "walk", "who": "pet", "or": "penguin", "say": "{who} walks across the front"},
   {"do": "wave", "who": "teddy", "say": "{who} waves hello"},
   {"do": "shooting-star", "say": "A shooting star crosses the sky"},

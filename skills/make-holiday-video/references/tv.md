@@ -24,7 +24,7 @@ Before the preview is approved, once: *"Open **youtube.com/verify** on a compute
 
 Anyone who has the link can pass it on. Do not put real names or your address in the title. A song you do not own may get the video muted or blocked.
 
-**Automatic upload is left out on purpose.** Each family would need its own Google developer project, a consent screen and saved keys: longer and harder than the five clicks above, and Google ends the sign-in after 7 days while such a project is in "Testing". Do not offer it.
+**Do not offer automatic upload.** A helper exists for someone who asks for it by name (last section of `engine.md`), and its sign-in must be done before the preview is approved. But each family would need its own Google developer project, a consent screen and saved keys: longer and harder than the five clicks above, and Google ends the sign-in after 7 days while such a project is in "Testing".
 
 ## From a phone or computer
 > **Google TV or Chromecast:** in Chrome on the computer, press Ctrl+O (Command+O on a Mac) and open the video. Then the three-dot menu, **Cast, save, and share**, **Cast**, and your TV.

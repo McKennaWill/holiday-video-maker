@@ -29,14 +29,14 @@
   {"name": "Blossom room", "why": "Calm, with flowers and kumquats.", "words": "A bright modern living room at dusk for Lunar New Year, a large vase of pink peach blossom, a small kumquat tree, red and gold cushions on a sofa in front, a wide window with a city view"}
  ],
  "surprises": [
-  {"do": "fly", "who": "dragon", "say": "{who} flies across the room"},
+  {"do": "fly", "who": "dragon", "say": "{who} flies across"},
   {"do": "peek", "who": "pet", "or": "cat", "say": "{who} looks over the top of the {behind}"},
   {"do": "petals", "say": "Blossom petals float down"},
   {"do": "fireworks", "say": "Fireworks light up the sky"},
   {"do": "sit", "who": "pet", "or": "bunny", "say": "{who} sits and looks around"},
-  {"do": "fly", "who": "lantern", "say": "{who} floats across the room"},
+  {"do": "fly", "who": "lantern", "say": "{who} floats across"},
   {"do": "walk", "who": "pet", "or": "puppy", "say": "{who} walks across the front"},
-  {"do": "fly", "who": "goldfish", "say": "{who} floats across the room"},
+  {"do": "fly", "who": "goldfish", "say": "{who} floats across"},
   {"do": "shooting-star", "say": "A shooting star crosses the sky"},
   {"do": "peek", "who": "mouse", "say": "{who} peeks over the {behind}"},
   {"do": "giant", "who": "dragon", "say": "A giant {who} appears in the {where}"},

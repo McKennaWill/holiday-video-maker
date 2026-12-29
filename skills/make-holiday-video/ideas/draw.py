@@ -89,24 +89,23 @@ CREATURES = {   # body, belly, ears, tail or extra, size in the room (part of th
     'lamb':      ('a little lamb', '#f4efe6', '#ffffff', 'lamb', .21),
     'penguin':   ('a penguin', '#2f3a4d', '#ffffff', 'penguin', .22),
     'owl':       ('an owl', '#7b5a43', '#e2c9a2', 'owl', .19),
-    'robin':     ('a robin', '#76614f', '#e0632f', 'bird', .16),
     'duckling':  ('a duckling', '#f3cf4a', '#fbe58c', 'bird', .16),
-    'dove':      ('a white dove', '#eef0f4', '#ffffff', 'bird', .17),
     'turkey':    ('a turkey', '#7a4a2c', '#b47a47', 'turkey', .25),
 }
 THINGS = {
-    'ghost': ('a friendly ghost', .26), 'bat': ('a little bat', .13), 'snowman': ('a snowman', .30), 'butterfly': ('a butterfly', .13),
+    'robin': ('a robin', .12), 'dove': ('a white dove', .14), 'glasses': ('a pair of glasses', .07), 'ghost': ('a friendly ghost', .26), 'bat': ('a little bat', .13), 'snowman': ('a snowman', .30), 'butterfly': ('a butterfly', .13),
     'balloon': ('a red balloon', .22), 'lantern': ('a glowing paper lantern', .20), 'dragon': ('a paper dragon', .24), 'ball': ('a bouncing ball', .10),
     'present': ('a wrapped present', .16), 'pumpkin': ('a smiling pumpkin', .18), 'goldfish': ('an orange goldfish balloon', .15), 'bee': ('a bumblebee', .11),
 }
-KIND = {'ghost': 'drawing', 'snowman': 'drawing', 'dragon': 'drawing', 'balloon': 'thing', 'lantern': 'thing', 'ball': 'thing', 'present': 'thing', 'pumpkin': 'thing', 'goldfish': 'toy', 'teddy': 'toy'}
+KIND = {'glasses': 'thing', 'ghost': 'drawing', 'snowman': 'drawing', 'dragon': 'drawing', 'balloon': 'thing', 'lantern': 'thing', 'ball': 'thing', 'present': 'thing', 'pumpkin': 'thing', 'goldfish': 'toy', 'teddy': 'toy'}
 
 
-def character(name):
-    """(picture, what scene.json needs to know about it)."""
+def character(name, wearing=None):
+    """(picture, what scene.json needs to know about it). wearing: glasses or hat."""
     n = 1600; p = Paper(n, n); meta = {'id': name.replace(' ', '-'), 'file': name.replace(' ', '-') + '.png', 'kind': KIND.get(name, 'drawing'), 'faces': 'front'}
     if name in CREATURES: meta['name'], *look, meta['size'] = CREATURES[name]; meta |= creature(p, *look)
     else: meta['name'], meta['size'] = THINGS[name]; meta |= globals()['_' + name](p) or {}
+    if wearing and 'eyes' in meta: globals()['_wear_' + wearing](p, *meta['eyes']); meta['id'] += '-with-' + wearing; meta['file'] = meta['id'] + '.png'; meta['name'] += {'glasses': ' with glasses', 'hat': ' in a party hat'}[wearing]
     box = p.im.getbbox(); im = p.im.crop(box); w, h = im.size       # trim, and keep the eyes in the right place
     fit = lambda x, y: [round((x * n - box[0]) / w, 3), round((y * n - box[1]) / h, 3)]
     for k in ('eyes', 'ears'):
@@ -185,6 +184,34 @@ def creature(p, body, belly, ears, *_):
         p.oval(.365, .72, .05, .12, (light, body), turn=14)
         p.oval(.71, .6, .048, .13, (light, body), turn=38); p.disc(.785, .505, .05, light); meta['arm'] = [[.65, .67], [.79, .5]]
     return meta
+
+
+def _frames(p, a, b, y, r):
+    for x in (a, b): p.disc(x, y, r, '#dff1ff', alpha=.35); p.line([(x + r * math.cos(t), y + r * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 40)], r * .24, '#d8433f')
+    p.line([(a + r, y - r * .2), ((a + b) / 2, y - r * .45), (b - r, y - r * .2)], r * .22, '#d8433f')
+
+
+def _wear_glasses(p, a, b): _frames(p, a[0], b[0], a[1], min(max(a[2] * 1.45, .05), (b[0] - a[0]) * .44))
+
+
+def _wear_hat(p, a, b):
+    x, y = (a[0] + b[0]) / 2, a[1] - .13; p.poly([(x - .085, y), (x + .085, y), (x, y - .2)], ('#f2c14e', '#e2606a')); p.disc(x, max(.03, y - .2), .025, '#5aa0dc')
+    for dx, dy in ((-.03, -.04), (.03, -.05), (0, -.11)): p.disc(x + dx, y + dy, .013, '#ffffff')
+
+
+def _glasses(p):
+    _frames(p, .3, .7, .5, .15)
+    for s in (-1, 1): p.line([(.5 + s * .35, .47), (.5 + s * .46, .42)], .035, '#d8433f')
+
+
+def _bird(p, body, wing, belly, beak):
+    p.poly([(.72, .55), (.97, .47), (.95, .6), (.74, .63)], wing); p.poly([(.5, .48), (.56, .12), (.72, .05), (.7, .3), (.66, .52)], (mix(wing, '#ffffff', .15), wing), soft=True)
+    p.oval(.5, .58, .28, .13, (body, mix(body, '#000000', .12)), turn=-4); p.oval(.4, .63, .17, .085, belly); p.disc(.25, .5, .115, body); p.poly([(.15, .48), (.15, .54), (.05, .52)], beak)
+    p.poly([(.42, .52), (.36, .84), (.5, .93), (.6, .74), (.62, .55)], (wing, mix(wing, '#000000', .2)), soft=True); p.disc(.22, .475, .02, '#1d1820'); p.disc(.214, .468, .007, '#ffffff'); return {'faces': 'left'}
+
+
+def _robin(p): return _bird(p, '#8a7360', '#6b5746', '#e8692f', '#d9a441')
+def _dove(p): return _bird(p, '#f4f5f8', '#dfe3ec', '#ffffff', '#e8a25a')
 
 
 def _ghost(p):
@@ -350,16 +377,16 @@ def _den(p, look, regions):
     for a, b in ((.44, .578), (.582, .72)): p.box(a, .765, b, .83, (mix(sofa, '#ffffff', .16), dim(sofa, .12)), r=.018); p.box(a + .004, .655, b - .004, .77, (mix(sofa, '#ffffff', .07), dim(sofa, .1)), r=.025)
     p.box(.39, .705, .443, .885, (mix(sofa, '#ffffff', .12), dim(sofa, .3)), r=.03); p.box(.717, .705, .77, .885, (mix(sofa, '#ffffff', .12), dim(sofa, .3)), r=.03); p.box(.42, .825, .74, .882, dim(sofa, .32), r=.01)
     p.box(.475, .7, .525, .782, mix(wall, trim, .55), r=.018)
-    p.box(.855, .7, .955, .722, mix(floor, trim, .25), r=.006); p.box(.868, .72, .877, .9, dim(floor, .2)); p.box(.933, .72, .942, .9, dim(floor, .2)); p.box(.862, .8, .948, .812, dim(floor, .1))
-    p.disc(.905, .54, .24, '#ffd58a', blur=.08, alpha=.3); p.box(.901, .6, .909, .7, dim(trim, .5)); p.oval(.905, .697, .024, .012, dim(trim, .4)); p.poly([(.879, .5), (.931, .5), (.947, .615), (.863, .615)], ('#ffeab8', '#ffc872'))
+    p.box(.828, .7, .972, .722, mix(floor, trim, .25), r=.006); p.box(.84, .72, .849, .9, dim(floor, .2)); p.box(.951, .72, .96, .9, dim(floor, .2)); p.box(.835, .8, .965, .812, dim(floor, .1))
+    p.disc(.93, .54, .24, '#ffd58a', blur=.08, alpha=.3); p.box(.926, .6, .934, .7, dim(trim, .5)); p.oval(.93, .697, .022, .012, mix(trim, '#8a6a45', .5)); p.poly([(.907, .5), (.953, .5), (.968, .615), (.892, .615)], ('#ffeab8', '#ffc872'))
     # the sign
     p.box(.835, .15, .965, .37, mix(floor, trim, .2), r=.006); p.box(.842, .163, .958, .357, '#23302c')
     regions += [{'id': 'hearth', 'type': 'fire', 'box': [.115, .53, .245, .735], 'style': 'draw'},
                 {'id': 'window', 'type': 'sky', 'box': [X0, Y0, X1, .5], 'front': bars, 'show': []},
                 {'id': 'town', 'type': 'skyline', 'box': [X0 + .004, .445, X1 - .004, Y1 - .004]},
-                {'id': 'lamp', 'type': 'lamp', 'box': [.863, .5, .947, .615]},
+                {'id': 'lamp', 'type': 'lamp', 'box': [.892, .5, .968, .615]},
                 {'id': 'sofa', 'type': 'object', 'polygon': [[.39, .72], [.41, .65], [.42, .64], [.74, .64], [.75, .65], [.77, .72], [.77, .885], [.39, .885]]},
-                {'id': 'side table', 'type': 'object', 'box': [.855, .7, .955, .9]},
+                {'id': 'side table', 'type': 'object', 'box': [.828, .7, .972, .9]},
                 {'id': 'sign', 'type': 'screen', 'corners': [[.842, .163], [.958, .163], [.958, .357], [.842, .357]], 'style': 'chalk'}]
     return {'seats': [[.33, .93], [.82, .95]], 'walk': [[-.1, .97], [1.1, .97]], 'air': [[-.1, .3], [1.1, .22]], 'lights': [[.035, .4], [.08, .44], [.13, .405], [.18, .445], [.23, .405], [.28, .44], [.325, .4]]}
 
@@ -455,17 +482,17 @@ def prop_lanterns(p, kind, look, regions):
 
 
 def prop_flowers(p, kind, look, regions):
-    x, y = (.93, .7) if kind == 'den' else (.6, .77); p.poly([(x - .011, y - .06), (x + .011, y - .06), (x + .014, y), (x - .014, y)], ('#eef3f6', '#a9bac4'))
+    x, y = (.86, .7) if kind == 'den' else (.6, .77); p.poly([(x - .011, y - .06), (x + .011, y - .06), (x + .014, y), (x - .014, y)], ('#eef3f6', '#a9bac4'))
     for i, (dx, dy) in enumerate(((-.022, -.12), (0, -.145), (.022, -.12), (-.011, -.1), (.012, -.1))): p.line([(x, y - .05), (x + dx, y + dy)], .004, '#4f8a4a'); p.disc(x + dx, y + dy, .021, ('#e86a86', '#f4c04f', '#f3eef7', '#c94f7c', '#f08a5d')[i]); p.disc(x + dx, y + dy, .007, '#fbe9a5')
 
 
 def prop_balloons(p, kind, look, regions):
-    x, y = (.795, .69) if kind == 'den' else (.775, .77)
+    x, y = (.755, .71) if kind == 'den' else (.717, .64)      # tied to the arm of the sofa, or the bench
     for dx, dy, c in ((-.018, -.3, '#e2606a'), (.018, -.27, '#5aa0dc'), (0, -.37, '#f2c14e')): p.line([(x, y), (x + dx * .5, y + dy * .5), (x + dx, y + dy + .055)], .003, '#e9e3d8'); p.oval(x + dx, y + dy, .025, .06, (mix(c, '#ffffff', .2), mix(c, '#000000', .15))); p.oval(x + dx - .008, y + dy - .022, .005, .013, '#ffffff', turn=20, alpha=.5)
 
 
 def prop_cake(p, kind, look, regions):
-    x, y = (.895, .7) if kind == 'den' else (.575, .77); p.oval(x, y - .002, .035, .009, '#f5f1ea'); p.box(x - .028, y - .055, x + .028, y - .004, ('#f7d9dd', '#e3a7b1'), r=.008); p.box(x - .028, y - .06, x + .028, y - .042, '#fffaf2', r=.008)
+    x, y = (.861, .7) if kind == 'den' else (.575, .77); p.oval(x, y - .002, .035, .009, '#f5f1ea'); p.box(x - .028, y - .055, x + .028, y - .004, ('#f7d9dd', '#e3a7b1'), r=.008); p.box(x - .028, y - .06, x + .028, y - .042, '#fffaf2', r=.008)
     _flames(p, regions, 'cake candles', [_candle(p, x + d, y - .058, .028, c) for d, c in ((-.016, '#6fb1e0'), (0, '#f2c14e'), (.016, '#7cc08a'))])
 
 

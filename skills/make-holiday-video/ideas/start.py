@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """The easy start: ideas, the starting picture, and a first scene.json for the video maker.
 
-  python3 start.py ready WORK                     can this place make the video, and how long will it take?
+  python3 start.py ready WORK [--folder PATH]      can this place make the video, and can a big file be saved in PATH?
   python3 start.py list                           every occasion there are ideas for
   python3 start.py ideas OCCASION                 its three rooms, with the words for an image maker, and its surprises
   python3 start.py picture FILE WORK              checks the person's picture and saves it as WORK/room.png
   python3 start.py draw OCCASION WORK [--room den|porch]     no picture? draws a room, and writes its scene.json
   python3 start.py plan OCCASION WORK [--quiz] [--countdown] fills scene.json with a whole show
+  python3 start.py character NAME WORK [--wearing glasses|hat] draws one more character, ready to use in a surprise
 
 WORK is the folder for this video, never inside the plugin. Every command ends in ..._OK or ..._PROBLEM.
 """
@@ -55,7 +56,7 @@ def write(work, scene):
 def ready(a):
     work = folder(a.work); bad = []
     boot = tools()
-    if boot and not boot.ready(): bad.append('The drawing tools are not in place yet. See the line above.')
+    if boot and not boot.ready(again=False): bad.append('The drawing tools are not in place yet. See the line above.')
     if sys.version_info < (3, 10): bad.append(f'Python {sys.version.split()[0]} is too old. 3.10 or newer is needed.')
     free = shutil.disk_usage(work).free / 1e9; cores = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count() or 1
     try: ram = os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PHYS_PAGES') / 1e9
@@ -64,6 +65,15 @@ def ready(a):
     print(f'{cores} processors, ' + (f'{ram:.0f} GB of memory, ' if ram else '') + f'{free:.0f} GB free in {work}')
     if free < 15 or (ram and ram < 7) or cores < 4: print('NOTE  This is a small machine. Use "size": "1080p", which still looks good on a TV and is about four times quicker than 4K.')
     print('NOTE  The finished file can be far larger than an ordinary chat hands over (30 MB). Work in a folder the person can open on their own computer, or agree on another way to give it to them first.')
+    if a.folder and not bad:      # the folder the finished video goes to, which may be on another computer
+        t = Path(a.folder) / 'holiday-video-test.tmp'
+        try:
+            with open(t, 'wb') as f:
+                for _ in range(100): f.write(os.urandom(1 << 20))
+            if t.stat().st_size != 100 << 20: bad.append(f'A test file of 100 MB did not arrive whole in {a.folder}. Use another folder.')
+            else: print(f'A test file of 100 MB was saved in {a.folder} and removed again.')
+        except OSError as e: bad.append(f'A test file of 100 MB could not be saved in {a.folder} ({e.strerror}). Is the folder connected, and is the Claude app open on that computer?')
+        finally: t.unlink(missing_ok=True)
     return bad
 
 
@@ -109,6 +119,7 @@ def picture(a):
     elif shape < want / 1.01:
         gone = h - w / want; top = round(gone * .4); im = im.crop((0, top, w, top + round(w / want))); notes.append(f'It is not quite as wide as a TV, so {100 * gone / h:.0f}% was trimmed from the top and bottom. Look at the result.')
     im.save(work / 'room.png'); print(f'Saved {im.width} by {im.height} as {work / "room.png"}')
+    if not (work / 'scene.json').exists(): write(work, {'version': 1, 'picture': 'room.png', 'size': '1080p' if im.width < 1800 else '4k', 'regions': []}); print('A first scene.json is there too, with no places marked yet.')
     for n in notes: print('NOTE ', n)
     print('Now look at it yourself: is the sofa, bench or table whole? Is there open sky or a window? Any people, writing or logos?')
 
@@ -126,6 +137,17 @@ def draw_room(a):
 
 
 # ---------------------------------------------------------------- a whole show
+def character(a):
+    import draw
+    names = sorted([*draw.CREATURES, *draw.THINGS]); name = a.name.lower().replace('-', ' '); work = folder(a.work, False); path = work / 'scene.json'
+    if name not in names: raise Fix(f'There is no drawing called "{a.name}". Choose from: ' + ', '.join(names) + '.')
+    if not path.is_file(): raise Fix('There is no scene.json here yet. Make the room first.')
+    im, meta = draw.character(name, a.wearing); s = json.loads(path.read_text(encoding='utf-8'))
+    if a.wearing and 'eyes' not in meta: raise Fix(f'{meta["name"][:1].upper() + meta["name"][1:]} has no face to put that on.')
+    im.save(work / meta['file']); s['cutouts'] = [c for c in s.get('cutouts', []) if c.get('id') != meta['id']] + [meta]; write(work, s)
+    print(f'Ready: use "who": "{meta["id"]}" in a surprise. It is called "{meta["name"]}".')
+
+
 def stamp(t): return f'{int(t) // 60}:{int(t) % 60:02d}'
 
 
@@ -161,7 +183,9 @@ def plan(a):
             if do == 'peek' and c.get('size') and wide: e['size'] = round(min(.34, c['size'] * 1.3), 3)      # only the head shows, so it needs to be larger
             e['who'] = c['id']; words['who'] = c.get('name', c['id'])
         if do == 'peek':
-            n = mark['hide']; mark['hide'] += 1; e['behind'] = b = hide[n % len(hide)]; x0, y0, x1, _ = size[b]; e['place'] = [round(x0 + (x1 - x0) * (.5, .28, .72)[n // len(hide) % 3], 3), y0]
+            n = mark['hide']; mark['hide'] += 1; e['behind'] = b = hide[n % len(hide)]; x0, y0, x1, _ = size[b];
+            if y0 < .14: e['side'] = 'right' if x0 + x1 < 1 else 'left'      # its top is at the edge of the picture: look around it instead
+            else: e['place'] = [round(x0 + (x1 - x0) * (.5, .28, .72)[n // len(hide) % 3], 3), y0]
             if not wide: e['size'] = round((x1 - x0) * .9, 3)
             words['behind'] = re.sub(r'[-_ ]*\d+$', '', e['behind']).replace('-', ' ')
         if do in ('sit', 'wave'): e['place'] = seats[mark['seat'] % len(seats)]; mark['seat'] += 1
@@ -174,6 +198,7 @@ def plan(a):
         words['where'] = re.sub(r'[-_ ]*\d+$', '', e.get('where', '')).replace('-', ' ')
         who = words.get('who', ''); text = idea['say']
         if text.startswith('A giant {who}'): words['who'] = re.sub(r'^(a|an|the) ', '', who)
+        if 'side' in e: text = re.sub(r'(looks over the top of|peeks over|peeks out from behind) the', 'looks around the side of the', text)
         say = text.format(**{'who': '', 'behind': '', **words}); e['say'] = say[:1].upper() + say[1:]
         if do == 'message': e['text'] = say.split(': ', 1)[1]
         e['for'] = SLOW.get(do, 16); todo.append(e)
@@ -225,14 +250,15 @@ def spread(todo):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); q = p.add_subparsers(dest='cmd', required=True)
-    c = q.add_parser('ready'); c.add_argument('work'); c.set_defaults(f=ready)
+    c = q.add_parser('ready'); c.add_argument('work'); c.add_argument('--folder'); c.set_defaults(f=ready)
+    c = q.add_parser('character'); c.add_argument('name'); c.add_argument('work'); c.add_argument('--wearing', choices=('glasses', 'hat')); c.set_defaults(f=character)
     q.add_parser('list').set_defaults(f=listing)
     c = q.add_parser('ideas'); c.add_argument('occasion'); c.set_defaults(f=ideas)
     c = q.add_parser('picture'); c.add_argument('file'); c.add_argument('work'); c.set_defaults(f=picture)
     c = q.add_parser('draw'); c.add_argument('occasion'); c.add_argument('work'); c.add_argument('--room', choices=('den', 'porch')); c.add_argument('--again', action='store_true'); c.set_defaults(f=draw_room)
     c = q.add_parser('plan'); c.add_argument('occasion'); c.add_argument('work'); c.add_argument('--quiz', action='store_true'); c.add_argument('--countdown', action='store_true'); c.add_argument('--again', action='store_true'); c.set_defaults(f=plan)
     a = p.parse_args()
-    if a.cmd in ('picture', 'draw', 'plan') and not all(importlib.util.find_spec(m) for m in ('numpy', 'PIL')) and (boot := tools()) and not boot.ready(): print(f'{a.cmd.upper()}_PROBLEM'); return 1
+    if a.cmd in ('picture', 'draw', 'plan', 'character') and not all(importlib.util.find_spec(m) for m in ('numpy', 'PIL')) and (boot := tools()) and not boot.ready(): print(f'{a.cmd.upper()}_PROBLEM'); return 1
     try: bad = a.f(a) or []
     except Fix as e: bad = e.args
     except ImportError as e: bad = [f'{e}. Run: pip install numpy pillow']

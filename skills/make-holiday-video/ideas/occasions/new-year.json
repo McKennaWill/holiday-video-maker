@@ -5,7 +5,7 @@
  "care": "Fireworks and bangs upset many pets, small children and people who have lived through war: the quiet setting is on. Do not assume everyone is drinking.",
  "ask": "Do you want a countdown to midnight? (Recommended: yes. You press play at a set time.)",
  "font": "bold",
- "bed": "none",
+ "bed": "fire",
  "sky": [
   "stars"
  ],
@@ -37,7 +37,7 @@
   {"do": "wave", "who": "pet", "or": "puppy", "say": "{who} waves hello"},
   {"do": "peek", "who": "pet", "or": "mouse", "say": "{who} peeks over the {behind}"},
   {"do": "giant", "who": "pet", "or": "owl", "say": "A giant {who} appears in the {where}"},
-  {"do": "sit", "who": "present", "say": "{who} appears on the floor"},
+  {"do": "sit", "who": "present", "say": "{who} appears"},
   {"do": "dance", "say": "The string lights dance"},
   {"do": "walk", "who": "pet", "or": "fox", "say": "{who} walks across the front"},
   {"do": "message", "say": "The sign says: What a year!"}

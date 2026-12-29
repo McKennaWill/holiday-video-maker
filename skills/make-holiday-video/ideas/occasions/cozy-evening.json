@@ -32,11 +32,11 @@
   {"do": "walk", "who": "pet", "or": "fox", "say": "{who} walks across the front"},
   {"do": "sit", "who": "owl", "say": "{who} sits and looks around"},
   {"do": "peek", "who": "mouse", "say": "{who} peeks over the {behind}"},
-  {"do": "fly", "who": "butterfly", "say": "{who} flutters across the room"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
   {"do": "wave", "who": "pet", "or": "teddy", "say": "{who} waves hello"},
   {"do": "leaves", "say": "Leaves blow through"},
   {"do": "walk", "who": "pet", "or": "puppy", "say": "{who} walks across the front"},
-  {"do": "fly", "who": "lantern", "say": "{who} floats across the room"},
+  {"do": "fly", "who": "lantern", "say": "{who} floats across"},
   {"do": "giant", "who": "pet", "or": "bunny", "say": "A giant {who} appears in the {where}"},
   {"do": "peek", "who": "squirrel", "say": "{who} peeks over the {behind}"},
   {"do": "message", "say": "The sign says: Look closely"}
