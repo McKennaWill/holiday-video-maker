@@ -55,7 +55,7 @@ def test_engine_timeline_gives_surprises_only():
 
 def test_never_answer_cannot_be_something_always_there(work):
     assert "did happen" in problems(work, lambda d: item(d, "r-never").update(
-        options=["Stars in the sky", "An owl hoots on the windowsill", "A witch rides her broom"], answer="Stars in the sky"))
+        options=["Stars in the sky", "A bat flies across the window", "A witch rides her broom"], answer="Stars in the sky"))
 
 
 def test_form_link_is_on_the_page(work):
@@ -87,13 +87,11 @@ def test_header_prose_with_times_is_not_an_event():
     (lambda d: item(d, "f-bat").update(text="A green bat flies"), "green"),
     (lambda d: item(d, "r-broom").update(answer="A bicycle"), "bicycle"),
     (lambda d: item(d, "r-yarn")["options"].append("orange yarn"), "also true"),
-    (lambda d: item(d, "r-never").update(answer="An owl hoots on the windowsill"), "did happen"),
-    (lambda d: item(d, "r-first").update(answer="An owl hoots"), "happened first"),
-    (lambda d: item(d, "r-last").update(answer="The pumpkin winks"), "happened last"),
+    (lambda d: item(d, "r-never").update(answer="A bat flies across the window"), "did happen"),
     (lambda d: item(d, "r-count").update(answer="3"), "2 times"),
     (lambda d: item(d, "r-witch").update(q="Where did the dentist go?"), "question"),
     (lambda d: item(d, "r-witch").update(options=["The moon", "The moon"]), "repeated"),
-    (lambda d: item(d, "f-bat").update(id="f-owl"), "twice"),
+    (lambda d: item(d, "f-bat").update(id="f-spider"), "twice"),
     (lambda d: d.update(find=[x for x in d["find"] if x["level"] == "hard"]), "easy"),
     (lambda d: d.update(recall=[x for x in d["recall"] if x["level"] == "easy"]), "hard"),
 ])
@@ -280,3 +278,88 @@ def test_link_with_an_id_passes_but_a_named_link_does_not(work):
     sheets.check_link(q, URL)
     with pytest.raises(privacy.Leak):
         sheets.check_link(q, "https://fennimore.example.com/quiz")
+
+
+# ---------- order questions and counts in a video that repeats
+
+def order_question(kind, answer):
+    return {"id": "r-order", "level": "hard", "type": kind, "q": f"Which of these happened {kind}?",
+            "options": ["A witch rides her broom", "A bat flies across the window", "An owl hoots"], "answer": answer}
+
+
+def countdown(work):
+    p = work / "scene.json"
+    p.write_text(json.dumps(json.loads(p.read_text()) | {"countdown": {"zero_at": "9:00", "clock": "12:00 AM"}}))
+
+
+@pytest.mark.parametrize("kind", ["first", "last"])
+def test_order_questions_are_refused_when_the_video_repeats(work, kind):
+    found = problems(work, lambda d: d["recall"].append(order_question(kind, "A bat flies across the window")))
+    assert "r-order" in found and "repeats" in found and "countdown" in found
+
+
+@pytest.mark.parametrize("kind,right,wrong", [("first", "A bat flies across the window", "An owl hoots"),
+                                              ("last", "An owl hoots", "A witch rides her broom")])
+def test_order_questions_work_with_a_countdown(work, kind, right, wrong):
+    countdown(work)
+    q = load(work, lambda d: d["recall"].append(order_question(kind, right)))
+    assert not [p for p in Q.check(q) if p.startswith("r-order")]
+    assert f"happened {kind}" in problems(work, lambda d: d["recall"][-1].update(answer=wrong))
+
+
+def question(quiz, i):
+    return next(x for x in quiz["recall"] if x["id"] == i)["q"]
+
+
+def test_count_questions_name_the_round(work):
+    assert question(load(work), "r-count") == "How many times did Noodle show up in any 10 minutes?"
+    q = load(work, lambda d: item(d, "r-count").update(q="In any 10 minutes, how many times did Noodle show up?"))
+    assert question(q, "r-count").count("10 minutes") == 1
+
+
+def test_count_questions_stay_as_written_with_a_countdown(work):
+    countdown(work)
+    assert question(load(work), "r-count") == "How many times did Noodle show up?"
+
+
+def test_round_length_comes_from_the_timeline_or_is_asked_for(work):
+    (work / "scene.json").unlink()
+    assert "in any 10 minutes" in question(load(work), "r-count")
+    (work / "timeline.md").write_text("\n".join(f"{t // 60}:{t % 60:02d} {s}" for t, s in Q.read_timeline((work / "timeline.md").read_text())))
+    assert '"round"' in problems(work, lambda d: None)
+    assert "in any 2 minutes 30 seconds" in question(load(work, lambda d: d.update(round="2:30")), "r-count")
+
+
+def test_countdown_pages_do_not_say_the_video_repeats(work):
+    assert "video repeats" in sheets.build(load(work))[0]
+    countdown(work)
+    q = load(work)
+    guests, host = sheets.build(q)
+    assert "repeats" not in guests and "loop" not in host and pages.data(q)["repeats"] is False
+
+
+@pytest.mark.parametrize("finds,asks", [(5, 7), (10, 8)])
+def test_guest_sheets_are_large_and_one_page_each(work, tmp_path, finds, asks):
+    q = load(work)
+    lines = [r[1] for r in q["rows"]]
+    q["find"] = [{"id": f"f{i}", "level": "easy" if i < finds // 2 else "hard", "text": s, "proof": s} for i, s in enumerate((lines * 2)[:finds])]
+    q["recall"] = [dict(q["recall"][i % len(q["recall"])], id=f"r{i}") for i in range(asks)]
+    guests, _ = sheets.build(q)
+    sheets.pdf(guests, tmp_path / "g.pdf", pages=3)
+    from pypdf import PdfReader
+    sizes = []
+    for page in PdfReader(tmp_path / "g.pdf").pages:
+        page.extract_text(visitor_text=lambda t, cm, tm, font, size: sizes.append((t.strip(), abs(size * tm[0] * cm[0]))))
+    assert len(PdfReader(tmp_path / "g.pdf").pages) == 3
+    body = [s for t, s in sizes if t.startswith(("A ", "Noodle bats", "Her broom"))]
+    assert body and min(body) >= 14
+
+
+def test_sign_code_fills_the_page(work, tmp_path):
+    q = load(work) | {"url": URL}
+    sheets.pdf(sheets.sign(q), tmp_path / "s.pdf")
+    import pypdfium2
+    image = pypdfium2.PdfDocument(str(tmp_path / "s.pdf"))[0].render(scale=1).to_pil().convert("L")
+    import zxingcpp
+    p = zxingcpp.read_barcodes(image)[0].position
+    assert (p.top_right.x - p.top_left.x) / image.width >= .6

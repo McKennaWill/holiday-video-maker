@@ -7,18 +7,16 @@
   "find": [
     {"id": "f-cat", "level": "easy", "proof": "A black cat named Noodle looks over the sofa", "text": "A black cat looks over the sofa"},
     {"id": "f-bat", "level": "easy", "proof": "A bat flies across the window"},
-    {"id": "f-pumpkin", "level": "easy", "proof": "The pumpkin on the table winks"},
     {"id": "f-puppy", "level": "easy", "proof": "A puppy named Turnip sniffs the candy bowl", "text": "A puppy sniffs the candy bowl"},
     {"id": "f-spider", "level": "hard", "proof": "A spider drops down from the lamp"},
-    {"id": "f-ghost", "level": "hard", "proof": "A ghost waves from behind the curtain", "text": "Something waves from behind the curtain"},
-    {"id": "f-owl", "level": "hard", "proof": "An owl hoots on the windowsill"}
+    {"id": "f-ghost", "level": "hard", "proof": "A ghost waves from behind the curtain", "text": "Something waves from behind the curtain"}
   ],
   "recall": [
     {"id": "r-yarn", "level": "easy", "q": "What did Noodle bat across the rug?", "options": ["A sock", "A ball of orange yarn", "A candy wrapper"], "answer": "A ball of orange yarn", "proof": "Noodle bats a ball of orange yarn across the rug"},
     {"id": "r-broom", "level": "easy", "q": "What did the witch ride?", "options": ["Her broom", "A bicycle", "A dragon"], "answer": "Her broom", "proof": "A witch rides her broom past the moon"},
-    {"id": "r-never", "level": "easy", "type": "never", "q": "Which of these did NOT happen?", "options": ["A frog hopped into a teacup", "An owl hoots on the windowsill", "A witch rides her broom"], "answer": "A frog hopped into a teacup"},
-    {"id": "r-first", "level": "hard", "type": "first", "q": "Which of these happened first?", "options": ["A witch rides her broom", "A bat flies across the window", "An owl hoots"], "answer": "A bat flies across the window"},
-    {"id": "r-last", "level": "hard", "type": "last", "q": "Which of these happened last?", "options": ["The pumpkin winks", "Noodle bats a ball", "A ghost waves"], "answer": "Noodle bats a ball"},
+    {"id": "r-never", "level": "easy", "type": "never", "q": "Which of these did NOT happen?", "options": ["A frog hopped into a teacup", "A bat flies across the window", "A witch rides her broom"], "answer": "A frog hopped into a teacup"},
+    {"id": "r-wink", "level": "hard", "q": "What did the pumpkin on the table do?", "options": ["Winks", "Sneezes", "Sings"], "answer": "Winks", "proof": "The pumpkin on the table winks"},
+    {"id": "r-owl", "level": "hard", "q": "Where did the owl hoot?", "options": ["On the windowsill", "In a tree", "On the roof"], "answer": "On the windowsill", "proof": "An owl hoots on the windowsill"},
     {"id": "r-count", "level": "hard", "type": "count", "q": "How many times did Noodle show up?", "options": ["1", "2", "3"], "answer": "2", "count": "Noodle"},
     {"id": "r-witch", "level": "hard", "q": "Where did the witch fly past?", "options": ["The moon", "A church steeple", "The chimney"], "answer": "The moon", "proof": "A witch rides her broom past the moon"}
   ],

@@ -81,7 +81,7 @@ def kit(work, out, url):
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(page, encoding="utf-8")
     (out / "poll-form.txt").write_text(poll_form(quiz), encoding="utf-8")
-    sheets.pdf(guests, out / "guest-sheets.pdf")
+    sheets.pdf(guests, out / "guest-sheets.pdf", pages=3 if quiz["poll"] else 2)
     sheets.pdf(host, out / "host-answers.pdf")
     if link:
         sheets.pdf(sign, out / "sign.pdf")

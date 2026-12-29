@@ -20,7 +20,7 @@ def data(quiz):
     keep = lambda x, keys: {k: x[k] for k in keys if k in x}
     contact = quiz.get("contact") or {}
     return {"title": quiz["title"], "intro": quiz.get("intro", INTRO), "find_help": quiz.get("find_help", FIND_HELP),
-            "points": quiz["points"],
+            "points": quiz["points"], "repeats": quiz["repeats"],
             # Game 1 is listed A to Z, so its order says nothing about what happens when.
             "find": sorted((keep(f, ("id", "level", "text")) for f in quiz["find"]), key=lambda f: f["text"]),
             "recall": [keep(q, ("id", "level", "q", "options", "answer")) for q in quiz["recall"]],

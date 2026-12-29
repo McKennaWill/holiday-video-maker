@@ -62,7 +62,7 @@ start(){return `<p>${esc(D.intro)}</p>
 <button class="big" data-go="recall">Game 2: What happened?<small>Play after the video</small></button>
 <button class="big alt" data-go="poll">Vote<small>Tell your host what you thought</small></button>
 <p>Easy ones are worth ${pts('easy')} and hard ones ${pts('hard')}. Little kids can stick to the easy ones, or team up with a grown-up.</p>
-<p>The video repeats, so you can join at any time. Your score stays on this phone.</p>`},
+<p>${D.repeats?'The video repeats, so you can join at any time. ':''}Your score stays on this phone.</p>`},
 find(){const row=l=>D.find.filter(f=>f.level===l).map(f=>`<button class="item" id="${esc(f.id)}" data-find="${esc(f.id)}" aria-pressed="${!!S.found[f.id]}"><span class="box" aria-hidden="true">${S.found[f.id]?'✓':''}</span><span>${esc(f.text)}</span></button>`).join('');
 return `<h2 tabindex="-1">Search and find</h2><p>${esc(D.find_help)}</p><p role="status" id="tally"></p>
 <h3>Easy <span class="tag">${pts('easy')} each</span></h3>${row('easy')}<h3>Hard <span class="tag">${pts('hard')} each</span></h3>${row('hard')}`},

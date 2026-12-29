@@ -7,7 +7,7 @@ description: Makes the party extras for a holiday video - a phone quiz guests pl
 
 Talk in plain words. Nobody needs to hear "skill", "artifact", "render" or "JSON".
 
-`SKILL` below is this folder. `WORK` is the video's working folder (never inside the plugin). Once: `pip install -r SKILL/requirements.txt`.
+`SKILL` below is this folder. `WORK` is the video's working folder (never inside the plugin). Once: `pip install -r SKILL/requirements.txt` (tests also need `requirements-test.txt`).
 
 **Everything that needs the person happens before they approve the preview.** The link is inside the QR codes in the video, so the page is published and shared first. After the render there is nothing left for them to do.
 
@@ -26,7 +26,7 @@ Every command ends in `CHECK_OK`, `PAGE_OK` or `KIT_OK`. A failure ends in `..._
 ## For a video that already exists
 
 - With its `scene.json` and `timeline.md`: the same steps, but stop after step 5. Codes go on the printed sign only, because putting one on screen means making the video again. Say so.
-- With only a video file: take a picture every 3 seconds (`ffmpeg -i VIDEO -vf fps=1/3 frames/%04d.png`), look at them, and write `timeline.md` with one line per thing that happens: `1:45 A cat looks over the sofa`. Write only what you saw. Show the list to the person and ask them to correct it before writing questions.
+- With only a video file: take a picture every 3 seconds (`ffmpeg -i VIDEO -vf fps=1/3 frames/%04d.png`), look at them, and write `timeline.md` with one line per thing that happens: `1:45 A cat looks over the sofa`. If it repeats and you ask a count question, add `"round": "10:00"` (its length) to `quiz.json`. Write only what you saw. Show the list to the person and ask them to correct it before writing questions.
 
 ## What to ask
 
@@ -49,9 +49,9 @@ See `SKILL/tests/example/quiz.json` for a whole one.
 ```
 
 - `proof` is words copied from one line of `timeline.md`. **Use nothing you know from anywhere else**, including the picture or what you meant to animate.
-- Both games need at least two `easy` and two `hard` items. Easy ones are for young children: short, one clear thing to see. Hard ones are for adults: order, counts, the thing that did not happen.
+- Both games need at least two `easy` and two `hard` items. Easy ones are for young children: short, one clear thing to see. Hard ones are for adults: counts, small details, the thing that did not happen.
 - A `find` item shows its `proof` to guests. Add `"text"` only to shorten it, using words from that line.
-- `recall` types: a plain question has `proof`, and its answer uses words from that line. `"type": "first"` or `"last"`: every option is from a different line. `"type": "count"`: `"count"` is the words to count. `"type": "never"`: one invented option, the rest from the timeline.
+- `recall` types: a plain question has `proof`, and its answer uses words from that line. `"type": "count"`: `"count"` is the words to count; for a repeating video "in any 10 minutes" (the round) is added to the question for you. `"type": "first"` or `"last"` (every option from a different line) is allowed **only for a countdown video**, played once from the start: in a repeating video guests arrive at any moment, so order has no fair answer. `"type": "never"`: one invented option, the rest from the timeline.
 - Game 1 is open while the video plays, so the check refuses a list that answers Game 2. Leave a few surprises out of Game 1 and ask about those.
 - Positions of right answers are mixed for you. Aim for 6 to 10 finds and 6 to 8 questions.
 - Colors and drawing follow the occasion. `"theme"` overrides: winter, newyear, valentines, spring, summer, halloween, harvest, birthday, plain.

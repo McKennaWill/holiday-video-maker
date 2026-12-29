@@ -37,25 +37,29 @@ def build(quiz):
     each = lambda level: f"{pts[level]} point{'s' * (pts[level] != 1)} each"
     team = '<p class="team">Name or team: ____________________</p>'
     find = sorted(quiz["find"], key=lambda f: f["text"])
+    again = " The video repeats, so you can start at any time." if quiz["repeats"] else ""
     head = lambda h: f'<div class="top">{art(theme)}<h1>{E(h)}</h1>{team}</div>'
 
-    guests = f'<section>{head("Search and find")}<p>Tick each thing when you spot it on the TV. The video repeats, so you can start at any time.</p>'
+    # A short list gets bigger type and more air, so it fills the page.
+    room = min(2.0, max(1.0, 10 / max(len(find), 1)))
+    grow = min(1.2, max(1.0, 1 + (8 - len(find)) * .06))
+    guests = f'<section class=guest style="--room:{room:.2f};--grow:{grow:.2f}">{head("Search and find")}<p>Tick each thing when you spot it on the TV.{again}</p>'
     for level in pts:
-        guests += f"<h2>{level.title()}: {each(level)}</h2><div class=cols>" + "".join(
+        guests += f"<h2>{level.title()}: {each(level)}</h2><div class={level}>" + "".join(
             f'<div class="tick"><i></i>{E(f["text"])}</div>' for f in find if f["level"] == level) + "</div>"
     guests += f'<p>My points: ______ out of {total(find)}</p></section>'
-    guests += (f'<section>{head("What happened?")}<p>Play after the video. No peeking! Mark one answer for each.</p><div class=cols>'
-               + "".join(f'<div class="q"><b>{n}. {E(q["q"])} <small>({q["level"]}, {pts[q["level"]]})</small></b>'
+    guests += (f'<section class=guest>{head("What happened?")}<p>Play after the video. No peeking! Mark one answer for each.</p><div>'
+               + "".join(f'<div class="q {q["level"]}"><b>{n}. {E(q["q"])} <small>({q["level"]}, {pts[q["level"]]})</small></b>'
                          + "".join(f"<span>{E(o)}</span>" for o in q["options"]) + "</div>" for n, q in enumerate(quiz["recall"], 1))
                + f'</div><p>My points: ______ out of {total(quiz["recall"])}. The number after each question is what it is worth.</p></section>')
     if quiz["poll"]:
-        guests += (f'<section>{head("Your vote")}<p>Hand this to your host when you are done.</p>'
+        guests += (f'<section class=guest>{head("Your vote")}<p>Hand this to your host when you are done.</p>'
                    '<div class="q big"><b>Which surprise did you like best?</b><p class="line"></p></div>'
                    + "".join(f'<div class="q big"><b>{E(p["q"])}</b>' + "".join(f"<span>{E(o)}</span>" for o in p["options"]) + "</div>"
                              for p in quiz["poll"]) + "</section>")
 
     by_time = sorted(quiz["find"], key=lambda f: rows_with(quiz["rows"], f["proof"])[0][0])
-    host = ('<section><h1>Host answers</h1><p>Keep this away from the players. Times are from the start of each loop of the video.</p>'
+    host = (f'<section><h1>Host answers</h1><p>Keep this away from the players. Times are from the start of {"each round of " if quiz["repeats"] else ""}the video.</p>'
             "<h2>Game 1: when to look</h2><table><tr><th>Time</th><th>What to spot</th><th>Level</th></tr>"
             + "".join(f'<tr><td>{when(rows_with(quiz["rows"], f["proof"]))}</td><td>{E(f["text"])}</td><td>{f["level"]}</td></tr>' for f in by_time)
             + "</table></section><section><h1>Host answers</h1><h2>Game 2</h2><table><tr><th>#</th><th>Question</th><th>Answer</th><th>Check in the video</th></tr>")
@@ -99,16 +103,31 @@ def chrome():
     return next((c for c in (*fixed, *map(shutil.which, names)) if c and Path(c).is_file()), None)
 
 
-def pdf(page, dst):
-    """Write page (HTML text) as a PDF at dst."""
+# Type and spacing tried in turn. At the smallest, easy items are still 20 pt and every answer at least 14 pt.
+FITS = ((1, 1), (1, .7), (.93, .55), (.88, .45), (.84, .3))
+
+
+def pdf(page, dst, pages=None):
+    """Write page (HTML text) as a PDF at dst. With pages, tighten until it takes no more than that."""
     exe = chrome()
     if not exe:
         raise RuntimeError("No Chrome or Chromium found for the PDFs. Open the .html file beside it in any browser and print it.")
     src = dst.with_suffix(".html")
-    src.write_text(page, encoding="utf-8")
-    dst.unlink(missing_ok=True)
-    subprocess.run([exe, "--headless", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
-                    f"--print-to-pdf={dst.resolve()}", src.resolve().as_uri()], check=True, capture_output=True, timeout=120)
-    if not dst.is_file():
-        raise RuntimeError(f"Chrome did not write {dst}")
+    for k, g in FITS if pages else FITS[:1]:
+        src.write_text(page.replace("</style>", f":root{{--fit-k:{k};--fit-g:{g}}}</style>", 1), encoding="utf-8")
+        dst.unlink(missing_ok=True)
+        subprocess.run([exe, "--headless", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
+                        f"--print-to-pdf={dst.resolve()}", src.resolve().as_uri()], check=True, capture_output=True, timeout=120)
+        if not dst.is_file():
+            raise RuntimeError(f"Chrome did not write {dst}")
+        if not pages or page_count(dst) <= pages:
+            break
     src.unlink()
+
+
+def page_count(path):
+    import pypdfium2
+    doc = pypdfium2.PdfDocument(str(path))
+    n = len(doc)
+    doc.close()
+    return n

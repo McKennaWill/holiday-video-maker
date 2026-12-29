@@ -91,11 +91,37 @@ def load(folder):
     quiz.setdefault("title", "Holiday quiz")
     quiz.setdefault("headline", "Did you see that?")
     scene = folder / "scene.json"
-    quiz.setdefault("theme", json.loads(scene.read_text(encoding="utf-8")).get("occasion", "") if scene.is_file() else "")
+    scene = json.loads(scene.read_text(encoding="utf-8")) if scene.is_file() else {}
+    quiz.setdefault("theme", scene.get("occasion", ""))
+    # A countdown video is played once from the start. Every other video repeats, and guests join at any moment.
+    quiz["repeats"] = not scene.get("countdown")
+    said = re.search(r"(?:one round is|repeats every)\s+((?:\d{1,2}:)?\d{1,3}:[0-5]\d)", text, re.I)
+    round_ = scene.get("loop") or (said and said[1]) or quiz.get("round")
+    quiz["round"] = _seconds_of(round_) if quiz["repeats"] and round_ else 0
+    if quiz["round"]:
+        for q in quiz.get("recall", []):
+            _name_the_round(q, quiz["round"])
     for f in quiz.get("find", []):
         f.setdefault("text", f.get("proof", ""))
     _spread(quiz.get("recall", []))
     return quiz
+
+
+def _seconds_of(value):
+    return int(value) if isinstance(value, (int, float)) else seconds(str(value).split(".")[0])
+
+
+def in_words(n):
+    """600 as "10 minutes", 150 as "2 minutes 30 seconds"."""
+    parts = [f"{v} {unit}{'s' * (v != 1)}" for v, unit in ((n // 60, "minute"), (n % 60, "second")) if v]
+    return " ".join(parts)
+
+
+def _name_the_round(q, length):
+    """A count is only fair for one round: someone who watched three rounds saw three times as many."""
+    phrase = f"in any {in_words(length)}"
+    if q.get("type") == "count" and phrase not in q.get("q", "").lower():
+        q["q"] = f"{q.get('q', '').rstrip().rstrip('?')} {phrase}?"
 
 
 def _spread(questions):
@@ -186,6 +212,9 @@ def check(quiz):
             bad += [f"{i}: the wrong option {o!r} is also true in that row" for o in others if words(o) <= said]
             if not (words(q.get("q", "")) - ASKING) & said:
                 bad.append(f"{i}: the question shares no word with its proof row, so it may be about something else")
+        elif kind in ("first", "last") and quiz["repeats"]:
+            bad.append(f"{i}: the video repeats and guests arrive at any moment, so there is no fair answer to which happened {kind}. "
+                       "Ask something else; only a countdown video, played once from the start, can have this.")
         elif kind in ("first", "last"):
             found = {o: rows_saying(rows, o) for o in opts}
             lost = [o for o, r in found.items() if not r]
@@ -201,6 +230,8 @@ def check(quiz):
                 bad.append(f"{i}: by the timeline, {pick!r} happened {kind}")
             if kind not in words(q.get("q", "")):
                 bad.append(f"{i}: the question must ask which happened {kind}")
+        elif kind == "count" and quiz["repeats"] and not quiz["round"]:
+            bad.append(f'{i}: add "round": the length of the video before it starts over, such as "round": "10:00", to quiz.json')
         elif kind == "count":
             n = len(rows_with(rows, q.get("count", "")))
             if not n or number(ans) != n:
