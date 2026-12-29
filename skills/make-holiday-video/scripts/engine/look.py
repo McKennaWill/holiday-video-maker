@@ -71,4 +71,6 @@ def suggest(room):
     keep = []
     for g in reversed(o):      # the later guess of two for the same thing is the better one
         if not any(same(g, q) for q in keep): keep.append(g)
-    return keep[::-1]
+    def holds(a, b): a, b = area(a), area(b); return a[0] < (b[0] + b[2]) / 2 < a[2] and a[1] < (b[1] + b[3]) / 2 < a[3] and (a[2] - a[0]) * (a[3] - a[1]) > 2 * (b[2] - b[0]) * (b[3] - b[1])
+    wall = [g for g in keep if g['type'] == 'sky' and any(q is not g and q['type'] in ('sky', 'screen') and holds(g, q) for q in keep)]      # a sky with a window or a TV in it is a wall
+    return [g for g in keep[::-1] if not any(g is w for w in wall)]

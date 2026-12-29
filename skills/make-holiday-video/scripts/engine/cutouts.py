@@ -20,11 +20,11 @@ def art(scene, c):
     return im, {k: [f(p) for p in c[k]] for k in ('eyes', 'ears', 'arm', 'tail') if c.get(k)}
 
 
-def flat_edges(im):
-    """Which sides of a cutout are cut straight off, as when a photo ends at the chest."""
-    a = im[..., 3] > 128; h, w = a.shape; o = []
-    for n, e, l in (('bottom', a[-max(1, h // 120)], w), ('left', a[:, 0], h), ('right', a[:, -1], h), ('top', a[0], w)):
-        if e.sum() > (.30 if n == 'bottom' else .22) * l: o.append(n)
+def flat_edges(im, kind='pet'):
+    """Which sides of a cutout are cut straight off, as when a photo ends at the chest. Paws and feet are rounded, so they get wider just above the floor; a cut is as wide there as at the edge. A box or a toy may have a flat bottom."""
+    a = im[..., 3] > 128; h, w = a.shape; o = []; k = max(2, h // 25); j = max(2, w // 25)
+    for n, e, up, l in (('bottom', a[-max(1, h // 120)], a[-k], w), ('left', a[:, 0], a[:, j - 1], h), ('right', a[:, -1], a[:, -j], h), ('top', a[0], a[k - 1], w)):
+        if e.sum() > (.30 if n == 'bottom' else .22) * l and e.sum() > .8 * up.sum() and not (n == 'bottom' and kind != 'pet'): o.append(n)
     return o
 
 
@@ -39,7 +39,7 @@ class Sprite:
         s.flip = flip; w, h = max(4, round(s.w)), max(4, round(s.h)); s.w, s.h = w, h
         a = im[..., 3:].astype(np.float32) / 255; p = np.dstack([im[..., :3] * a, a * 255]); z = h / im.shape[0]; p = cv2.resize(p, (w, h), interpolation=cv2.INTER_AREA if z < 1 else cv2.INTER_CUBIC); s.enlarged = z
         if flip: p = p[:, ::-1].copy(); s.mark = {k: [[1 - q[0]] + q[1:] for q in v] for k, v in s.mark.items()}
-        s.p = np.clip(p, 0, 255).astype(np.float32); s.r = rng('sprite', e['who'], round(e['start'], 2)); s.pad = int(h * .16) + 4; s.p = cv2.copyMakeBorder(s.p, s.pad, s.pad, s.pad, s.pad, cv2.BORDER_CONSTANT); s.yy, s.xx = np.mgrid[:s.p.shape[0], :s.p.shape[1]].astype(np.float32); s.edges = flat_edges(im)
+        s.p = np.clip(p, 0, 255).astype(np.float32); s.r = rng('sprite', e['who'], round(e['start'], 2)); s.pad = int(h * .16) + 4; s.p = cv2.copyMakeBorder(s.p, s.pad, s.pad, s.pad, s.pad, cv2.BORDER_CONSTANT); s.yy, s.xx = np.mgrid[:s.p.shape[0], :s.p.shape[1]].astype(np.float32); s.edges = flat_edges(im, c.get('kind', 'pet'))
         s.hide = None; b = e.get('behind')
         if b: s.hide = room.full(b)
         s.side = e.get('side', 'bottom' if d == 'giant' else 'top'); s.edge = None

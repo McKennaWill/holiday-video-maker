@@ -65,3 +65,10 @@ def test_commands_speak_plainly(tmp_path):
     r = run('check'); assert r.returncode == 1 and 'There is no scene.json here' in r.stdout and r.stdout.endswith('CHECK_PROBLEM\n')
     (tmp_path / 'scene.json').write_text('{"a": 1,}'); assert 'typing mistake on line 1' in run('check').stdout; assert 'Did you mean "render"?' in run('rendr').stdout; assert 'deliver' in run('help').stdout
     (tmp_path / 'scene.json').write_text('{"picture": "a.png", "regions": [{"id": "s", "type": "sky", "box": [0, 0, 1, 1]}]}'); (tmp_path / 'a.png').write_bytes(b'not a picture'); r = run('check'); assert 'not a picture this program can read' in r.stdout and 'Traceback' not in r.stdout + r.stderr
+
+
+def test_the_reference_page_names_every_word():
+    from engine import scene as S
+    t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'references', 'engine.md'), encoding='utf-8').read()
+    words = [*S.REGIONS, *S.SHOWS, *S.DO, *S.BEDS, *S.FONTS, *S.SCREEN_STYLES, *S.SIZES, *S.KINDS, *S.TOP, *S.REGION_KEYS, *S.CUTOUT_KEYS, *S.CARD_KEYS, *S.COUNTDOWN_KEYS, *S.SCREEN_KEYS, *S.SOUND_KEYS, *[w for a, b in S.DO.values() for w in a + b]]
+    assert not [w for w in dict.fromkeys(words) if f'`{w}`' not in t and f'"{w}"' not in t and f'`{w}:' not in t]

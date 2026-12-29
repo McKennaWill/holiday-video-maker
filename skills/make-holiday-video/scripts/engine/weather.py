@@ -72,7 +72,7 @@ class Fireworks(Layer):
             c = where.integers(len(xs), size=24); far = [min((np.hypot(xs[i] - a, (ys[i] - b) * 1.4) for a, b in last), default=9e9) for i in c]; i = c[int(np.argmax(far))]; last = (last + [(xs[i], ys[i])])[-3:]
             s.bursts.append(dict(t=min(t, e['end'] - LIFE), x=float(xs[i]), y=float(ys[i]), r=s.h * r.uniform(.15, .25) * (1.25 if big else 1), col=cols[r.integers(len(cols))], kind=['peony', 'willow', 'ring'][r.choice(3, p=[.55, .3, .15])], seed=int(r.integers(1 << 30)))); t += every * r.uniform(.55, 1.45)
         x0, y0, x1, y1 = s.b; s.glow = [Glow(room, (x0 + x1) / 2, y1 + (room.H - y1) * .45, (x1 - x0) * .75, (room.H - y1) * .7 + 4, np.eye(3)[i] * 1.6, 255 - room.full(g['id'])) for i in range(3)]
-        s.sounds = [(b['t'], b['r'] / s.h) for b in s.bursts]; s._v = {}
+        s.sounds = [] if e.get('quiet') else [(b['t'], b['r'] / s.h) for b in s.bursts]; s._v = {}
     def sparks(s, b):
         if b['seed'] in s._v: return s._v[b['seed']]
         q = rng(b['seed']); n = {'peony': 170, 'willow': 130, 'ring': 80}[b['kind']]

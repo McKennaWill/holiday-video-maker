@@ -149,14 +149,21 @@ def lay(im, o, x, y, k):
 class StartCard:
     """How to line the video up with a real clock. Wherever it is paused, it names the matching time, so a slow start can't make the big moment late."""
     LONG = 14.
-    def __init__(s, room, scene): c = scene['countdown']; s.room, s.first, s.font, s.m, s.sounds = room, parse_clock(c['clock']) - c['zero'], scene['font'], {}, []
+    def __init__(s, room, scene): c = scene['countdown']; s.room, s.first, s.font, s.m, s.sounds = room, parse_clock(c['clock']) - c['zero'], scene['font'], {}, []; s.at = s.clear(scene, c)
+    def clear(s, scene, c):
+        """The middle, or the nearest place that leaves the countdown clock in view."""
+        g = scene['ids'].get(c.get('where')) or next((g for g in scene['regions'] if g['type'] == 'screen'), None)
+        if not g: return .27, .33
+        p = np.array(g['corners']) if 'corners' in g else np.reshape(g['box'], (2, 2)); (l, t), (r, b) = p.min(0), p.max(0)
+        over = lambda q: max(0, min(q[0] + .46, r) - max(q[0], l)) * max(0, min(q[1] + .30, b) - max(q[1], t))
+        return min([(x, y) for x in (.27, .03, .51) for y in (.33, .06, .64)], key=lambda q: (round(over(q), 4), abs(q[0] - .27) + abs(q[1] - .33)))
     def draw(s, im, t):
         if not 0 <= t < s.LONG: return
         i = int(t); H, W = im.shape[:2]
         if i not in s.m:
             w, h = int(W * .46), int(H * .30); o = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(o); d.rounded_rectangle((2, 2, w - 3, h - 3), h // 12, fill=(14, 10, 12, 235), outline=LAMP + (255,), width=max(2, h // 90)); g = w * .06
             write_in(d, 'PAUSE NOW', s.font, (g, h * .06, w - g, h * .27), INK); write_in(d, 'PRESS PLAY WHEN YOUR PHONE SAYS', 'friendly', (g, h * .29, w - g, h * .44), INK); write_in(d, say_clock(s.first + i), 'bold', (g, h * .46, w - g, h * .92), LAMP); s.m[i] = np.array(o).astype(np.float32)
-        o = s.m[i]; lay(im, o, (W - o.shape[1]) // 2, int(H * .33), float(sm((s.LONG - t) / 1.2)))
+        o = s.m[i]; lay(im, o, int(W * s.at[0]), int(H * s.at[1]), float(sm((s.LONG - t) / 1.2)))
 
 
 SIZE = .37
