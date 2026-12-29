@@ -182,7 +182,8 @@ class Finale:
         full = a + dark * (1 - a / 255); return np.dstack([np.full_like(a, v) * a / np.maximum(full, 1) for v in LAMP] + [full])
     def draw(s, im, t):
         left = s.c['zero'] - t; H, W = im.shape[:2]
-        if 0 < left <= 10: k = str(math.ceil(left - 1e-6)); u = math.ceil(left - 1e-6) - left; f = float(sm(u / .18) * sm((1 - u) / .22)); y = .10
+        if .18 < left <= 10.18:      # it fades in just before its second, so on the second it is there
+            v = left - .18; k = str(math.ceil(v - 1e-6)); u = math.ceil(v - 1e-6) - v; f = float(sm(u / .18) * sm((1 - u) / .22)); y = .10
         elif -s.HELLO < left <= 0 and s.c['after']: k = s.c['after'][0]; f = float(sm(-left / .5) * sm((s.HELLO + left) / 1.4)); y = .20
         else: return
         if k not in s.m: s.m[k] = s.words(k, left > 0)
