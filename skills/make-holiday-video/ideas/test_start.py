@@ -84,9 +84,8 @@ class Picture(unittest.TestCase):
 
     def test_good(s): code, out = s.send((3840, 2160)); s.assertEqual(code, 0); s.assertNotIn('NOTE', out)
     def test_trimmed(s):
-        code, out = s.send((1536, 1024)); s.assertEqual(code, 0, out)
-        with Image.open(s.w / 'v/room.png') as im: w, h = im.size
-         s.assertAlmostEqual(w / h, 16 / 9, 2); s.assertIn('trimmed', out)
+        code, out = s.send((1536, 1024)); s.assertEqual(code, 0, out); s.assertIn('trimmed', out)
+        with Image.open(s.w / 'v/room.png') as im: s.assertAlmostEqual(im.width / im.height, 16 / 9, 2)
     def test_square(s): code, out = s.send((2048, 2048)); s.assertEqual(code, 1); s.assertIn('16:9', out)
     def test_shrunk(s): code, out = s.send((640, 360)); s.assertEqual(code, 1); s.assertIn('download', out)
     def test_not_a_picture(s): (s.w / 'a.png').write_text('hi'); code, out = run('picture', s.w / 'a.png', s.w / 'v'); s.assertEqual(code, 1); s.assertIn('PNG or JPEG', out)
