@@ -438,16 +438,16 @@ def prop_pumpkins(p, kind, look, regions):
 
 
 def prop_tree(p, kind, look, regions):
-    x, b = (.36, .9) if kind == 'den' else (.93, .93); top = b - .5
+    x, b = (.36, .9) if kind == 'den' else (.985, .93); top = b - .5      # outdoors at the edge of the picture, clear of the sign
     p.oval(x, b, .06, .015, '#000000', blur=.012, alpha=.5); p.box(x - .009, b - .07, x + .009, b, '#5a3b28')
     for i, (y0, y1, w) in enumerate(((.0, .2, .036), (.1, .32, .052), (.22, .44, .066))): p.poly([(x, top + y0), (x + w, top + y1), (x + w * .5, top + y1 + .012), (x, top + y1 - .006), (x - w * .5, top + y1 + .012), (x - w, top + y1)], ('#3d7a4e', '#1f4c33'))
     for i, (dx, dy) in enumerate(((-.012, .13), (.016, .17), (-.03, .26), (.008, .27), (.034, .3), (-.045, .4), (-.012, .37), (.024, .41), (.05, .42))): p.disc(x + dx, top + dy, .0105, ('#d9443f', '#e8b53f', '#dfe6ee')[i % 3])
     s = [(x + (.026 if i % 2 == 0 else .011) * math.sin(math.radians(i * 36)) * p.h / p.w, top - .01 - (.026 if i % 2 == 0 else .011) * math.cos(math.radians(i * 36))) for i in range(10)]; p.poly(s, '#ffd75e')
-    outline = [[round(q, 3), round(r, 3)] for q, r in ((x, top - .04), (x + .036, top + .2), (x + .052, top + .32), (x + .066, top + .45), (x + .009, b), (x - .009, b), (x - .066, top + .45), (x - .052, top + .32), (x - .036, top + .2))]
+    outline = [[min(1, round(q, 3)), round(r, 3)] for q, r in ((x, top - .04), (x + .036, top + .2), (x + .052, top + .32), (x + .066, top + .45), (x + .009, b), (x - .009, b), (x - .066, top + .45), (x - .052, top + .32), (x - .036, top + .2))]
     for g in regions:
         if g['type'] in ('sky', 'skyline'): g.setdefault('front', []).append(outline)
-    regions.append({'id': 'tree', 'type': 'object', 'polygon': outline})
-    regions.append({'id': 'tree lights', 'type': 'lights', 'path': [[round(x + a, 3), round(top + c, 3)] for a, c in ((0, .06), (-.022, .15), (.028, .2), (-.036, .27), (.04, .33), (-.05, .38), (.055, .43))]})
+    regions.append({'id': 'tree' if kind == 'den' else 'Christmas tree', 'type': 'object', 'polygon': outline})
+    regions.append({'id': 'tree lights', 'type': 'lights', 'path': [[min(1, round(x + a, 3)), round(top + c, 3)] for a, c in ((0, .06), (-.022, .15), (.028, .2), (-.036, .27), (.04, .33), (-.05, .38), (.055, .43))]})
 
 
 def _candle(p, x, y, h, c): p.box(x - .0032, y - h, x + .0032, y, c, r=.002); p.line([(x, y - h), (x, y - h - .008)], .002, '#2a2020'); return [x, y - h - .01]

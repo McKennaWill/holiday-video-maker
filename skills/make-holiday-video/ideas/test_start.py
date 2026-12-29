@@ -47,9 +47,9 @@ class Ideas(unittest.TestCase):
 class Show(unittest.TestCase):
     def setUp(s): s.w = Path(tempfile.mkdtemp()); s.addCleanup(shutil.rmtree, s.w)
 
-    def make(s, o, *more, pets=()):
+    def make(s, o, *more, pets=(), room=()):
         real = draw.room
-        with mock.patch.object(draw, 'room', lambda *a, **k: real(*a, size=SMALL)): code, out = run('draw', o, s.w)
+        with mock.patch.object(draw, 'room', lambda *a, **k: real(*a, size=SMALL)): code, out = run('draw', o, s.w, *room)
         s.assertEqual(code, 0, out); p = s.w / 'scene.json'; d = json.loads(p.read_text())
         for i in pets: Image.new('RGBA', (90, 90), 'brown').save(s.w / f'{i}.png'); d['cutouts'].append({'id': i, 'file': f'{i}.png', 'name': i.title(), 'size': .2})
         p.write_text(json.dumps(d)); code, out = run('plan', o, s.w, *more); s.assertEqual(code, 0, out); return json.loads(p.read_text())
@@ -59,10 +59,13 @@ class Show(unittest.TestCase):
         _, r = engine.check(d, str(s.w)); s.assertEqual(r.problems, []); return r.notes
 
     def test_every_occasion_makes_a_valid_show(s):
-        for o in ALL:
-            with s.subTest(o):
+        for o, room in [(o, r) for o in ALL for r in ('den', 'porch')]:
+            with s.subTest(o, room=room):
                 for f in s.w.iterdir(): f.unlink()
-                d = s.make(o); s.assertGreaterEqual(len(d['events']), 10); s.assertFalse([n for n in s.check(d) if 'Quiet for more' in n])
+                d = s.make(o, room=('--room', room)); size = {g['id']: start.extent(g) for g in d['regions']}
+                for e in d['events']:
+                    if e['do'] == 'peek': b = size[e['behind']]; s.assertGreaterEqual(b[2] - b[0], .17, e['say'])      # wide enough to hide behind
+                s.assertGreaterEqual(len(d['events']), 10); s.assertFalse([n for n in s.check(d) if 'Quiet for more' in n])
                 who = [e.get('who') for e in d['events']]; s.assertFalse([a for a, b in zip(who, who[1:] + who[:1]) if a and a == b])
                 for e in d['events']: s.assertNotRegex(e['say'], r'[{}]|  |giant an? ')
 
