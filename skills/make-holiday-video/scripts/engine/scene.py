@@ -52,7 +52,7 @@ TOP = ['version', 'title', 'occasion', 'picture', 'size', 'fps', 'loop', 'repeat
        'cards', 'countdown', 'font', 'seed', 'notes']
 REGION_KEYS = ['id', 'type', 'box', 'polygon', 'polygons', 'corners', 'points', 'path', 'front', 'auto_front', 'show', 'style', 'strength',
                'glow', 'important', 'soft', 'notes', 'colors', 'amount']
-CUTOUT_KEYS = ['id', 'file', 'name', 'kind', 'size', 'faces', 'eyes', 'ears', 'arm', 'tail', 'notes']
+CUTOUT_KEYS = ['id', 'file', 'name', 'kind', 'size', 'faces', 'eyes', 'ears', 'arm', 'tail', 'stay', 'notes']
 EVENT_KEYS = ['at', 'do', 'for', 'say', 'who', 'notes']
 CARD_KEYS = ['url', 'title', 'line', 'at', 'hold', 'place', 'size', 'notes']
 COUNTDOWN_KEYS = ['zero_at', 'clock', 'label', 'after', 'start_card', 'notes', 'where']
@@ -279,6 +279,20 @@ def check(raw, folder='.', files=True):
         if 'say' not in e and not e.get('bad') and d != 'message': r.note(f'{w} has no "say", so guests\' questions will use: "{sentence(e, cuts)}".')
         if L < SHORT and d in SPRITES: r.note(f'{w} lasts {L:g} seconds. Guests miss anything under {SHORT}. 15 to 20 is better.')
 
+    # pets that are in the room all the time
+    s['stays'] = []
+    for c in s['cutouts']:
+        g = c.get('stay')
+        if g is None: continue
+        w = f'Cutout "{c["id"]}", "stay"'
+        if not isinstance(g, dict): r.bad(f'{w}: must be {{"do": "lie", "place": [0.3, 0.9]}}.'); continue
+        words(g, ['do', 'say', 'notes'] + DO['lie'][0][1:] + DO['lie'][1], w); g.setdefault('do', 'lie'); one_of(g['do'], ['lie', 'sit'], w)
+        if not is_point(g.get('place')): r.bad(f'{w}: "place" is one point, [across, down], such as [0.3, 0.9].'); continue
+        place([g['place']], w); num(g, 'size', .01, 1.5, w)
+        if 'behind' in g and g['behind'] not in ids: r.bad(f'{w}: "behind" is "{g["behind"]}", but no region has that id.{guess(g["behind"], ids)}'); continue
+        if any(e.get('who') == c['id'] for e in ev): r.bad(f'"{c["id"]}" stays in the room all the time and also does a surprise, so it would be in two places at once. Take out one of them.')
+        s['stays'].append(dict(g, who=c['id'], start=0., long=T, end=T, at='', stay=True))
+
     # one at a time
     order = sorted((e for e in ev if e.get('start') is not None), key=lambda e: e['start'])
     for a, b in zip(order, order[1:]):
@@ -398,6 +412,7 @@ def timeline(s):
     if s['screen']: o += ['', '## On the screen, in this order, over and over', ''] + [f'- "{cell(m["text"])}"' if m.get('text') else f'- A framed photo' + (f': {cell(m["caption"])}' if m.get('caption') else '') for m in s['screen']]
     say = {'fire': 'A fire burns', 'candles': 'Candles flicker', 'lamp': 'A lamp glows', 'lights': 'String lights twinkle', 'skyline': 'Windows in the buildings switch on and off', 'steam': 'Steam rises'}
     al = [say[g['type']] for g in s['regions'] if g['type'] in say] + [f'{x.capitalize()} in the {"sky" if g["type"] == "sky" else "room"}' for g in s['regions'] if g['type'] in ('sky', 'falling') for x in g['show']]
+    al = [e.get('say') or f'{s["cuts"][e["who"]]["name"]} {"lies" if e["do"] == "lie" else "sits"} in the room' for e in s['stays']] + al
     if al: o += ['', '## There all the time', ''] + [f'- {x}' for x in dict.fromkeys(al)]
     if s['shown']: o += ['', '## QR cards', '', '| Time | Until | Title |', '|---|---|---|'] + [f'| {clock(a)} | {clock(b)} | {cell(t)} |' for a, b, t in s['shown']]
     return '\n'.join(o) + '\n'
