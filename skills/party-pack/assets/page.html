@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>__TITLE__</title>
+<meta name="claude:search" content="A phone quiz to play while watching a holiday video: spot the surprises, answer questions afterwards, see your score and send your vote to the host.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<style>
+__THEMECSS__
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:1.0625rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:break-word;min-height:100vh;display:flex;flex-direction:column}
+h1,h2{line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:2rem}h2{font-size:1.6rem}h3{font-size:1.2rem;margin:1.5rem 0 .4rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem .75rem;align-items:baseline}
+h1:focus,h2:focus{outline:none}
+p{margin:.5rem 0;max-width:60ch}
+header{background:var(--head);color:var(--onhead);padding:1rem;text-align:center}
+.art{display:block;width:min(8rem,40%);height:auto;margin:0 auto .5rem}
+main{width:100%;max-width:37rem;margin:auto;margin-top:0;padding:1.25rem 1rem 2rem;flex:1}
+button,.big{font:inherit;color:inherit;cursor:pointer;min-height:3rem;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+.big{display:block;width:100%;padding:.8rem 1rem;margin:.75rem 0;border:2px solid var(--accent);border-radius:.6rem;background:var(--accent);color:var(--onaccent);font-weight:800;text-align:center;text-decoration:none}
+.big small{display:block;font-size:.875rem;font-weight:400}
+.alt{background:none;border-color:var(--line);color:var(--ink)}
+.item,.opt{display:flex;gap:.8rem;align-items:center;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:.6rem;padding:.7rem .85rem;margin:.5rem 0}
+.box{flex:none;width:1.6rem;height:1.6rem;border:2px solid var(--ink);border-radius:.35rem;display:grid;place-items:center;font-weight:800;line-height:1}
+[aria-pressed=true],.right{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+[aria-pressed=true] .box{border-color:var(--onaccent)}
+.opt{font-weight:700;flex-wrap:wrap}.opt b{margin-left:auto;font-size:.9rem}
+.opt:disabled{cursor:default;color:var(--ink)}.opt.right:disabled,.opt[aria-pressed=true]:disabled{color:var(--onaccent)}
+.wrong{border-style:dashed;border-color:var(--ink)}
+.tag{display:inline-block;border:2px solid var(--mark);color:var(--mark);border-radius:1.25rem;padding:0 .75rem;font-size:.9rem;font-weight:700}
+.bar{height:.5rem;border-radius:.25rem;background:var(--card);border:1px solid var(--line);margin:.8rem 0 1.25rem;overflow:hidden}.bar i{display:block;height:100%;background:var(--mark)}
+.num{font-size:4.5rem;font-weight:800;line-height:1.1;color:var(--mark);text-align:center;margin:.5rem 0 0}.mid{text-align:center;margin-inline:auto}
+label{display:block;font-weight:700;margin-top:1rem}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.6rem;padding:.6rem}
+nav{position:sticky;bottom:0;background:var(--card);border-top:2px solid var(--line);display:flex;flex-wrap:wrap;justify-content:center}
+nav a{flex:1 0 auto;padding:.85rem .4rem;text-align:center;color:var(--ink);text-decoration:none;font-weight:700;font-size:.875rem;border-top:4px solid transparent}
+nav a[aria-current]{border-color:var(--mark);color:var(--mark)}
+@media(max-height:30rem),(max-width:17rem){nav{position:static}}
+[hidden]{display:none!important}
+</style></head><body>
+<header>__ART__<h1 id="head" tabindex="-1">__HEADLINE__</h1></header>
+<main id="app"><noscript>This quiz needs JavaScript. Ask your host for the printed sheets.</noscript></main>
+<nav aria-label="Quiz"><a href="#start">Start</a><a href="#find">Game 1</a><a href="#recall">Game 2</a><a href="#poll">Vote</a><a href="#score">Score</a></nav>
+<script type="application/json" id="data">__DATA__</script>
+<script>{
+const D=JSON.parse(document.getElementById('data').textContent),P=D.points,app=document.getElementById('app'),KEY='quiz:'+D.title;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),sum=(a,f)=>a.reduce((n,x)=>n+(f(x)?P[x.level]:0),0);
+const pts=l=>P[l]+(P[l]===1?' point':' points'),blank=()=>({found:{},ans:{},vote:{},from:'',open:false,at:0});
+let S=blank(),asking=false;
+const max1=sum(D.find,()=>1),max2=sum(D.recall,()=>1),got1=()=>sum(D.find,f=>S.found[f.id]),got2=()=>sum(D.recall,q=>S.ans[q.id]===q.answer);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const view=()=>{const h=location.hash.slice(1);return ['find','recall','poll','score'].includes(h)?h:'start'};
+const polls=[{id:'favorite',q:'Which surprise did you like best?',options:D.find.map(f=>f.text)},...D.poll];
+const message=()=>[D.title,`My score: ${got1()+got2()} of ${max1+max2}`,...polls.filter(p=>S.vote[p.id]).map(p=>`${p.q} ${S.vote[p.id]}`),...(S.from?['From: '+S.from]:[])].join('\n');
+const contact=()=>{const c=D.contact,b=encodeURIComponent(message());return (c.sms?`<a class="big alt" data-sms href="sms:${esc(c.sms)}?&body=${b}">Text it to ${esc(c.sms)}</a>`:'')+(c.email?`<a class="big alt" data-mail href="mailto:${esc(c.email)}?subject=${encodeURIComponent(D.title)}&body=${b}">Email it to ${esc(c.email)}</a>`:'')};
+const sendBox=()=>`<h3>Send it to your host</h3><p>Nothing is sent by itself. Send or copy this, then paste it in a message to your host and press Send there.</p>
+<textarea id="msg" rows="7" readonly aria-label="Your answers">${esc(message())}</textarea>
+${navigator.share?'<button class="big" data-share>Send my answers</button>':''}<button class="big${navigator.share?' alt':''}" data-copy>Copy my answers</button><div id="links">${contact()}</div><p role="status" id="said"></p>`;
+const V={
+start(){return `<p>${esc(D.intro)}</p>
+<button class="big" data-go="find">Game 1: Search and find<small>Play while the video is on</small></button>
+<button class="big" data-go="recall">Game 2: What happened?<small>Play after the video</small></button>
+<button class="big alt" data-go="poll">Vote<small>Tell your host what you thought</small></button>
+<p>Easy ones are worth ${pts('easy')} and hard ones ${pts('hard')}. Little kids can stick to the easy ones, or team up with a grown-up.</p>
+<p>The video repeats, so you can join at any time. Your score stays on this phone.</p>`},
+find(){const row=l=>D.find.filter(f=>f.level===l).map(f=>`<button class="item" id="${esc(f.id)}" data-find="${esc(f.id)}" aria-pressed="${!!S.found[f.id]}"><span class="box" aria-hidden="true">${S.found[f.id]?'✓':''}</span><span>${esc(f.text)}</span></button>`).join('');
+return `<h2 tabindex="-1">Search and find</h2><p>${esc(D.find_help)}</p><p role="status" id="tally"></p>
+<h3>Easy <span class="tag">${pts('easy')} each</span></h3>${row('easy')}<h3>Hard <span class="tag">${pts('hard')} each</span></h3>${row('hard')}`},
+recall(){if(!S.open)return `<h2 tabindex="-1">What happened?</h2><p>These questions give away the surprises. Wait until you have watched the video.</p><button class="big" data-open>The video is over, let's play</button><button class="big alt" data-go="find">Back to Game 1</button>`;
+const n=D.recall.length;if(S.at>=n)return `<h2 tabindex="-1">All ${n} questions done!</h2><p>You got ${D.recall.filter(q=>S.ans[q.id]===q.answer).length} right.</p><button class="big" data-go="score">See my score</button><button class="big alt" data-back>Look back at the questions</button>`;
+const q=D.recall[S.at],a=S.ans[q.id],done=a!==undefined,ok=a===q.answer;
+return `<div style="display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between;align-items:center"><span>Question ${S.at+1} of ${n}</span><span class="tag">${q.level==='easy'?'Easy':'Hard'}, ${pts(q.level)}</span></div><div class="bar"><i style="width:${(S.at+(done?1:0))/n*100}%"></i></div>
+<h2 tabindex="-1">${esc(q.q)}</h2><div style="margin-top:1rem">${q.options.map((o,i)=>`<button class="opt ${done&&o===q.answer?'right':done&&o===a?'wrong':''}" data-ans="${i}" ${done?'disabled':''}>${esc(o)}${done&&o===q.answer?'<b>✓ Right answer</b>':done&&o===a?'<b>✕ Your pick</b>':''}</button>`).join('')}</div>
+<div role="status">${done?`<p><strong>${ok?`Yes! ${pts(q.level)}.`:`Not quite. Right answer: ${esc(q.answer)}`}</strong></p>`:''}</div>${done?`<button class="big" data-next>${S.at+1<n?'Next question':'Finish'}</button>`:''}${S.at?'<button class="big alt" data-prev>Previous question</button>':''}`},
+poll(){return `<h2 tabindex="-1">Your vote</h2>`+(D.form?`<p>Your host is collecting votes with a form.</p><a class="big" data-form href="${esc(D.form)}" target="_blank" rel="noopener">Open the voting form</a><p>Or vote here and send it yourself.</p>`:'')+polls.map(p=>`<h3>${esc(p.q)}</h3>`+p.options.map((o,i)=>`<button class="opt" data-vote="${esc(p.id)}" data-i="${i}" aria-pressed="${S.vote[p.id]===o}">${esc(o)}</button>`).join('')).join('')+
+`<label for="from">Your first name or nickname (if you like)</label><input id="from" maxlength="30" autocomplete="off" value="${esc(S.from)}">`+sendBox()},
+score(){const a=got1(),b=got2(),d=Object.keys(S.ans).length;return `<h2 class="mid" tabindex="-1">Your score</h2><div class="num">${a+b}</div><p class="mid">out of ${max1+max2} points</p>
+<h3>Search and find <span>${a} of ${max1}</span></h3><div class="bar"><i style="width:${a/max1*100}%"></i></div><h3>What happened? <span>${b} of ${max2}</span></h3><div class="bar"><i style="width:${b/max2*100}%"></i></div>
+<p>${d<D.recall.length?`Game 2 still has ${D.recall.length-d} question${D.recall.length-d===1?'':'s'} to answer.`:'Hold up your phone and compare with everyone else.'}</p>
+<button class="big" data-go="poll">Send my score to the host</button>
+${asking?`<p role="alert"><strong>Clear this score and start over?</strong></p><button class="big" data-wipe>Yes, start over</button><button class="big alt" data-keep>Keep my score</button>`:'<button class="big alt" data-ask>Start over for a new player</button>'}`}};
+// Big text wraps the menu onto more rows; then it must scroll away instead of covering the game.
+const fit=()=>{const n=document.querySelector('nav');n.style.position=n.offsetHeight>90?'static':''};
+addEventListener('resize',fit);new ResizeObserver(fit).observe(document.querySelector('nav'));
+const tally=()=>{const t=document.getElementById('tally');if(t)t.textContent=`Found ${D.find.filter(f=>S.found[f.id]).length} of ${D.find.length}, for ${got1()} points`};
+const refresh=()=>{const m=document.getElementById('msg');if(m){m.value=message();document.getElementById('links').innerHTML=contact();document.getElementById('said').textContent=''}};
+function draw(focus){const v=view();app.innerHTML=V[v]();document.querySelector('header').hidden=v!=='start';tally();
+document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+if(focus){scrollTo(0,0);(app.querySelector('h2')||document.getElementById('head')).focus({preventScroll:true})}}
+const say=t=>document.getElementById('said').textContent=t;
+const copy=()=>{const byHand=()=>{const m=document.getElementById('msg');m.focus();m.select();say('Your answers are selected above. Copy them, then paste them into a message to your host.')};
+try{navigator.clipboard.writeText(message()).then(()=>say('Copied. Now paste it in a message to your host and press Send.'),byHand)}catch{byHand()}};
+app.addEventListener('input',e=>{if(e.target.id==='from'){S.from=e.target.value.trim();save();refresh()}});
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let top=true;
+if(d.go){location.hash=d.go;return}
+if(d.find){S.found[d.find]?delete S.found[d.find]:S.found[d.find]=1;const on=!!S.found[d.find];b.setAttribute('aria-pressed',on);b.firstChild.textContent=on?'✓':'';save();tally();return}
+if(d.vote){const o=polls.find(p=>p.id===d.vote).options[+d.i];S.vote[d.vote]=o;app.querySelectorAll('[data-vote]').forEach(x=>{if(x.dataset.vote===d.vote)x.setAttribute('aria-pressed',x===b)});save();refresh();return}
+if('copy' in d){copy();return}
+if('share' in d){navigator.share({text:message()}).then(()=>say('Handed to your app. It reaches your host once you press Send there.'),x=>{if(x.name!=='AbortError')copy()});return}
+if('open' in d)S.open=true;
+if('back' in d)S.at=0;
+if('next' in d)S.at++;
+if('prev' in d)S.at--;
+if('ask' in d)asking=true;if('keep' in d)asking=false;
+if('wipe' in d){S=blank();asking=false;save();location.hash='start';draw(true);return}
+if(d.ans){const q=D.recall[S.at];if(S.ans[q.id]===undefined)S.ans[q.id]=q.options[+d.ans];top=false}
+save();draw(top);if(d.ans)app.querySelector('[data-next]').focus({preventScroll:true})});
+addEventListener('hashchange',()=>{asking=false;draw(true)});
+const boot=h=>{let s=h&&h.found?h:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(s&&s.found&&s.ans){S={...blank(),...s,found:{...s.found},ans:{...s.ans},vote:{...s.vote}};S.at=Math.min(Math.max(S.at|0,0),D.recall.length)}draw(false)};
+const hot=window.claude?.hot;try{hot?.snapshot(()=>S)}catch{}
+draw(false);hot?.ready?hot.ready(boot):boot(hot?.data);
+}</script></body></html>
