@@ -7,7 +7,7 @@ It works inside **Claude**, an AI helper you talk to in plain words. You don't e
 ## What you need
 - A paid Claude plan (Pro or higher) and the free **Claude app on a computer**. An ordinary Claude chat, a phone by itself, or the free plan can plan the video but can't make it.
 - About 5 GB of free space on the computer.
-- **Your time: about 15 minutes.** Then it works by itself, often for less than an hour and sometimes for a few. Start it the day before, so there is time to try it on the TV.
+- **Your time: about 15 minutes.** Then it works by itself, usually for less than an hour. An older computer can need a few. Start it the day before, so there is time to try it on the TV.
 - Nice to have: one good photo of each pet.
 
 ## Three steps to start

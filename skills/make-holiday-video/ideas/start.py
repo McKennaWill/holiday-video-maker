@@ -61,10 +61,11 @@ def ready(a):
     free = shutil.disk_usage(work).free / 1e9; cores = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count() or 1
     try: ram = os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PHYS_PAGES') / 1e9
     except (AttributeError, ValueError, OSError): ram = None
-    if free < 4: bad.append(f'Only {free:.0f} GB of space is free here. A video needs at least 4 GB, and 15 GB is comfortable. Use another folder or free some space.')
+    if free < 5: bad.append(f'Only {free:.0f} GB of space is free here. A video needs at least 5 GB while it is made, and 15 GB is comfortable. Use another folder or free some space.')      # the pieces, one round, and the finished file with every round in full
     print(f'{cores} processors, ' + (f'{ram:.0f} GB of memory, ' if ram else '') + f'{free:.0f} GB free in {work}')
     if free < 15 or (ram and ram < 7) or cores < 4: print('NOTE  This is a small machine. Use "size": "1080p", which still looks good on a TV and is about four times quicker than 4K.')
     print('NOTE  The finished file can be far larger than an ordinary chat hands over (30 MB). Work in a folder the person can open on their own computer, or agree on another way to give it to them first.')
+    if a.folder and Path(a.folder).is_dir() and (room := shutil.disk_usage(a.folder).free / 1e9) < 2: bad.append(f'Only {room:.1f} GB of space is free in {a.folder}. The finished video needs about 1 GB there, and 2 GB to be safe. Free some space or use another folder.')
     if a.folder and not bad:      # the folder the finished video goes to, which may be on another computer
         t = Path(a.folder) / 'holiday-video-test.tmp'
         try:

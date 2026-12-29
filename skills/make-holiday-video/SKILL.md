@@ -53,8 +53,10 @@ Run `preview`. Show: the room, a picture of each surprise with its time, and the
 ## 8. Make it, check it, hand it over
 No more questions.
 1. `render` as a tracked background job, and again each time it says `RENDER_PAUSED`, until `RENDER_OK`. Change nothing meanwhile.
-2. `deliver`. If it ends in `DELIVER_PROBLEM`, do what its `FIX` lines say and run it again.
-3. Copy the file to the folder the person can open, and check that the copy is the same size.
+2. Hand it over. If it ends in `DELIVER_PROBLEM`, do what its `FIX` lines say and run it again.
+   - **They have a folder you can write to** (USB stick, a file on the TV, YouTube): `deliver --plain --to HOME`. This writes every round in full, about three times the size: the kind of file any TV or website knows. Never leave out `--to`, or a large file is cut into parts.
+   - **It must be sent in a chat:** `deliver`, which keeps the file small.
+3. Check that the file is in the place you will name. If it is over 4000 MB, say so and give the FAT32 line from `references/tv.md` before they copy it to a stick.
 4. Save `HOME/profile.json`.
 5. Tell them, in this order: it is ready and its exact place; the steps for *their* TV from `references/tv.md`, nothing about other ways; the printed sheets, if any; and one sentence on what you remembered and how to delete it.
 

@@ -1,13 +1,13 @@
 # Where it works
 
-Making a video takes Python, ffmpeg (the video maker fetches it if it is missing), a few GB of space, and from ten minutes to a few hours. Measured with four processors: a drawn room at 1080p took about 6 minutes and made a 270 MB file; the same in 4K is estimated at 15 minutes for the drawing. Then that file must reach the person. Checked against Claude's official pages on December 29, 2026; menus change, so follow what the screen shows.
+Making a video takes Python, ffmpeg (the video maker fetches it if it is missing), about 5 GB of space, and some time: a 30-minute video in 4K took about 12 minutes to draw on 4 processors. An older computer can need a few hours; `check` gives the estimate for the one in use. More numbers: "Times and sizes" in `engine.md`. Then that file must reach the person. Checked against Claude's official pages on December 29, 2026; menus change, so follow what the screen shows.
 
 | Place | Makes the video? | Notes |
 |---|---|---|
 | **Cowork, with the Claude Desktop app and a folder connected** | **Yes: best for most people** | Pro, Max, Ultra; Team and Enterprise where the owner allows it. The work runs on Claude's computers and continues if theirs sleeps. Saving into their folder needs the desktop app open. How large a machine it gets, and the largest file it can save, are not published: `ready` measures the first; try the second with a test file. |
 | **Code tab in the desktop app, set to Local** | **Yes** | Uses their own computer, which must stay on and awake. Needs Python installed. The file is simply there. Best for very large files. |
 | **Claude Code in a terminal** | **Yes** | The same, for people who use one. |
-| **Claude Code in the cloud (web, or Code on the phone)** | **Yes, with care** | About 4 processors, 16 GB of memory, 30 GB of space. It has no folder of theirs, so the file is sent in the conversation: `deliver` splits anything over 380 MB into parts with a joiner. Choose 1080p, which usually stays in one piece. |
+| **Claude Code in the cloud (web, or Code on the phone)** | **Yes, with care** | About 4 processors, 16 GB of memory, 30 GB of space. It has no folder of theirs, so the file is sent in the conversation: `deliver` splits anything over 380 MB into parts with a joiner. Choose 1080p, which usually stays in one piece with every round written in full. |
 | **Cowork on the web or phone, no computer connected** | Partly | Good for questions, pictures and approving. The file needs a connected folder. |
 | **Ordinary chat** | **No** | Tasks are kept short and files stop at 30 MB. Plan and draw the room there, then finish in Cowork. |
 | **Free plan** | Only through ordinary chat, so **no** | Can add the plugin, but not make the video. |

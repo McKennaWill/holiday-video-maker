@@ -1,6 +1,8 @@
 # Getting it onto the TV
 
-Give only the steps for the way they chose. Use the real file name and size. `deliver` says what is in the file; if its advice differs from this page, `deliver` is right.
+Give only the steps for the way they chose. Use the real file name and size.
+
+**Which file:** for a USB stick, a file on the TV, or YouTube, make it with `deliver --plain --to HOME`: every round is written in full, so nothing can go wrong with the repeats. Plain `deliver` may store the pictures once and play them three times. That is a third of the size and right for sending in a chat, but no real TV has been tried with it. If `deliver` says the pictures "are stored once" and the person will use a stick, tell them to try it to the end the day before, or make the video in 1080p, which is usually small enough to be written in full.
 
 ## USB stick (the default)
 > 1. Put a USB stick into your computer. It needs more room than the video: **[size]**.
@@ -9,8 +11,8 @@ Give only the steps for the way they chose. Use the real file name and size. `de
 > 4. Choose the video. For an all-evening loop, turn on **Repeat** in the player's options.
 > 5. Try it the day before the party.
 
-- **"The file is too big for the stick":** the stick is in an old format (FAT32) that stops at 4 GB. Reformatting erases the stick, so first copy anything on it. Choose **NTFS** for a Roku; **exFAT** for most Samsung, LG and Sony TVs. Roku does not read exFAT.
-- **The TV says it cannot play it:** run `deliver --plain`, which writes the simplest kind of file, or make the 1080p version. You can do either without asking.
+- **"The file is too big for the stick"** (or `deliver` shows over 4000 MB): the stick is in an old format (FAT32) that stops at 4 GB. A 30-minute video is normally far below that. For a longer one, make the 1080p version, or change the stick. Reformatting erases the stick, so first copy anything on it. Choose **NTFS** for a Roku; **exFAT** for most Samsung, LG and Sony TVs. Roku does not read exFAT.
+- **The TV says it cannot play it:** if the file came from a chat, make it again with `deliver --plain` (in a chat it may come in parts, with a joiner). If it was already plain, make the 1080p version: set `"size": "1080p"`, then `render` and `deliver` again. You can do either without asking.
 - **A menu bar or screen saver appears:** most go away by themselves; turn off the screen saver in the TV's settings.
 
 ## YouTube, by hand

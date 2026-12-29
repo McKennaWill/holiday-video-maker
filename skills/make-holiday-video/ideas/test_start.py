@@ -98,6 +98,11 @@ class Show(unittest.TestCase):
                     s.assertEqual(e['where'], sky['id']); a, b = sorted((e['from'][0], e['to'][0])); s.assertLess(a, x0); s.assertGreater(b, x1); s.assertIn(sky['id'], e['say'])
                     for p in (e['from'], e['to']): s.assertGreater(p[1] - e['size'], y0 - .001); s.assertLess(p[1], y1)
 
+    def test_full_disks_are_noticed(s):
+        real = shutil.disk_usage; low = lambda gb, where: lambda p: real(p)._replace(free=int(gb * 1e9) if str(p) == str(where) else 10 ** 11); out = s.w / 'out'; out.mkdir(); w = s.w.resolve() / 'work'
+        for gb, where in ((4.5, w), (1.5, out)):
+            with s.subTest(gb), mock.patch.object(shutil, 'disk_usage', low(gb, where)): code, text = run('ready', w, '--folder', out); s.assertEqual(code, 1, text); s.assertIn('space is free', text); s.assertEqual(list(out.iterdir()), [])
+
     def test_saving_test_leaves_nothing(s): code, out = run('ready', s.w, '--folder', s.w); s.assertIn('was saved', out); s.assertEqual(list(s.w.iterdir()), [])
     def test_does_not_overwrite(s): s.make('halloween'); s.assertEqual(run('draw', 'halloween', s.w)[0], 1); s.assertEqual(run('plan', 'halloween', s.w)[0], 1)
     def test_never_inside_the_plugin(s): code, out = run('draw', 'halloween', HERE / 'x'); s.assertEqual(code, 1); s.assertFalse((HERE / 'x').exists())
