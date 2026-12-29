@@ -6,8 +6,8 @@ from .picture import clip, flicker, paste, rng, screen, seed, sm
 
 class Layer:
     """Draws small bright things inside a region at a comfortable size, then lays them in behind whatever is in front."""
-    def __init__(s, room, i, h=900):
-        s.b, s.m = room.roi(i); x0, y0, x1, y1 = s.b; s.z = max(1., (y1 - y0) / h, room.H / 1300); s.w, s.h = int((x1 - x0) / s.z), int((y1 - y0) / s.z); s.m3 = cv2.merge([s.m] * 3); s.U = room.H / 1080 / s.z
+    def __init__(s, room, i, h=900, fine=False):
+        s.b, s.m = room.roi(i); x0, y0, x1, y1 = s.b; s.z = max(1., (y1 - y0) / h, room.H / 1300) if not fine else max(.5, (y1 - y0) / h); s.w, s.h = int((x1 - x0) / s.z), int((y1 - y0) / s.z); s.m3 = cv2.merge([s.m] * 3); s.U = room.H / 1080 / s.z
     def put(s, im, L):
         x0, y0, x1, y1 = s.b; L = cv2.resize(L, (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR) if L.shape[:2] != (y1 - y0, x1 - x0) else L; screen(im, cv2.multiply(L if L.ndim == 3 else cv2.merge([L] * 3), s.m3, scale=1 / 255.), x0, y0)
 
@@ -64,7 +64,7 @@ PALETTE = ['gold', 'orange', 'white', 'blue', 'green', 'red', 'purple']
 
 class Fireworks(Layer):
     def __init__(s, room, g, e, T):
-        super().__init__(room, g['id'], 760); s.e = e; r = rng('fireworks', e['start'], g['id'], room.scene['seed']); cols = [np.float32(colour(c)) for c in e.get('colors', PALETTE)]; m = cv2.resize(s.m, (160, 90), interpolation=cv2.INTER_AREA); ys, xs = np.nonzero(m[:56] > 200); s.bursts = []; last = []; where = rng('spots', e['start'], g['id'])      # two dice, so the times are the same at every size
+        super().__init__(room, g['id'], 760, True); s.e = e; r = rng('fireworks', e['start'], g['id'], room.scene['seed']); cols = [np.float32(colour(c)) for c in e.get('colors', PALETTE)]; m = cv2.resize(s.m, (160, 90), interpolation=cv2.INTER_AREA); ys, xs = np.nonzero(m[:56] > 200); s.bursts = []; last = []; where = rng('spots', e['start'], g['id'])      # two dice, so the times are the same at every size
         if not len(xs): ys, xs = np.array([30]), np.array([80])
         ys, xs = (ys + .5) * s.h / 90, (xs + .5) * s.w / 160
         big = e.get('big', False); every = (.75 if big else 1.9); t = e['start'] + RISE; end = e['end'] - LIFE
@@ -72,6 +72,7 @@ class Fireworks(Layer):
             c = where.integers(len(xs), size=24); far = [min((np.hypot(xs[i] - a, (ys[i] - b) * 1.4) for a, b in last), default=9e9) for i in c]; i = c[int(np.argmax(far))]; last = (last + [(xs[i], ys[i])])[-3:]
             s.bursts.append(dict(t=min(t, e['end'] - LIFE), x=float(xs[i]), y=float(ys[i]), r=s.h * r.uniform(.15, .25) * (1.25 if big else 1), col=cols[r.integers(len(cols))], kind=['peony', 'willow', 'ring'][r.choice(3, p=[.55, .3, .15])], seed=int(r.integers(1 << 30)))); t += every * r.uniform(.55, 1.45)
         x0, y0, x1, y1 = s.b; s.glow = [Glow(room, (x0 + x1) / 2, y1 + (room.H - y1) * .45, (x1 - x0) * .75, (room.H - y1) * .7 + 4, np.eye(3)[i] * 1.6, 255 - room.full(g['id'])) for i in range(3)]
+        B = room.base[y0:y1, x0:x1]; sky = B[s.m > 200]; s.day = float(sky.mean()) / 255 if len(sky) else 0.; s.dim = 1 - float(np.clip(.26 / max(.01, s.day), .42, 1)); near = cv2.dilate(s.m, np.ones((2 * int(room.H / 300) + 1,) * 2, np.uint8)) * np.clip((B.mean(2) / 255 / max(.01, s.day) - .55) / .25, 0, 1); s.dark = cv2.merge([np.maximum(s.m, near).astype(np.uint8)] * 3)      # the bright rim of sky along a frame or a roof darkens too
         s.sounds = [] if e.get('quiet') else [(b['t'], b['r'] / s.h) for b in s.bursts]; s._v = {}
     def sparks(s, b):
         if b['seed'] in s._v: return s._v[b['seed']]
@@ -81,11 +82,15 @@ class Fireworks(Layer):
         if len(s._v) > 24: s._v.clear()
         s._v[b['seed']] = o = (v * q.uniform(.88, 1.06, (n, 1)), q.uniform(.6, 1.15, n), q.uniform(0, 6.28, n)); return o
     def draw(s, im, t):
+        x0, y0, x1, y1 = s.b; night = s.dim * float(sm((t - s.e['start']) / 3) * sm((s.e['end'] - t) / 3)) if s.e['start'] < t < s.e['end'] else 0.      # against a bright sky no spark shows, so night falls while they play
+        if night > .004: q = im[y0:y1, x0:x1]; im[y0:y1, x0:x1] = cv2.multiply(q, cv2.subtract(255, cv2.convertScaleAbs(s.dark, alpha=night)), scale=1 / 255.)
         live = [b for b in s.bursts if -RISE < t - b['t'] < LIFE]
         if not live: return
         O = np.zeros((s.h, s.w, 3), np.float32); light = np.zeros(3)
         for b in live: s.one(O, b, t - b['t'])
-        s.put(im, np.clip(O, 0, 255).astype(np.uint8))
+        O = np.clip(O * (1 + .5 * s.day), 0, 255).astype(np.uint8)
+        if s.day > .12: a = cv2.resize(O.max(2), (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR); a = cv2.multiply(a, s.m, scale=min(.9, 2.2 * s.day) / 255.); q = im[y0:y1, x0:x1]; im[y0:y1, x0:x1] = cv2.multiply(q, 255 - cv2.merge([a] * 3), scale=1 / 255.)      # a spark keeps its own colour instead of mixing with the blue
+        s.put(im, O)
         for b in live:
             q = t - b['t']
             if q >= 0: light += b['col'] / 255 * min(1, q / .07) * np.exp(-q * 1.9) * (b['r'] / s.h / .2) ** 2
@@ -96,10 +101,10 @@ class Fireworks(Layer):
             p = 1 + q / RISE; L = np.zeros((s.h, s.w), np.uint8); H = s.h - Y
             for k in range(14): v = max(0, p - k * .012); u = 1 - (1 - v) ** 1.8; cv2.circle(L, (int((X + 4 * U * np.sin(v * 9 + b['seed'] % 6)) * 16), int((s.h - u * H) * 16)), int(1.5 * U * 16), int(140 * (1 - k / 14)), -1, cv2.LINE_AA, 4)
             O += (L * np.float32(.75 * sm(p / .2)))[..., None] * np.float32([.45, .75, 1.]); return
-        v, life, ph = s.sparks(b); w = b['kind'] == 'willow'; drag, grav = (1.15, .16 * R) if w else (1.9, .085 * R); lf = LIFE * (1. if w else .86) * life; pos = lambda q: v * (R * (1 - np.exp(-drag * q)) / (1 - np.exp(-drag * LIFE))) + np.array([0, grav * q ** 1.7]); pad = int(R * 1.9 + 24); x0, y0 = int(X) - pad, int(Y) - pad; L = np.zeros((2 * pad, 2 * pad), np.uint8); tr, n = (.55 if w else .26), 6
+        v, life, ph = s.sparks(b); w = b['kind'] == 'willow'; drag, grav = (1.15, .16 * R) if w else (1.9, .085 * R); lf = LIFE * (1. if w else .86) * life; pos = lambda q: v * (R * (1 - np.exp(-drag * q)) / (1 - np.exp(-drag * LIFE))) + np.array([0, grav * q ** 1.7]); pad = int(R * (3.1 if w else 1.9) + 24); x0, y0 = int(X) - pad, int(Y) - pad; L = np.zeros((2 * pad, 2 * pad), np.uint8); tr, n = (.55 if w else .26), 6
         tw = (.62 + .38 * np.sin(ph + q * 13 * (1 + .3 * np.sin(ph)))) if q > 1.4 else 1.
         for k in range(n, 0, -1):      # oldest part of each tail first, so the bright tip stays on top
-            P, Q = (np.round((pos(max(0, q - tr * j / n)) + [X - x0, Y - y0]) * 16).astype(int) for j in (k, k - 1)); g = np.clip(1 - q / lf, 0, 1) ** .85 * (1 - (k - 1) / n) ** 1.1 * 255 * tw; th = max(1, round((1.6 if k < 3 else 1.1) * U))
+            P, Q = (np.round((pos(max(0, q - tr * j / n)) + [X - x0, Y - y0]) * 16).astype(int) for j in (k, k - 1)); g = np.clip(1 - q / lf, 0, 1) ** (.85 - .35 * min(1., s.day * 2)) * (1 - (k - 1) / n) ** 1.1 * 255 * tw; th = max(1, round((1.6 if k < 3 else 1.1) * U * (1 + .35 * s.day)))
             for i in np.flatnonzero(g > 5): cv2.line(L, tuple(map(int, P[i])), tuple(map(int, Q[i])), int(g[i]), th, cv2.LINE_AA, 4)
         young = .34 + .66 * float(sm(q / .75)); f = cv2.resize(L, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA).astype(np.float32); glow = cv2.resize(cv2.GaussianBlur(f, (0, 0), 3.5 * U), (2 * pad, 2 * pad)); L = L.astype(np.float32); core = np.clip((L - 150) / 105, 0, 1)[..., None] * young; age = float(sm(q / 2.6)); c = c * (1 - .35 * age) + np.float32([.12, .42, .9]) * .35 * age
         o = L[..., None] * (c * (1 - .55 * core) + .55 * core) + glow[..., None] * c * 1.7 * young
