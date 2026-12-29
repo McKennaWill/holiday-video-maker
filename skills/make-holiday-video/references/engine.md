@@ -44,7 +44,7 @@ Over the limit, it first stores one round of pictures and plays it several times
 Places are fractions of the picture from the top left, `[across, down]`, 0 to 1. Boxes are `[left, top, right, bottom]`. Times are `"m:ss"`. `notes` may be added anywhere and is ignored.
 
 ## Placing things on a new picture
-1. `suggest` prints first guesses and draws them on `stills/suggested.jpg`. They are often wrong. An empty dark fireplace is usually taken for a screen.
+1. `suggest` prints first guesses and draws them on `stills/suggested.jpg`. It finds burning fires, burning candles, skies, lit windows and TVs, and is still often wrong. An empty dark fireplace is usually taken for a screen.
 2. `look` draws the picture with a grid of fractions. `look 0.4,0.1,0.75,0.55` enlarges that part, so you can read a place to about 0.002. Zoom in for every edge something hides behind.
 3. Write the regions, then `look --regions` to see them on the picture. Look at every one.
 4. `still` at a moment in each surprise. Look at the whole sheet first, at the size a TV has across a room, then at one with `--full`.
@@ -57,7 +57,7 @@ Every region has an `id`, a `type` and a shape: `box`, `polygon`, or `polygons` 
 | Type | What it does | Its own settings |
 |---|---|---|
 | `fire` | Flames, and firelight on the room. Flames in the picture come alive; an empty hearth gets drawn ones | `style` `alive` or `draw`, `glow` |
-| `candles` | Flickering flames at `points`, or found in a `box` | `style` `alive`, `draw` or `glow` (for a pumpkin or lantern with a candle inside), `glow`, `amount` (flame size) |
+| `candles` | Flickering flames at `points`, or every flame already burning in a `box`. Candles that are not lit need `points` | `style` `alive`, `draw` or `glow` (for a pumpkin or lantern with a candle inside), `glow`, `amount` (flame size) |
 | `lamp` | A slow, barely visible breathing of the light. `box` around the shade, or `points` | `amount` (reach) |
 | `lights` | String lights twinkle: found in a `box`, given as `points`, or drawn along a `path` | `colors`, `amount` (how close together, for a `path`) |
 | `skyline` | Windows in buildings go on and off now and then | `amount` |
@@ -68,7 +68,8 @@ Every region has an `id`, a `type` and a shape: `box`, `polygon`, or `polygons` 
 | `object` | Draws nothing. Something solid to hide behind | |
 
 All of them: `strength` (1 is normal, 0 to 3), `front`, `soft` (blur of the edge, as a share of the height), `important: true` (get a warning when a QR card covers it).
-For a fire, make the box as wide as the logs and tall enough for the flames, with the bottom on the logs.
+For a fire that burns in the picture, draw the box loosely around it: only the flames move, while embers, logs and stones stay still. For an empty hearth, make the box as wide as the logs and as tall as the flames should be, with the bottom on the logs.
+Fireworks need dark to show. Against a bright or blue evening sky, night falls in the sky region while they play, and the evening comes back afterwards.
 
 ## Cutouts
 A PNG with a see-through background.
@@ -103,16 +104,17 @@ Every one has `at`, `do`, `for` (seconds) and `say`: the plain sentence that gue
 | `shooting-star` | `where` | |
 | `confetti`, `leaves`, `petals`, `hearts` | | `where`, `behind`, `colors` |
 | `dance` | `where` (a `lights` region) | |
-| `message` | `text` | `photo`, `where`. Interrupts the screen |
+| `message` | `text` | `photo`, `frame`, `where`. Interrupts the screen |
 
 - `place`, `from` and `to` are the middle of the feet. They may lie outside the picture: `[-0.1, 0.98]` comes in from the left.
 - With a cutout: `size`, `flip`, `light` (1 is matched to the room; 1.2 is brighter).
-- `sit` and `lie` need something under them. A soft shadow is drawn there.
+- `sit` and `lie` need something under them. A soft shadow is drawn there, with a dark line where the paws touch. Near a `fire`, the side that faces it is lit.
+- Choose `size` by what is true for that spot: compare with the furniture beside it. A pet far back in the room is small, and that looks right. To make it easier to see, move it nearer, not larger.
 - 15 to 20 seconds each, one at a time, never more than 40 seconds of quiet. `check` says where it breaks this.
 - Colors: names such as `gold`, `red`, `silver`, `teal`, or codes such as `#ff8800`.
 
 ## Screen
-`"screen"` is a list shown in order, over and over: `{"text": "Happy Halloween", "for": 12}` or `{"photo": "us.jpg", "caption": "Last summer"}`. Photos are framed and otherwise left as they are.
+`"screen"` is a list shown in order, over and over: `{"text": "Happy Halloween", "for": 12}` or `{"photo": "us.jpg", "caption": "Last summer"}`. Photos get a thin light frame and are otherwise left as they are. A photo that already has an even border keeps only its own; `"frame": false` leaves the frame off, for example when the region is a picture frame on the wall.
 Styles of the region: `glow` (bright on dark, the default), `led`, `chalk`, `paper`, `plain` (only the words, on what is in the picture). Short words: two to four at a time can be read from a couch.
 
 ## QR cards
@@ -172,6 +174,7 @@ Nothing here needs a fee or a credit in the video.
 | Every bed (`fire`, `embers`, `rain`, `wind`, `crickets`, `waves`, `bells`) and the fireworks' booms | Computed by `scripts/engine/sound.py` from noise and plain tones. Nothing is recorded or sampled. The music box picks its own notes from a five-note scale, so the tune belongs to nobody |
 | Songs | Only the person's own files. They must have the right to use them. YouTube may block a well-known song |
 | Example rooms, animals and photo | Drawn by `scripts/examples/draw.py`. Made-up names |
+| The photo-like room the tests use (`tools/test-data/` in the repository, not in the plugin file) | A made-up room, modelled and rendered for this project in Blender. No downloaded models or pictures in it |
 | Fonts: Fredoka, DM Serif Display, Alfa Slab One, Creepster | SIL Open Font License 1.1; licenses in `scripts/fonts/` |
 | Font: Mountains of Christmas | Apache License 2.0; license in `scripts/fonts/` |
 | `scripts/models/u2netp.onnx`, which finds the pet in a photo | U²-Net (small version), Apache License 2.0. Runs on this computer; photos are not sent anywhere |

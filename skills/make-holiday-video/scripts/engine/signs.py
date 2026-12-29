@@ -66,6 +66,12 @@ def write_in(d, text, name, box, fill, big=10 ** 6):
     return z
 
 
+def framed(p):
+    """True when a photo already has a border of its own: one even colour all the way round, unlike the picture just inside it."""
+    h, w = p.shape[:2]; k = max(2, round(min(h, w) * .012)); q = p.astype(np.float32); S = [q[:k].reshape(-1, 3), q[-k:].reshape(-1, 3), q[:, :k].reshape(-1, 3), q[:, -k:].reshape(-1, 3)]; c = np.median(np.concatenate(S), 0)
+    return all(np.abs(a - c).max(1).mean() < 9 and (np.abs(a - c).max(1) > 30).mean() < .02 for a in S) and float((np.abs(q[h // 6:-h // 6, w // 6:-w // 6] - c).max(2) > 30).mean()) > .5
+
+
 class Screen:
     """A flat thing in the room that shows messages, photos and the countdown, seen from the same angle as the thing itself."""
     def __init__(s, room, g, scene, messages=()):
@@ -77,10 +83,10 @@ class Screen:
     def face(s, key):
         """A finished face in the shape it has on the frame: colour, and how solid it is."""
         if key in s.c: return s.c[key]
-        kind, a, b = key; w, h, st = s.w * s.Z, s.h * s.Z, s.style; ph = kind == 'photo'; bg = {'glow': (16, 12, 18), 'led': (8, 7, 10), 'paper': (244, 236, 218)}.get(st); al = 1. if bg or ph else 0.
+        kind, a, b = key; w, h, st = s.w * s.Z, s.h * s.Z, s.style; ph = kind in ('photo', 'bare'); bg = {'glow': (16, 12, 18), 'led': (8, 7, 10), 'paper': (244, 236, 218)}.get(st); al = 1. if bg or ph else 0.
         if ph:
-            p = read(os.path.join(s.sc['folder'], a), 'photo')[..., 2::-1]; im = Image.fromarray(p); m = round(min(w, h) * .05); cap = round(h * .15) if b else 0; z = min((w - 2 * m) / im.width, (h - 2 * m - cap) / im.height); im = im.resize((max(1, round(im.width * z)), max(1, round(im.height * z))), Image.LANCZOS)      # the whole photo, never cropped or changed
-            o = Image.new('RGB', (w, h), (30, 22, 18)); x, y = (w - im.width) // 2, (h - cap - im.height) // 2; d = ImageDraw.Draw(o); r = max(2, round(m * .45)); d.rectangle((x - r, y - r, x + im.width + r - 1, y + im.height + r - 1), fill=(240, 232, 216)); o.paste(im, (x, y))
+            p = read(os.path.join(s.sc['folder'], a), 'photo')[..., 2::-1]; im = Image.fromarray(p); bare = kind == 'bare' or framed(p); m = 0 if bare else round(min(w, h) * .05); cap = round(h * .15) if b else 0; z = min((w - 2 * m) / im.width, (h - 2 * m - cap) / im.height); im = im.resize((max(1, round(im.width * z)), max(1, round(im.height * z))), Image.LANCZOS)      # the whole photo, never cropped or changed
+            o = Image.new('RGB', (w, h), (30, 22, 18)); x, y = (w - im.width) // 2, (h - cap - im.height) // 2; d = ImageDraw.Draw(o); r = 0 if bare else max(2, round(m * .45)); bare or d.rectangle((x - r, y - r, x + im.width + r - 1, y + im.height + r - 1), fill=(240, 232, 216)); o.paste(im, (x, y))
             if b: s.need(write_in(d, b, s.font, (m, h - cap - m * .3, w - m, h - m * .4), INK), b)
             A = np.ones((h, w), np.float32); C = np.array(o)
         else:
@@ -103,7 +109,7 @@ class Screen:
     def need(s, z, text):
         if z / s.Z < s.room.H * .022: s.small.append(text)
 
-    def key(s, m): return ('photo', m['photo'], m.get('caption') or m.get('text') or '') if m.get('photo') else ('text', m['text'], '')
+    def key(s, m): return ('photo' if m.get('frame', True) else 'bare', m['photo'], m.get('caption') or m.get('text') or '') if m.get('photo') else ('text', m['text'], '')
     def now(s, t):
         """What it shows at t, what comes next, and how far the change has got."""
         for e in s.msgs:

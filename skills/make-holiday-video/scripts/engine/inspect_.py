@@ -25,7 +25,7 @@ def look(s, r, w):
             cut += c
         boxes[id(e)] = best; area = 0 if best is None else (best[2] - best[0]) * (best[3] - best[1]) / (W * H)
         if seen < .06: r.bad(f'{n}: almost nothing of it can be seen. ' + ('It comes out at the ' + p.side + ' of what it hides behind. If that is at the edge of the picture, choose another "side": top, left, right or bottom.' if p.do == 'peek' else 'Move it, or check "behind".'))
-        elif area < .0035: r.note(f'{n}: it is very small, about {100 * (best[3] - best[1]) / H:.0f}% of the picture\'s height. From a couch people will miss it. Make "size" larger.')
+        elif area < .0007: r.note(f'{n}: only {100 * (best[3] - best[1]) / H:.0f}% of the picture\'s height can be seen, so people may miss it from a couch. Keep its true size for that spot; choose a place nearer to the viewer, or show more of it.')
         if cut: r.bad(f'{n}: the cutout was cut straight off at the {" and ".join(sorted(set(cut)))}, and that flat edge shows. Hide it: put it "behind" something, or let that edge reach the edge of the picture.')
         if p.do == 'peek' and p.side in ('top', 'bottom') and best is not None and (best[0] < p.obj[0] - .03 * p.w or best[2] > p.obj[2] + .03 * p.w): r.note(f'{n}: it is wider than the place it hides behind, or too near its end, so it seems to float. Make "size" smaller or move "place".')
         if p.enlarged * s['size'][1] / H > 1.7: r.note(f'{n}: the cutout\'s picture is small for this size and will look blurry. Use a larger picture, or a smaller "size".')

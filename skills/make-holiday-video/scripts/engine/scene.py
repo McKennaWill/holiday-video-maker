@@ -36,7 +36,7 @@ DO = {      # what each surprise needs, and what it may have as well
     'petals':        ([], ['where', 'colors', 'behind']),
     'hearts':        ([], ['where', 'colors', 'behind']),
     'dance':         (['where'], []),
-    'message':       (['text'], ['where', 'photo']),
+    'message':       (['text'], ['where', 'photo', 'frame']),
 }
 SPRITES = ('peek', 'sit', 'lie', 'wave', 'walk', 'fly', 'giant')
 SIDES = ['top', 'left', 'right', 'bottom']
@@ -56,7 +56,7 @@ CUTOUT_KEYS = ['id', 'file', 'name', 'kind', 'size', 'faces', 'eyes', 'ears', 'a
 EVENT_KEYS = ['at', 'do', 'for', 'say', 'who', 'notes']
 CARD_KEYS = ['url', 'title', 'line', 'at', 'hold', 'place', 'size', 'notes']
 COUNTDOWN_KEYS = ['zero_at', 'clock', 'label', 'after', 'start_card', 'notes', 'where', 'big']
-SCREEN_KEYS = ['text', 'photo', 'caption', 'for', 'notes']
+SCREEN_KEYS = ['text', 'photo', 'caption', 'frame', 'for', 'notes']
 SOUND_KEYS = ['bed', 'songs', 'bed_volume', 'song_volume', 'booms', 'notes']
 
 DEFAULTS = {'version': 1, 'title': 'Holiday video', 'occasion': '', 'size': [3840, 2160], 'fps': 30, 'loop': '10:00', 'repeat_to': '30:00', 'regions': [],
@@ -271,6 +271,7 @@ def check(raw, folder='.', files=True):
             elif d == 'dance' and ids[e['where']]['type'] != 'lights': r.bad(f'{w}: "where" must be a "lights" region.')
         if d == 'message' and not of('screen'): r.bad(f'{w}: there is no "screen" region to show it on. Add one.')
         if d == 'message' and 'photo' in e: there(e['photo'], w, '"photo"')
+        if not isinstance(e.get('frame', True), bool): r.bad(f'{w}: "frame" is true or false.')
         for k in ('place', 'from', 'to'):
             if k in e:
                 if not is_point(e[k]): r.bad(f'{w}: "{k}" is one point, [across, down], such as [0.4, 0.8].'); e['bad'] = True
@@ -306,6 +307,7 @@ def check(raw, folder='.', files=True):
         w = f'Screen item {i + 1}'; words(m, SCREEN_KEYS, w)
         if not (m.get('text') or m.get('photo')): r.bad(f'{w}: give it a "text" or a "photo".')
         if m.get('photo'): there(m['photo'], w, '"photo"')
+        if not isinstance(m.get('frame', True), bool): r.bad(f'{w}: "frame" is true or false.')
         m['for'] = secs(m.get('for', 12)) or 12.
     if s['screen'] and not of('screen'): r.bad('There are messages in "screen", but no region of type "screen" to show them on. Add one with "corners", or empty the list.')
     if of('screen') and not s['screen'] and not s['countdown']: r.note('There is a screen region but nothing in "screen", so it stays as it is in the picture.')

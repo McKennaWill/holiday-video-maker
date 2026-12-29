@@ -1,7 +1,7 @@
 """Makes sure the tools are there. Installs them by itself, into a folder of its own, the first time."""
 import importlib.util, os, shutil, subprocess, sys
-NEED = {'numpy': 'numpy', 'cv2': 'opencv-python-headless', 'PIL': 'pillow', 'segno': 'segno'}      # module: package
-CUT = {'onnxruntime': 'onnxruntime'}
+NEED = {'numpy': 'numpy>=1.24,<3', 'cv2': 'opencv-python-headless>=4.7,<6', 'PIL': 'pillow>=9.2', 'segno': 'segno>=1.5,<2'}      # module: package
+CUT = {'onnxruntime': 'onnxruntime<2'}
 
 
 def missing(extra=()):
