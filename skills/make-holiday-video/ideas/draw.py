@@ -96,8 +96,9 @@ THINGS = {
     'robin': ('a robin', .12), 'dove': ('a white dove', .14), 'glasses': ('a pair of glasses', .07), 'ghost': ('a friendly ghost', .26), 'bat': ('a little bat', .13), 'snowman': ('a snowman', .30), 'butterfly': ('a butterfly', .13),
     'balloon': ('a red balloon', .22), 'lantern': ('a glowing paper lantern', .20), 'dragon': ('a paper dragon', .24), 'ball': ('a bouncing ball', .10),
     'present': ('a wrapped present', .16), 'pumpkin': ('a smiling pumpkin', .18), 'goldfish': ('an orange goldfish balloon', .15), 'bee': ('a bumblebee', .11),
+    'boat': ('a bear fishing from a little boat', .24), 'guitar': ('a guitar', .26), 'flowers': ('a pot of flowers', .22),      # hobbies
 }
-KIND = {'glasses': 'thing', 'ghost': 'drawing', 'snowman': 'drawing', 'dragon': 'drawing', 'balloon': 'thing', 'lantern': 'thing', 'ball': 'thing', 'present': 'thing', 'pumpkin': 'thing', 'goldfish': 'toy', 'teddy': 'toy'}
+KIND = {'glasses': 'thing', 'ghost': 'drawing', 'snowman': 'drawing', 'dragon': 'drawing', 'balloon': 'thing', 'lantern': 'thing', 'ball': 'thing', 'present': 'thing', 'pumpkin': 'thing', 'goldfish': 'toy', 'teddy': 'toy', 'boat': 'toy', 'guitar': 'thing', 'flowers': 'thing'}
 
 
 def character(name, wearing=None):
@@ -296,6 +297,29 @@ def _pumpkin(p):
 def _goldfish(p):
     p.poly([(.66, .48), (.95, .24), (.88, .5), (.96, .76)], ('#ffb14a', '#e36a22'), soft=True); p.poly([(.36, .3), (.52, .12), (.62, .32)], '#f08a30', soft=True)
     p.oval(.42, .5, .32, .23, ('#ffb14a', '#ee6f24')); p.disc(.24, .45, .045, '#ffffff'); p.disc(.235, .45, .024, '#1d1820'); p.oval(.47, .55, .08, .045, '#ffd08a', turn=20)
+
+
+def _boat(p):
+    p.line([(.6, .56), (.93, .1)], .014, '#8a5a34'); p.line([(.93, .1), (.95, .3), (.94, .46)], .005, '#e9e4d8'); p.poly([(.94, .56), (.985, .63), (.94, .615), (.895, .63)], '#4f88a8'); p.oval(.94, .52, .034, .06, ('#a5d3e4', '#5b97b5')); p.disc(.928, .485, .008, '#1d1820')      # rod, line and a small fish
+    for x in (.3, .48): p.disc(x, .25, .045, '#8a5a34'); p.disc(x, .25, .024, '#c79a6b')
+    p.oval(.39, .6, .15, .2, ('#b3452f', '#8f3324')); p.disc(.39, .34, .13, ('#a56f42', '#8a5a34')); p.oval(.39, .39, .06, .045, '#d9b48a'); p.disc(.39, .37, .017, '#1d1820')
+    for x in (.34, .44): p.disc(x, .32, .014, '#1d1820'); p.disc(x - .004, .315, .005, '#ffffff')
+    p.oval(.39, .235, .17, .03, '#d8c188'); p.oval(.39, .2, .09, .055, ('#e6d29c', '#cdb274')); p.box(.3, .205, .48, .225, '#4b7a5a', r=.005); p.oval(.54, .57, .09, .035, '#a56f42', turn=-12)
+    p.poly([(.05, .66), (.83, .66), (.76, .8), (.66, .89), (.55, .925), (.44, .935), (.33, .925), (.22, .89), (.12, .8)], ('#4b8fae', '#2c6480'), soft=True); p.box(.03, .635, .85, .685, '#e9dcc0', r=.02); p.box(.12, .76, .76, .775, '#e9dcc0', alpha=.7)
+
+
+def _guitar(p):
+    p.poly([(.475, .1), (.525, .1), (.52, .6), (.48, .6)], '#5a3a26'); p.poly([(.455, .035), (.48, .025), (.5, .015), (.52, .025), (.545, .035), (.53, .12), (.47, .12)], '#3c2618')
+    p.oval(.5, .54, .15, .13, ('#e0a45a', '#cf8b40')); p.oval(.5, .76, .21, .19, ('#d9984c', '#b86f2d')); p.oval(.5, .65, .13, .1, '#d59347'); p.disc(.5, .62, .058, '#3c2618'); p.box(.42, .8, .58, .825, '#3c2618', r=.008); p.poly([(.479, .1), (.521, .1), (.519, .58), (.481, .58)], '#5a3a26')
+    for x in (.49, .5, .51): p.line([(x, .05), (x, .81)], .002, '#efe6d2')
+
+
+def _flowers(p):
+    for x, y, c in ((.28, .3, '#ef7f9a'), (.5, .17, '#f6c945'), (.72, .3, '#b48be0'), (.39, .42, '#ffffff'), (.62, .44, '#ef7f9a')):
+        p.line([(x, y), (.5 + (x - .5) * .5, .7)], .014, '#4f8a4d'); p.oval(.5 + (x - .5) * .8, .56, .06, .025, '#5fa05c', turn=-40 if x > .5 else 40)
+        for a in range(0, 360, 60): t = math.radians(a); p.disc(x + .058 * math.cos(t), y + .058 * math.sin(t), .042, c)
+        p.disc(x, y, .036, '#e79a2c' if c != '#f6c945' else '#8a5a34')
+    p.poly([(.31, .7), (.69, .7), (.64, .9), (.6, .945), (.5, .965), (.4, .945), (.36, .9)], ('#cf7a4c', '#a9552f'), soft=True); p.box(.28, .66, .72, .73, '#dc8b5c', r=.015)
 
 
 def _bee(p):

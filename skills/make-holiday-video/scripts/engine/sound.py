@@ -57,7 +57,7 @@ def crickets(n, r):
         f = r.uniform(3900, 4700); m = int(.5 * SR); t = np.arange(m) / SR; x = np.sin(2 * np.pi * f * t) * np.clip(np.sin(2 * np.pi * 28 * t), 0, 1) ** 1.5 * np.sin(np.pi * t / t[-1]) ** .5; k = max(1, round(T / r.uniform(.9, 1.5))); pan = r.uniform(.1, .9); g = r.uniform(.25, 1)
         for j in range(k):
             if r.random() < .82: _put(C, (j + r.uniform(0, .08)) * T / k, x, pan, g)
-    return C / np.abs(C).max() * _db(-27) + np.stack([_noise(r, n, lambda f: _band(f, 90, 420, 1)) for _ in range(2)], 1) * _db(-46)
+    return C / np.abs(C).max() * _db(-21) + np.stack([_noise(r, n, lambda f: _band(f, 90, 420, 1)) for _ in range(2)], 1) * _db(-40)
 
 
 def bells(n, r):

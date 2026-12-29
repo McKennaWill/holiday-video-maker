@@ -26,10 +26,14 @@ QR_ROOM = 54      # a quiet stretch long enough for a QR code: 40 seconds, its f
 class Fix(Exception): pass
 
 
+ALSO = {'mother': 'parents', 'mothers': 'parents', 'father': 'parents', 'fathers': 'parents', 'xmas': 'christmas', 'chinese': 'lunar', 'tet': 'lunar', 'eid': 'ramadan', 'muertos': 'dead', 'july': 'national', 'independence': 'national', 'super': 'game', 'football': 'game', 'wedding': 'anniversary', 'shower': 'baby'}      # other words for the same day
+
+
 def occasion(name):
     known = sorted(p.stem for p in (HERE / 'occasions').glob('*.json')); key = re.sub(r'[^a-z]+', '-', name.lower()).strip('-')
     if key not in known:
-        near = [k for k in known if key.split('-')[0] in k or k.split('-')[0] in key]
+        words = lambda x: {ALSO.get(w, w)[:6] for w in x.split('-') if len(w) > 2 and w not in ('day', 'the', 'new', 'eve', 'and', 'happy')}
+        near = sorted((k for k in known if words(k) & words(key)), key=lambda k: (-len(words(k) & words(key)), len(words(k))))
         raise Fix(f'There are no ready ideas called "{name}". ' + (f'Did you mean {near[0]}? ' if near else '') + 'Use one of: ' + ', '.join(known) + '. For anything else use cozy-evening and change its words.')
     return json.loads((HERE / 'occasions' / f'{key}.json').read_text(encoding='utf-8'))
 
@@ -61,7 +65,7 @@ def ready(a):
     free = shutil.disk_usage(work).free / 1e9; cores = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count() or 1
     try: ram = os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PHYS_PAGES') / 1e9
     except (AttributeError, ValueError, OSError): ram = None
-    if free < 5: bad.append(f'Only {free:.0f} GB of space is free here. A video needs at least 5 GB while it is made, and 15 GB is comfortable. Use another folder or free some space.')      # the pieces, one round, and the finished file with every round in full
+    if free < 5: bad.append(f'Only {free:.1f} GB of space is free here. A video needs at least 5 GB while it is made, and 15 GB is comfortable. Use another folder or free some space.')      # the pieces, one round, and the finished file with every round in full
     print(f'{cores} processors, ' + (f'{ram:.0f} GB of memory, ' if ram else '') + f'{free:.0f} GB free in {work}')
     if free < 15 or (ram and ram < 7) or cores < 4: print('NOTE  This is a small machine. Use "size": "1080p", which still looks good on a TV and is about four times quicker than 4K.')
     print('NOTE  The finished file can be far larger than an ordinary chat hands over (30 MB). Work in a folder the person can open on their own computer, or agree on another way to give it to them first.')
@@ -196,6 +200,7 @@ def plan(a):
                 if key not in used:
                     im, meta = draw.character(name); im.save(work / meta['file']); used[key] = meta
                 c = used[key]
+            if do == 'walk' and c in pets and seats: e['do'] = do = 'sit'; idea = idea | {'say': '{who} comes to sit with everyone'}      # the legs in a photo do not step, so it would slide over the floor
             if do == 'peek' and c.get('size') and wide: e['size'] = round(min(.34, c['size'] * 1.3), 3)      # only the head shows, so it needs to be larger
             e['who'] = c['id']; words['who'] = c.get('name', c['id'])
             if do == 'wave' and not c.get('arm'): e['do'] = 'sit'; idea = idea | {'say': '{who} comes to say hello'}      # a photo has no arm to wave

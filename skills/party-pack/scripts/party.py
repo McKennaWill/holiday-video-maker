@@ -9,6 +9,7 @@
 WORK holds quiz.json, timeline.md and (for a new video) scene.json.
 """
 import argparse
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -33,6 +34,18 @@ def checked(work):
     pages.build(quiz)          # both privacy checks run here, before anything is written
     sheets.build(quiz)
     return quiz
+
+
+def installed():
+    """Gets the QR code maker by itself, with the video maker's own installer, so nobody runs pip by hand."""
+    if importlib.util.find_spec("segno"):
+        return True
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "make-holiday-video" / "scripts"))
+    try:
+        from engine import boot
+    except ImportError:
+        return True      # used without the video maker: the import error below says what to install
+    return boot.ready()
 
 
 def poll_form(quiz):
@@ -122,6 +135,9 @@ def main():
     a = a.parse_args()
     if a.command != "check" and not a.out:
         sys.exit("Say where to build with --out DIR")
+    if a.command == "kit" and not a.no_link and not installed():
+        print("KIT_PROBLEM")
+        sys.exit(1)
     try:
         if a.command == "kit":
             kit(a.work, a.out, "" if a.no_link else a.url)

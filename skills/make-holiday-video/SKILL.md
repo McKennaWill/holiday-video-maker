@@ -5,7 +5,7 @@ description: Makes a long, looping holiday or party video for the TV from one pi
 
 # Make a holiday video
 
-The person says one sentence, answers at most five questions, approves one preview, and is done. They may never have heard of a plugin. Say "video", "picture" and "surprise", never "render", "JSON", "scene file" or "skill". Be warm and brief.
+The person says one sentence, answers at most four questions, approves one preview, and is done. They may never have heard of a plugin. Say "video", "picture" and "surprise", never "render", "JSON", "scene file" or "skill". Be warm and brief.
 
 `SKILL` is this folder. `HOME` is the person's own "Holiday videos" folder. `WORK` is one video's folder inside it, such as `HOME/2026 Halloween`. Never write inside the plugin.
 
@@ -17,15 +17,16 @@ Run `python3 SKILL/ideas/start.py ready WORK --folder HOME` first. It also tries
 ## 2. Look for last time
 If `HOME/profile.json` exists, offer it back in one line ("Same pets as last time, and the joke about the socks?") and skip what it answers. See `references/profile.md`.
 
-## 3. Ask, at most five questions
-One at a time, as pop-ups where you have a question tool, recommended answer first. Exact wording: `references/interview.md`. Skip whatever the first sentence already told you.
-1. The room (`start.py ideas OCCASION` gives three), or their own photo, or "you choose": you draw one.
-2. Who is it for, and which pets should appear?
-3. One or two family jokes or traditions.
-4. How will it get onto the TV?
-5. Extras: quiz, QR codes, vote.
+**"Carry on with my video"** (often in a new conversation, where you remember nothing): take the newest folder in `HOME` that holds `scene.json`. If it has `work/pieces/`, they already said yes: go straight to step 8 and ask nothing. Otherwise do the first of these that is missing: surprises in `scene.json`, a quiz they wanted, the preview.
 
-If the occasion is unknown, ask that first and leave out question 4 (assume a USB stick). "You choose" is always a full answer.
+## 3. Ask, at most four questions
+One at a time, as pop-ups where you have a question tool, recommended answer first. Exact wording: `references/interview.md`. Skip whatever the first sentence already told you.
+1. The room: you draw one (the easy answer), one of the three from `start.py ideas OCCASION`, or their own photo.
+2. Who is it for, which pets should appear, and any family joke or tradition.
+3. How will it get onto the TV?
+4. Extras: quiz, QR codes, vote.
+
+If the occasion is unknown, ask that first and leave out question 3 (assume a USB stick). "You choose" is always a full answer.
 
 `start.py ideas` also prints KEEP IN MIND for each holiday. Follow it. For a holiday not on the list, use `cozy-evening`, the family's own words, and one respectful question instead of a guess.
 
@@ -37,9 +38,9 @@ Read `references/picture.md`: how to give them the words to paste, how to send i
 ## 5. The show
 1. Add pets to `cutouts` first, so the plan uses them.
 2. `start.py plan OCCASION WORK` (`--quiz` leaves two pauses for QR codes, so ignore the note about quiet until the codes are in; `--countdown` for midnight) writes a full show.
-3. Make it theirs: change two or three surprises, and the messages on the sign, to their jokes and traditions. `start.py character owl WORK --wearing glasses` draws one more character; any wrong name lists them all. `say` must describe only what is seen.
+3. Make it theirs: change two or three surprises, and the messages on the sign, to their jokes and traditions. `start.py character owl WORK --wearing glasses` draws one more character, and there are a few for hobbies (`boat` is a bear out fishing, `guitar`, `flowers`); any wrong name lists them all. `say` must describe only what is seen.
 4. Size: leave 4K, or set `"size": "1080p"` when `ready` or `picture` advises it or the file must be sent in a chat.
-5. Run the video maker's commands from `WORK`: `python3 SKILL/scripts/holiday.py check`, then `still` at two or three moments of each surprise (someone peeking also ducks and blinks). Everything it can do: `references/engine.md`.
+5. Run the video maker's commands from `WORK`: `python3 SKILL/scripts/holiday.py check`, then `still` with no times, which shows every surprise at its best moment. Everything it can do: `references/engine.md`.
 6. Look at every still as a guest on a sofa would. Fix sizes, places and light before the person sees anything.
 
 ## 6. The extras

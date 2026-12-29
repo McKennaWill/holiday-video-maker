@@ -7,7 +7,7 @@ description: Makes the party extras for a holiday video - a phone quiz guests pl
 
 Talk in plain words. Nobody needs to hear "skill", "artifact", "render" or "JSON".
 
-`SKILL` below is this folder. `WORK` is the video's working folder (never inside the plugin). Once: `pip install -r SKILL/requirements.txt` (tests also need `requirements-test.txt`).
+`SKILL` below is this folder. `WORK` is the video's working folder (never inside the plugin).
 
 **Everything that needs the person happens before they approve the preview.** The link is inside the QR codes in the video, so the page is published and shared first. After the render there is nothing left for them to do.
 

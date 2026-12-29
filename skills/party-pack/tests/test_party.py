@@ -5,7 +5,7 @@ import pytest
 
 SKILL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SKILL / "scripts"))
-import cards, pages, privacy, quiz as Q, sheets, themes      # noqa: E402
+import cards, pages, party, privacy, quiz as Q, sheets, themes      # noqa: E402
 
 EXAMPLE = SKILL / "tests/example"
 URL = "https://claude.ai/public/artifacts/00000000-0000-4000-8000-000000000000"
@@ -363,3 +363,10 @@ def test_sign_code_fills_the_page(work, tmp_path):
     import zxingcpp
     p = zxingcpp.read_barcodes(image)[0].position
     assert (p.top_right.x - p.top_left.x) / image.width >= .6
+
+
+def test_qr_code_maker_is_fetched_by_the_video_makers_installer(monkeypatch):
+    asked = []; monkeypatch.setattr(party.importlib.util, "find_spec", lambda name: None)
+    engine = type(sys)("engine"); engine.boot = type(sys)("boot"); engine.boot.ready = lambda: asked.append(1) or True
+    monkeypatch.setitem(sys.modules, "engine", engine); assert party.installed() and asked == [1]
+    engine.boot.ready = lambda: False; assert not party.installed()      # no internet: it stops, and the installer has said why

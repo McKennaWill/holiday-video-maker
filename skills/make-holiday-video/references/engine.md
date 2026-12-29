@@ -128,7 +128,7 @@ The list is called `cards`. The party pack fills it in.
 ```
 `zero_at` is the big moment in the video; `clock` is the real time then. The screen region counts down (`where` picks one of several). The video plays once and is not repeated.
 For the first 14 seconds a card says "Pause now. Press play when your phone says 11:50:05 PM". It always names the right time for the second it is paused at, so a slow start can't make midnight late. `"start_card": false` leaves it out.
-Put `fireworks` with `"big": true` exactly at `zero_at`. Look at a still of every whole minute, of 0:10 before, and of the moment itself. Tell the person: turn off the screen saver, and start in good time.
+The last ten seconds are also counted down in big numbers in the middle of the picture, then the first `after` message is shown there (`"big": false` leaves both out). Put `fireworks` with `"big": true` exactly at `zero_at`. `confetti` may fall at the same time. Look at a still of every whole minute, of 0:10 before, and of the moment itself. Tell the person: turn off the screen saver, and start in good time.
 
 ## Sound
 ```json

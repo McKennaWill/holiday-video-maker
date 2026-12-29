@@ -1,5 +1,5 @@
 """The ideas are complete, a room and a show can be made for every occasion, and bad pictures are explained kindly."""
-import contextlib, io, json, os, shutil, sys, tempfile, unittest
+import contextlib, io, json, os, re, shutil, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -85,12 +85,16 @@ class Show(unittest.TestCase):
 
     def test_countdown(s): d = s.make('new-year', '--countdown'); s.assertFalse([n for n in s.check(d) if 'competes' in n or 'Quiet for more' in n]); s.assertEqual(d['countdown']['zero_at'], '10:00'); s.assertEqual(d['repeat_to'], d['loop'])
 
+    def test_a_day_we_do_not_know_is_not_mistaken_for_another(s):
+        near = lambda x: re.search(r'Did you mean ([\w-]+)', run('ideas', x)[1]); s.assertIsNone(near('Pancake Day'))
+        for x, y in (("New Year's Eve", 'new-year'), ("Mother's Day", 'parents-day'), ('Eid', 'ramadan-eid'), ("St Patrick's Day", 'st-patricks'), ('Chinese New Year', 'lunar-new-year')): s.assertEqual(near(x)[1], y)
+
     def test_midnight_is_a_real_moment(s):
         d = s.make('new-year', '--countdown', '--quiz'); at = lambda t: {e['do'] for e in d['events'] if e['at'] == t}; s.assertEqual(at('10:00'), {'fireworks', 'confetti'}); s.assertTrue(any(e.get('big') for e in d['events'])); s.assertNotIn('Happy New Year', [m['text'] for m in d['screen']])
         t = [(start_s(e['at']), start_s(e['at']) + e['for']) for e in d['events']]; wide = [a[1] for a, b in zip(t, t[1:]) if b[0] - a[1] >= 52]; s.assertEqual(len(wide), 2); s.assertLess(wide[0], 420); s.assertGreater(wide[1], 660); s.check(d)
 
     def test_words_fit_a_pet_from_a_photo(s):
-        d = s.make('new-year', pets=('pickle',)); say = [e['say'] for e in d['events'] if e.get('who') == 'pickle']; s.assertFalse([x for x in say if 'waves' in x or 'A giant' in x], say); s.assertTrue(any('as big as a giant' in x for x in say))
+        d = s.make('new-year', pets=('pickle',)); say = [e['say'] for e in d['events'] if e.get('who') == 'pickle']; s.assertFalse([x for x in say if 'waves' in x or 'A giant' in x], say); s.assertTrue(any('as big as a giant' in x for x in say)); s.assertNotIn(('walk', 'pickle'), [(e['do'], e.get('who')) for e in d['events']])
 
     def test_a_pet_cut_off_at_the_chest_only_peeks(s):
         s.make('christmas', pets=('biscuit',)); p = s.w / 'scene.json'; d = json.loads(p.read_text()); s.pet('pickle'); s.pet('biscuit', cut=True)
