@@ -36,9 +36,9 @@ Read `references/picture.md`: how to give them the words to paste, how to send i
 
 ## 5. The show
 1. Add pets to `cutouts` first, so the plan uses them.
-2. `start.py plan OCCASION WORK` (`--quiz` leaves room for QR codes, `--countdown` for midnight) writes a full show.
+2. `start.py plan OCCASION WORK` (`--quiz` leaves two pauses for QR codes, so ignore the note about quiet until the codes are in; `--countdown` for midnight) writes a full show.
 3. Make it theirs: change two or three surprises, and the messages on the sign, to their jokes and traditions. `say` must describe only what is seen.
-4. Run the video maker's commands from `WORK`: `python3 SKILL/scripts/holiday.py check`, then `still` for each surprise. Everything it can do: `references/engine.md`.
+4. Run the video maker's commands from `WORK`: `python3 SKILL/scripts/holiday.py check`, then `still` at two or three moments of each surprise (someone peeking also ducks and blinks). Everything it can do: `references/engine.md`.
 5. Look at every still as a guest on a sofa would. Fix sizes, places and light before the person sees anything.
 
 ## 6. The extras

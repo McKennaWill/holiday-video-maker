@@ -32,6 +32,14 @@ class Ideas(unittest.TestCase):
                     if e['do'] in ('fireworks', 'message', 'dance', 'shooting-star', 'confetti', 'petals', 'leaves', 'hearts'): s.assertNotIn('who', e)
                     else: s.assertTrue(who)
 
+    def test_characters_have_no_flat_edges(s):
+        import numpy as np
+        for n in [*draw.CREATURES, *draw.THINGS]:      # the video maker refuses a cutout that looks cut off
+            with s.subTest(n):
+                a = np.asarray(draw.character(n)[0])[..., 3] > 128; ys, xs = np.nonzero(a); a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; h, w = a.shape
+                s.assertLess(a[-max(1, h // 120)].sum(), .29 * w)
+                for edge, long in ((a[:, 0], h), (a[:, -1], h), (a[0], w)): s.assertLess(edge.sum(), .21 * long)
+
     def test_unknown_is_helped(s): code, out = run('ideas', 'new years'); s.assertEqual(code, 1); s.assertIn('new-year', out); s.assertIn('IDEAS_PROBLEM', out)
 
 
@@ -58,6 +66,10 @@ class Show(unittest.TestCase):
                 for e in d['events']: s.assertNotRegex(e['say'], r'[{}]|  |giant an? ')
 
     def test_pets_star(s): d = s.make('christmas', pets=('biscuit', 'pickle')); s.check(d); s.assertLessEqual({'biscuit', 'pickle'}, {e.get('who') for e in d['events']}); s.assertTrue(any('Biscuit' in e['say'] for e in d['events']))
+
+    def test_sleeping_pet_stays_asleep(s):
+        s.make('christmas', pets=('biscuit', 'pickle')); p = s.w / 'scene.json'; d = json.loads(p.read_text()); d['cutouts'] = [c | ({'stay': {'do': 'lie', 'place': [.3, .9]}} if c['id'] == 'pickle' else {}) for c in d['cutouts']]; p.write_text(json.dumps(d))
+        run('plan', 'christmas', s.w, '--again'); d = json.loads(p.read_text()); s.check(d); s.assertNotIn('pickle', {e.get('who') for e in d['events']}); s.assertIn('pickle', [c['id'] for c in d['cutouts']])
 
     def test_room_for_two_codes(s):
         d = s.make('halloween', '--quiz'); t = [(start_s(e['at']), start_s(e['at']) + e['for']) for e in d['events']]; s.assertGreaterEqual(sum(b[0] - a[1] >= 52 for a, b in zip(t, t[1:])), 2)

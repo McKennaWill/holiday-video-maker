@@ -10,7 +10,7 @@
 
 WORK is the folder for this video, never inside the plugin. Every command ends in ..._OK or ..._PROBLEM.
 """
-import argparse, json, os, re, shutil, sys
+import argparse, importlib.util, json, os, re, shutil, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -40,6 +40,13 @@ def folder(path, make=True):
     return p
 
 
+def tools():
+    """The video maker's own installer, so nobody installs anything by hand."""
+    sys.path.insert(0, str(HERE.parent / 'scripts'))
+    try: from engine import boot; return boot
+    except ImportError: return None
+
+
 def write(work, scene):
     part = work / 'scene.json.part'; part.write_text(json.dumps(scene, ensure_ascii=False, indent=1) + '\n', encoding='utf-8'); os.replace(part, work / 'scene.json')
 
@@ -47,11 +54,8 @@ def write(work, scene):
 # ---------------------------------------------------------------- is this a place that can do it?
 def ready(a):
     work = folder(a.work); bad = []
-    for tool in ('ffmpeg', 'ffprobe'):
-        if not shutil.which(tool): bad.append(f'{tool} is missing. On Linux: apt-get install -y ffmpeg. On a Mac: brew install ffmpeg. On Windows: winget install ffmpeg.')
-    for name, get in (('numpy', 'numpy'), ('PIL', 'pillow')):
-        try: __import__(name)
-        except ImportError: bad.append(f'The Python part "{get}" is missing. Run: pip install {get}')
+    boot = tools()
+    if boot and not boot.ready(): bad.append('The drawing tools are not in place yet. See the line above.')
     if sys.version_info < (3, 10): bad.append(f'Python {sys.version.split()[0]} is too old. 3.10 or newer is needed.')
     free = shutil.disk_usage(work).free / 1e9; cores = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count() or 1
     try: ram = os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PHYS_PAGES') / 1e9
@@ -59,7 +63,7 @@ def ready(a):
     if free < 4: bad.append(f'Only {free:.0f} GB of space is free here. A video needs at least 4 GB, and 15 GB is comfortable. Use another folder or free some space.')
     print(f'{cores} processors, ' + (f'{ram:.0f} GB of memory, ' if ram else '') + f'{free:.0f} GB free in {work}')
     if free < 15 or (ram and ram < 7) or cores < 4: print('NOTE  This is a small machine. Use "size": "1080p", which still looks good on a TV and is about four times quicker than 4K.')
-    print('NOTE  The finished file is far larger than a chat can hand over (30 MB). Work in a folder the person can open on their own computer, or agree on another way to give it to them first.')
+    print('NOTE  The finished file can be far larger than an ordinary chat hands over (30 MB). Work in a folder the person can open on their own computer, or agree on another way to give it to them first.')
     return bad
 
 
@@ -114,7 +118,7 @@ def draw_room(a):
     d = occasion(a.occasion); work = folder(a.work); r = d['draw']; props = [p for p in r['props']]
     if (work / 'scene.json').exists() and not a.again: raise Fix('There is already a scene.json here. Use a new folder, or add --again to start this one over.')
     im, regions, spots = draw.room(a.room or r['room'], r['palette'], props); im.save(work / 'room.png')
-    if d['id'] not in ('halloween',) and not any(g['type'] == 'lights' for g in regions): regions.append({'id': 'string lights', 'type': 'lights', 'path': spots.pop('lights')})
+    if 'lights' in spots and d['id'] != 'halloween' and not any(g['type'] == 'lights' for g in regions): regions.append({'id': 'string lights', 'type': 'lights', 'path': spots.pop('lights')})
     spots.pop('lights', None)
     write(work, {'version': 1, 'title': d['name'], 'occasion': d['id'], 'picture': 'room.png', 'size': [3840, 2160], 'fps': 30, 'loop': '10:00', 'repeat_to': '30:00', 'regions': regions, 'cutouts': [], 'events': [],
                  'notes': spots | {'about': 'seats, walk and air are places for characters, used by start.py plan'}})
@@ -125,6 +129,12 @@ def draw_room(a):
 def stamp(t): return f'{int(t) // 60}:{int(t) % 60:02d}'
 
 
+def extent(g):
+    """left, top, right, bottom of a region."""
+    if 'box' in g: return g['box']
+    pts = g.get('polygon') or g.get('corners') or [p for q in g.get('polygons', []) for p in q] or [[0, 0], [1, 1]]; xs, ys = zip(*pts); return min(xs), min(ys), max(xs), max(ys)
+
+
 def plan(a):
     import draw
     d = occasion(a.occasion); work = folder(a.work, False); path = work / 'scene.json'
@@ -132,8 +142,9 @@ def plan(a):
     s = json.loads(path.read_text(encoding='utf-8')); regions = s.get('regions', []); spots = s.get('notes') if isinstance(s.get('notes'), dict) else {}
     if s.get('events') and not a.again: raise Fix('This scene already has surprises. Add --again to plan it over; your changes to them will be lost.')
     of = lambda *k: [g['id'] for g in regions if g['type'] in k]; hide, sky, lights, screen = of('object'), of('sky'), of('lights'), of('screen')
-    pets = [c for c in s.get('cutouts', []) if c.get('kind', 'pet') == 'pet']; used = {c['id']: c for c in pets}
+    pets = [c for c in s.get('cutouts', []) if c.get('kind', 'pet') == 'pet' and not c.get('stay')]; used = {c['id']: c for c in s.get('cutouts', [])}
     seats, walk, air = spots.get('seats') or [], spots.get('walk'), spots.get('air') or [[-.1, .3], [1.1, .22]]
+    size = {g['id']: extent(g) for g in regions if g['type'] == 'object'}; wide = [h for h in hide if size[h][2] - size[h][0] >= .17]; hide = wide or hide      # a head needs something wider than itself
     todo, turn, left, mark = [], 0, [], {'seat': 0, 'hide': 0, 'way': 0}
     for g in regions:
         if g['type'] == 'sky' and not g.get('show'): g['show'] = d['sky']
@@ -147,8 +158,12 @@ def plan(a):
                 if key not in used:
                     im, meta = draw.character(name); im.save(work / meta['file']); used[key] = meta
                 c = used[key]
+            if do == 'peek' and c.get('size') and wide: e['size'] = round(min(.34, c['size'] * 1.3), 3)      # only the head shows, so it needs to be larger
             e['who'] = c['id']; words['who'] = c.get('name', c['id'])
-        if do == 'peek': e['behind'] = hide[mark['hide'] % len(hide)]; mark['hide'] += 1; words['behind'] = re.sub(r'[-_ ]*\d+$', '', e['behind']).replace('-', ' ')
+        if do == 'peek':
+            n = mark['hide']; mark['hide'] += 1; e['behind'] = b = hide[n % len(hide)]; x0, y0, x1, _ = size[b]; e['place'] = [round(x0 + (x1 - x0) * (.5, .28, .72)[n // len(hide) % 3], 3), y0]
+            if not wide: e['size'] = round((x1 - x0) * .9, 3)
+            words['behind'] = re.sub(r'[-_ ]*\d+$', '', e['behind']).replace('-', ' ')
         if do in ('sit', 'wave'): e['place'] = seats[mark['seat'] % len(seats)]; mark['seat'] += 1
         if do in ('walk', 'fly'):
             ends = walk if do == 'walk' else air; e['from'], e['to'] = ends if mark['way'] % 2 == 0 else ends[::-1]; mark['way'] += 1
@@ -217,6 +232,7 @@ def main():
     c = q.add_parser('draw'); c.add_argument('occasion'); c.add_argument('work'); c.add_argument('--room', choices=('den', 'porch')); c.add_argument('--again', action='store_true'); c.set_defaults(f=draw_room)
     c = q.add_parser('plan'); c.add_argument('occasion'); c.add_argument('work'); c.add_argument('--quiz', action='store_true'); c.add_argument('--countdown', action='store_true'); c.add_argument('--again', action='store_true'); c.set_defaults(f=plan)
     a = p.parse_args()
+    if a.cmd in ('picture', 'draw', 'plan') and not all(importlib.util.find_spec(m) for m in ('numpy', 'PIL')) and (boot := tools()) and not boot.ready(): print(f'{a.cmd.upper()}_PROBLEM'); return 1
     try: bad = a.f(a) or []
     except Fix as e: bad = e.args
     except ImportError as e: bad = [f'{e}. Run: pip install numpy pillow']

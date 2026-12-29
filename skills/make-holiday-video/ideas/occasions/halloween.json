@@ -35,7 +35,7 @@
   {"do": "giant", "who": "pet", "or": "gray cat", "say": "A giant {who} appears in the {where}"},
   {"do": "walk", "who": "pet", "or": "fox", "say": "{who} walks across the front"},
   {"do": "leaves", "say": "Autumn leaves blow through"},
-  {"do": "peek", "who": "ghost", "say": "{who} peeks out from the {behind}"},
+  {"do": "peek", "who": "ghost", "say": "{who} peeks out from behind the {behind}"},
   {"do": "sit", "who": "owl", "say": "{who} sits and looks around"},
   {"do": "fly", "who": "ghost", "say": "{who} floats across the room"},
   {"do": "peek", "who": "mouse", "say": "{who} peeks over the {behind}"},

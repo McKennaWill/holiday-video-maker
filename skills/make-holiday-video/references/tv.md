@@ -10,7 +10,7 @@ Give only the steps for the way they chose. Use the real file name and size. `de
 > 5. Try it the day before the party.
 
 - **"The file is too big for the stick":** the stick is in an old format (FAT32) that stops at 4 GB. Reformatting erases the stick, so first copy anything on it. Choose **NTFS** for a Roku; **exFAT** for most Samsung, LG and Sony TVs. Roku does not read exFAT.
-- **The TV says it cannot play it:** make the 1080p version, which older TVs play. You can do that without asking.
+- **The TV says it cannot play it:** run `deliver --plain`, which writes the simplest kind of file, or make the 1080p version. You can do either without asking.
 - **A menu bar or screen saver appears:** most go away by themselves; turn off the screen saver in the TV's settings.
 
 ## YouTube, by hand

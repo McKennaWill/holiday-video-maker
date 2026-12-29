@@ -89,28 +89,28 @@ CREATURES = {   # body, belly, ears, tail or extra, size in the room (part of th
     'lamb':      ('a little lamb', '#f4efe6', '#ffffff', 'lamb', .21),
     'penguin':   ('a penguin', '#2f3a4d', '#ffffff', 'penguin', .22),
     'owl':       ('an owl', '#7b5a43', '#e2c9a2', 'owl', .19),
-    'robin':     ('a robin', '#76614f', '#e0632f', 'bird', .11),
-    'duckling':  ('a duckling', '#f3cf4a', '#fbe58c', 'bird', .12),
-    'dove':      ('a white dove', '#eef0f4', '#ffffff', 'bird', .13),
+    'robin':     ('a robin', '#76614f', '#e0632f', 'bird', .16),
+    'duckling':  ('a duckling', '#f3cf4a', '#fbe58c', 'bird', .16),
+    'dove':      ('a white dove', '#eef0f4', '#ffffff', 'bird', .17),
     'turkey':    ('a turkey', '#7a4a2c', '#b47a47', 'turkey', .25),
 }
 THINGS = {
-    'ghost': ('a friendly ghost', .26), 'bat': ('a little bat', .13), 'snowman': ('a snowman', .30), 'butterfly': ('a butterfly', .10),
+    'ghost': ('a friendly ghost', .26), 'bat': ('a little bat', .13), 'snowman': ('a snowman', .30), 'butterfly': ('a butterfly', .13),
     'balloon': ('a red balloon', .22), 'lantern': ('a glowing paper lantern', .20), 'dragon': ('a paper dragon', .24), 'ball': ('a bouncing ball', .10),
-    'present': ('a wrapped present', .16), 'pumpkin': ('a smiling pumpkin', .18), 'goldfish': ('an orange goldfish balloon', .15), 'bee': ('a bumblebee', .09),
+    'present': ('a wrapped present', .16), 'pumpkin': ('a smiling pumpkin', .18), 'goldfish': ('an orange goldfish balloon', .15), 'bee': ('a bumblebee', .11),
 }
 KIND = {'ghost': 'drawing', 'snowman': 'drawing', 'dragon': 'drawing', 'balloon': 'thing', 'lantern': 'thing', 'ball': 'thing', 'present': 'thing', 'pumpkin': 'thing', 'goldfish': 'toy', 'teddy': 'toy'}
 
 
 def character(name):
     """(picture, what scene.json needs to know about it)."""
-    p = Paper(900, 900); meta = {'id': name.replace(' ', '-'), 'file': name.replace(' ', '-') + '.png', 'kind': KIND.get(name, 'drawing'), 'faces': 'front'}
+    n = 1600; p = Paper(n, n); meta = {'id': name.replace(' ', '-'), 'file': name.replace(' ', '-') + '.png', 'kind': KIND.get(name, 'drawing'), 'faces': 'front'}
     if name in CREATURES: meta['name'], *look, meta['size'] = CREATURES[name]; meta |= creature(p, *look)
     else: meta['name'], meta['size'] = THINGS[name]; meta |= globals()['_' + name](p) or {}
     box = p.im.getbbox(); im = p.im.crop(box); w, h = im.size       # trim, and keep the eyes in the right place
-    fit = lambda x, y: [round((x * 900 - box[0]) / w, 3), round((y * 900 - box[1]) / h, 3)]
+    fit = lambda x, y: [round((x * n - box[0]) / w, 3), round((y * n - box[1]) / h, 3)]
     for k in ('eyes', 'ears'):
-        if k in meta: meta[k] = [fit(x, y) + [round(r * 900 / w, 3)] for x, y, r in meta[k]]
+        if k in meta: meta[k] = [fit(x, y) + [round(r * n / w, 3)] for x, y, r in meta[k]]
     if 'arm' in meta: meta['arm'] = [fit(*q) for q in meta['arm']]
     return im, meta
 
@@ -137,7 +137,8 @@ def creature(p, body, belly, ears, *_):
     p.poly([(.5, .5), (.66, .6), (.71, .8), (.65, .95), (.5, .965), (.35, .95), (.29, .8), (.34, .6)], (body, dark), soft=True)
     p.oval(.5, .79, .125 if ears != 'penguin' else .155, .155, belly)
     if bird: p.poly([(.31, .62), (.22, .74), (.27, .88), (.36, .76)], dark, soft=True); p.poly([(.69, .62), (.78, .74), (.73, .88), (.64, .76)], dark, soft=True)
-    for x in (.41, .59): p.oval(x, .955, .075, .032, '#e08a2c' if bird else light)
+    for x, y in ((.41, .94), (.59, .955)): p.oval(x, y, .066, .034,      # one foot a little forward, so the base is not a flat line
+        '#e08a2c' if bird else light)
     # ears, behind the head
     pink = '#e7a9a9'
     if ears in ('cat', 'fox'):
@@ -197,9 +198,9 @@ def _ghost(p):
 def _bat(p):
     for s in (-1, 1):
         q = [(.5 + s * x, y) for x, y in [(.06, .5), (.2, .3), (.47, .26), (.44, .44), (.45, .6), (.34, .53), (.27, .66), (.18, .57), (.08, .66)]]
-        p.poly(q, ('#4b3f63', '#2e2742'))
-    for s in (-1, 1): p.poly([(.5 + s * .02, .4), (.5 + s * .1, .26), (.5 + s * .13, .44)], '#3a3150')
-    p.oval(.5, .56, .115, .16, ('#5a4d75', '#3a3150')); m = eyes(p, .5, .05, .026, ring='#f7e08a')
+        p.poly(q, ('#8b7bb5', '#5b4d86'))
+    for s in (-1, 1): p.poly([(.5 + s * .02, .4), (.5 + s * .1, .26), (.5 + s * .13, .44)], '#6d5e98')
+    p.oval(.5, .56, .115, .16, ('#9a8ac4', '#66578f')); m = eyes(p, .5, .05, .026, ring='#f7e08a')
     p.poly([(.47, .6), (.49, .6), (.48, .635)], '#ffffff'); p.poly([(.51, .6), (.53, .6), (.52, .635)], '#ffffff'); return m
 
 
@@ -250,14 +251,17 @@ def _ball(p):
 
 
 def _present(p):
-    p.box(.14, .4, .86, .95, ('#3f8f6b', '#2b6b4f'), r=.02); p.box(.1, .3, .9, .45, ('#4ba57c', '#36805f'), r=.02); p.box(.44, .3, .56, .95, '#f2c94c')
+    for s, a, b in ((-1, '#479b74', '#2f7355'), (1, '#357d5d', '#245c44')):      # seen from a corner
+        q = lambda *v: [(.5 + s * x, y) for x, y in v]
+        p.poly(q((0, .42), (.36, .38), (.36, .82), (0, .95)), (a, b)); p.poly(q((.13, .4), (.23, .39), (.23, .867), (.13, .903)), '#e0b23c' if s > 0 else '#f2c94c')
+        p.poly(q((0, .33), (.4, .29), (.4, .41), (0, .47)), (mix(a, '#ffffff', .12), a)); p.poly(q((.13, .315), (.23, .305), (.23, .435), (.13, .45)), '#e8bb45' if s > 0 else '#f7d466')
     for s in (-1, 1): p.oval(.5 + s * .13, .2, .14, .075, ('#ffdf7d', '#e0ae2f'), turn=s * -28); p.oval(.5 + s * .13, .2, .07, .03, '#b98a1e', turn=s * -28)
     p.disc(.5, .26, .05, '#f2c94c')
 
 
 def _pumpkin(p):
     p.poly([(.47, .24), (.45, .08), (.56, .06), (.55, .24)], '#5c7a35')
-    for x, r in ((.24, .19), (.76, .19), (.36, .2), (.64, .2), (.5, .19)): p.oval(x, .57, r * .9, .35, ('#f29a37', '#c2601c'))
+    for x, r, y in ((.24, .19, .53), (.76, .19, .53), (.36, .2, .56), (.64, .2, .56), (.5, .17, .6)): p.oval(x, y, r * .9, .35, ('#f29a37', '#c2601c'))
     for x in (.37, .63): p.poly([(x - .07, .52), (x + .07, .52), (x, .4)], '#ffe28a')
     p.poly([(.28, .64), (.4, .7), (.5, .715), (.6, .7), (.72, .64), (.64, .78), (.5, .82), (.36, .78)], '#ffe28a', soft=True)
 
@@ -376,16 +380,18 @@ def _porch(p, look, regions):
     p.box(.41, .77, .74, .808, (mix(floor, trim, .32), floor), r=.006); p.box(.415, .805, .735, .822, dim(floor, .4))
     for x in (.43, .7): p.box(x, .62, x + .017, .89, dim(floor, .25), r=.004)
     p.box(.455, .7, .515, .785, mix(sofa, '#ffffff', .1), r=.02); p.box(.635, .7, .695, .785, dim(wall, .05), r=.02)
-    p.oval(.29, .93, .09, .02, '#000000', blur=.012, alpha=.5); p.disc(.29, .82, .22, '#ff9a3c', blur=.07, alpha=.25)
-    p.poly([(.225, .85), (.355, .85), (.335, .915), (.245, .915)], ('#5e5a60', '#38353b')); p.oval(.29, .85, .066, .016, '#1a1517')
-    for a, b in ((.25, .32), (.265, .335)): p.line([(a, .852), (b, .84)], .018, '#5b3a26')
+    day = sum(rgb(sky1)) > 380      # no fire or string lights in the sunshine
+    if not day:
+        p.oval(.29, .93, .09, .02, '#000000', blur=.012, alpha=.5); p.disc(.29, .82, .22, '#ff9a3c', blur=.07, alpha=.25)
+        p.poly([(.225, .85), (.355, .85), (.335, .915), (.245, .915)], ('#5e5a60', '#38353b')); p.oval(.29, .85, .066, .016, '#1a1517')
+        for a, b in ((.25, .32), (.265, .335)): p.line([(a, .852), (b, .84)], .018, '#5b3a26')
     p.box(.888, .38, .901, .88, dim(floor, .2)); p.box(.825, .3, .965, .52, mix(floor, trim, .2), r=.006); p.box(.832, .313, .958, .507, '#23302c')
-    regions += [{'id': 'fire bowl', 'type': 'fire', 'box': [.242, .7, .338, .858], 'style': 'draw'},
-                {'id': 'sky', 'type': 'sky', 'polygon': [[.27, .02], [.99, .02], [.99, .29], [.815, .29], [.815, .42], [.64, .48], [.47, .41], [.3, .47]], 'show': []},
+    if not day: regions.append({'id': 'fire bowl', 'type': 'fire', 'box': [.242, .7, .338, .858], 'style': 'draw'})
+    regions += [{'id': 'sky', 'type': 'sky', 'polygon': [[.27, .02], [.99, .02], [.99, .29], [.815, .29], [.815, .435], [.64, .503], [.47, .423], [.3, .503]], 'show': []},
                 {'id': 'bench', 'type': 'object', 'polygon': [[.41, .63], [.74, .63], [.74, .89], [.41, .89]]},
                 {'id': 'tree', 'type': 'object', 'polygon': [[.075, .86], [.095, .6], [.085, .35], [.135, .35], [.132, .6], [.16, .86]]},
                 {'id': 'sign', 'type': 'screen', 'corners': [[.832, .313], [.958, .313], [.958, .507], [.832, .507]], 'style': 'chalk'}]
-    return {'seats': [[.8, .94], [.19, .96]], 'walk': [[-.1, .975], [1.1, .975]], 'air': [[-.1, .34], [1.1, .24]], 'lights': [[.2, .28], [.33, .36], [.48, .39], [.63, .37], [.78, .3], [.89, .2]]}
+    return {'seats': [[.8, .94], [.19, .96]], 'walk': [[-.1, .975], [1.1, .975]], 'air': [[-.1, .34], [1.1, .24]]} if day else {'seats': [[.8, .94], [.19, .96]], 'walk': [[-.1, .975], [1.1, .975]], 'air': [[-.1, .34], [1.1, .24]], 'lights': [[.2, .28], [.33, .36], [.48, .39], [.63, .37], [.78, .3], [.89, .2]]}
 
 
 # ---------------------------------------------------------------- what makes the room this holiday's
