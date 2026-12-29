@@ -131,15 +131,16 @@ def test_moving_takes_any_kind_of_number():
     y, x = np.mgrid[:20, :20]; a = np.random.default_rng(1).integers(0, 255, (20, 20, 3)).astype(np.uint8); assert (warp(a, x * np.float64(1), y * np.float64(1)) == a).all()
 
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+TOOLS = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), *['..'] * 4, 'tools'))      # the repository's; the packed plugin has no such folder
 
 
 @pytest.fixture
 def real(tmp_path):
     """A photo-like room (rendered for this project): a stone hearth, burning candles and shiny brass on the mantel, an evening sky."""
-    from engine import scene as S; shutil.copy(os.path.join(HERE, 'data', 'photo-like-room.jpg'), tmp_path / 'room.jpg')
+    if not os.path.exists(os.path.join(TOOLS, 'pack.py')): pytest.skip('the test picture is only in the repository, not in the packed plugin')
+    shutil.copy(os.path.join(TOOLS, 'test-data', 'photo-like-room.webp'), tmp_path / 'room.webp')
     def f(**k):
-        d = dict(picture='room.jpg', size=[960, 540], loop='1:00', regions=[], events=[], **{}); d.update(k); json.dump(d, open(tmp_path / 'scene.json', 'w')); s, r = S.check(S.load(str(tmp_path)), str(tmp_path)); assert not r.problems, r.problems; return s
+        d = dict(picture='room.webp', size=[960, 540], loop='1:00', regions=[], events=[], **{}); d.update(k); json.dump(d, open(tmp_path / 'scene.json', 'w')); s, r = S.check(S.load(str(tmp_path)), str(tmp_path)); assert not r.problems, r.problems; return s
     return f
 
 

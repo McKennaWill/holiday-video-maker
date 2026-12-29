@@ -174,7 +174,7 @@ Nothing here needs a fee or a credit in the video.
 | Every bed (`fire`, `embers`, `rain`, `wind`, `crickets`, `waves`, `bells`) and the fireworks' booms | Computed by `scripts/engine/sound.py` from noise and plain tones. Nothing is recorded or sampled. The music box picks its own notes from a five-note scale, so the tune belongs to nobody |
 | Songs | Only the person's own files. They must have the right to use them. YouTube may block a well-known song |
 | Example rooms, animals and photo | Drawn by `scripts/examples/draw.py`. Made-up names |
-| `scripts/tests/data/photo-like-room.jpg` | A made-up room, modelled and rendered for this project in Blender. No downloaded models or pictures in it |
+| The photo-like room the tests use (`tools/test-data/` in the repository, not in the plugin file) | A made-up room, modelled and rendered for this project in Blender. No downloaded models or pictures in it |
 | Fonts: Fredoka, DM Serif Display, Alfa Slab One, Creepster | SIL Open Font License 1.1; licenses in `scripts/fonts/` |
 | Font: Mountains of Christmas | Apache License 2.0; license in `scripts/fonts/` |
 | `scripts/models/u2netp.onnx`, which finds the pet in a photo | U²-Net (small version), Apache License 2.0. Runs on this computer; photos are not sent anywhere |
