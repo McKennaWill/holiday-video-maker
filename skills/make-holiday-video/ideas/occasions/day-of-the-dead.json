@@ -1,0 +1,45 @@
+{
+ "id": "day-of-the-dead",
+ "name": "Day of the Dead (Día de los Muertos)",
+ "when": "November 1 and 2",
+ "care": "A loving welcome for relatives who have died, not a Mexican Halloween. Photos of the people remembered stay still and untouched in their frames, and nothing jokes near them. Ask before anything playful. The drawn room has two empty frames.",
+ "ask": "Is there someone you are remembering, and how would you like them shown? (Recommended: one framed photo, kept still.)",
+ "font": "classic",
+ "bed": "embers",
+ "sky": [
+  "petals"
+ ],
+ "draw": {
+  "room": "den",
+  "palette": "gold",
+  "props": [
+   "ofrenda"
+  ]
+ },
+ "messages": [
+  "Día de los Muertos",
+  "Always in our hearts",
+  "We remember you",
+  "Welcome home"
+ ],
+ "rooms": [
+  {"name": "Family altar", "why": "The ofrenda is the center: candles, marigolds, bread.", "words": "A warm room at night with a Day of the Dead family altar with marigolds, candles, sweet bread, paper cut banners and several empty picture frames, a wooden bench in front, a window with a starry sky, no writing"},
+  {"name": "Courtyard of marigolds", "why": "A petal path and open sky.", "words": "A courtyard at night with a path of marigold petals and many candles, colorful paper banners overhead, a wooden bench in front, a wide starry sky, no writing"},
+  {"name": "Kitchen of memories", "why": "The family recipes, with steam and candlelight.", "words": "A traditional colorful Mexican kitchen at night, a steaming clay pot, sweet bread on a wooden table in front, marigolds and candles, a window with a starry sky"}
+ ],
+ "surprises": [
+  {"do": "petals", "say": "Marigold petals float down"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across the room"},
+  {"do": "peek", "who": "pet", "or": "cat", "say": "{who} looks over the top of the {behind}"},
+  {"do": "shooting-star", "say": "A shooting star crosses the sky"},
+  {"do": "fly", "who": "dove", "say": "{who} flies across the room"},
+  {"do": "sit", "who": "pet", "or": "puppy", "say": "{who} sits and looks around"},
+  {"do": "leaves", "say": "Leaves blow through"},
+  {"do": "fly", "who": "robin", "say": "{who} flies across the room"},
+  {"do": "sit", "who": "owl", "say": "{who} sits and looks around"},
+  {"do": "walk", "who": "pet", "or": "fox", "say": "{who} walks across the front"},
+  {"do": "fly", "who": "lantern", "say": "{who} floats across the room"},
+  {"do": "peek", "who": "pet", "or": "bunny", "say": "{who} peeks over the {behind}"},
+  {"do": "message", "say": "The sign says: We remember you"}
+ ]
+}

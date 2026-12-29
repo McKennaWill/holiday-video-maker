@@ -1,0 +1,46 @@
+{
+ "id": "easter",
+ "name": "Easter and spring",
+ "when": "March or April. The date moves, and Orthodox Easter often differs: look it up",
+ "care": "For many it is the holiest day of the year. Bunnies and eggs are fine for a family spring video; do not animate a cross or religious figures.",
+ "ask": "If it has not come up: is this a faith celebration, a spring one, or both?",
+ "font": "whimsical",
+ "bed": "none",
+ "sky": [
+  "petals"
+ ],
+ "draw": {
+  "room": "porch",
+  "palette": "spring",
+  "props": [
+   "baskets",
+   "flowers"
+  ]
+ },
+ "messages": [
+  "Happy Easter",
+  "Hello, spring",
+  "How many eggs can you find?",
+  "Hop, hop"
+ ],
+ "rooms": [
+  {"name": "Garden gate", "why": "Flowers to hide in and a big spring sky.", "words": "A cottage garden on a bright spring morning, a white wooden bench in front, flower beds full of tulips and daffodils, painted eggs in a basket, a blossoming tree, a wide blue sky"},
+  {"name": "Sunny kitchen", "why": "Baking, egg painting and a table to peek over.", "words": "A sunny kitchen in spring, a wooden table in front with painted eggs and a cake, tulips in a jug, a large window with a blossoming garden"},
+  {"name": "Meadow with lambs", "why": "Open and calm.", "words": "A green spring meadow in soft morning light with a low stone wall and a wooden bench in front, a blossoming tree, distant hills, a very wide sky"}
+ ],
+ "surprises": [
+  {"do": "peek", "who": "pet", "or": "bunny", "say": "{who} looks over the top of the {behind}"},
+  {"do": "walk", "who": "duckling", "say": "{who} walks across the front"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
+  {"do": "petals", "say": "Blossom petals float down"},
+  {"do": "sit", "who": "lamb", "say": "{who} sits and looks around"},
+  {"do": "fly", "who": "bee", "say": "{who} buzzes across"},
+  {"do": "peek", "who": "pet", "or": "cat", "say": "{who} peeks over the {behind}"},
+  {"do": "fly", "who": "robin", "say": "{who} flies across"},
+  {"do": "wave", "who": "pet", "or": "bunny", "say": "{who} waves hello"},
+  {"do": "walk", "who": "pet", "or": "puppy", "say": "{who} walks across the front"},
+  {"do": "fly", "who": "balloon", "say": "{who} floats across"},
+  {"do": "giant", "who": "bunny", "say": "A giant {who} appears in the {where}"},
+  {"do": "message", "say": "The sign says: Found one!"}
+ ]
+}

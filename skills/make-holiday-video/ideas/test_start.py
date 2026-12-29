@@ -1,0 +1,96 @@
+"""The ideas are complete, a room and a show can be made for every occasion, and bad pictures are explained kindly."""
+import contextlib, io, json, os, shutil, sys, tempfile, unittest
+from pathlib import Path
+from unittest import mock
+
+from PIL import Image, ImageDraw
+
+HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(HERE), str(HERE.parent / 'scripts')]
+import draw, start
+try: from engine import scene as engine
+except ImportError: engine = None      # the video maker is not merged yet
+
+ALL = sorted(p.stem for p in (HERE / 'occasions').glob('*.json')); SMALL = (480, 270)
+
+
+def run(*args):
+    out = io.StringIO()
+    with mock.patch.object(sys, 'argv', ['start.py', *map(str, args)]), contextlib.redirect_stdout(out): code = start.main()
+    return code, out.getvalue()
+
+
+class Ideas(unittest.TestCase):
+    def test_each_is_complete(s):
+        s.assertGreaterEqual(len(ALL), 20)
+        for o in ALL:
+            with s.subTest(o):
+                d = start.occasion(o); s.assertEqual(d['id'], o); s.assertEqual(len(d['rooms']), 3); s.assertGreaterEqual(len(d['surprises']), 10); s.assertTrue(d['care'])
+                s.assertIn(d['draw']['palette'], draw.PALETTES); s.assertIn(d['draw']['room'], draw.ROOMS); s.assertLessEqual(set(d['draw']['props']), set(draw.PROPS))
+                for e in d['surprises']:
+                    who = e.get('or') if e.get('who') == 'pet' else e.get('who')
+                    if who: s.assertTrue(who in draw.CREATURES or who in draw.THINGS, who)
+                    if e['do'] in ('fireworks', 'message', 'dance', 'shooting-star', 'confetti', 'petals', 'leaves', 'hearts'): s.assertNotIn('who', e)
+                    else: s.assertTrue(who)
+
+    def test_unknown_is_helped(s): code, out = run('ideas', 'new years'); s.assertEqual(code, 1); s.assertIn('new-year', out); s.assertIn('IDEAS_PROBLEM', out)
+
+
+class Show(unittest.TestCase):
+    def setUp(s): s.w = Path(tempfile.mkdtemp()); s.addCleanup(shutil.rmtree, s.w)
+
+    def make(s, o, *more, pets=()):
+        real = draw.room
+        with mock.patch.object(draw, 'room', lambda *a, **k: real(*a, size=SMALL)): code, out = run('draw', o, s.w)
+        s.assertEqual(code, 0, out); p = s.w / 'scene.json'; d = json.loads(p.read_text())
+        for i in pets: Image.new('RGBA', (90, 90), 'brown').save(s.w / f'{i}.png'); d['cutouts'].append({'id': i, 'file': f'{i}.png', 'name': i.title(), 'size': .2})
+        p.write_text(json.dumps(d)); code, out = run('plan', o, s.w, *more); s.assertEqual(code, 0, out); return json.loads(p.read_text())
+
+    def check(s, d):
+        if not engine: return []
+        _, r = engine.check(d, str(s.w)); s.assertEqual(r.problems, []); return r.notes
+
+    def test_every_occasion_makes_a_valid_show(s):
+        for o in ALL:
+            with s.subTest(o):
+                for f in s.w.iterdir(): f.unlink()
+                d = s.make(o); s.assertGreaterEqual(len(d['events']), 10); s.assertFalse([n for n in s.check(d) if 'Quiet for more' in n])
+                who = [e.get('who') for e in d['events']]; s.assertFalse([a for a, b in zip(who, who[1:] + who[:1]) if a and a == b])
+                for e in d['events']: s.assertNotRegex(e['say'], r'[{}]|  |giant an? ')
+
+    def test_pets_star(s): d = s.make('christmas', pets=('biscuit', 'pickle')); s.check(d); s.assertLessEqual({'biscuit', 'pickle'}, {e.get('who') for e in d['events']}); s.assertTrue(any('Biscuit' in e['say'] for e in d['events']))
+
+    def test_room_for_two_codes(s):
+        d = s.make('halloween', '--quiz'); t = [(start_s(e['at']), start_s(e['at']) + e['for']) for e in d['events']]; s.assertGreaterEqual(sum(b[0] - a[1] >= 52 for a, b in zip(t, t[1:])), 2)
+
+    def test_countdown(s): d = s.make('new-year', '--countdown'); s.assertFalse([n for n in s.check(d) if 'competes' in n or 'Quiet for more' in n]); s.assertEqual(d['countdown']['zero_at'], '10:00'); s.assertEqual(d['repeat_to'], d['loop'])
+
+    def test_does_not_overwrite(s): s.make('halloween'); s.assertEqual(run('draw', 'halloween', s.w)[0], 1); s.assertEqual(run('plan', 'halloween', s.w)[0], 1)
+    def test_never_inside_the_plugin(s): code, out = run('draw', 'halloween', HERE / 'x'); s.assertEqual(code, 1); s.assertFalse((HERE / 'x').exists())
+
+    def test_bare_picture_says_what_to_mark(s):
+        (s.w / 'scene.json').write_text('{"regions": []}'); code, out = run('plan', 'halloween', s.w); s.assertEqual(code, 1); s.assertIn('object', out)
+
+
+def start_s(v): m, x = v.split(':'); return int(m) * 60 + int(x)
+
+
+class Picture(unittest.TestCase):
+    def setUp(s): s.w = Path(tempfile.mkdtemp()); s.addCleanup(shutil.rmtree, s.w)
+
+    def send(s, size, name='p.png'):
+        im = Image.new('RGB', size, '#334'); d = ImageDraw.Draw(im)
+        for i in range(0, size[0], 60): d.rectangle([i, size[1] // 3, i + 25, size[1]], fill='#c96')
+        im.save(s.w / name); return run('picture', s.w / name, s.w / 'v')
+
+    def test_good(s): code, out = s.send((3840, 2160)); s.assertEqual(code, 0); s.assertNotIn('NOTE', out)
+    def test_trimmed(s):
+        code, out = s.send((1536, 1024)); s.assertEqual(code, 0, out)
+        with Image.open(s.w / 'v/room.png') as im: w, h = im.size
+         s.assertAlmostEqual(w / h, 16 / 9, 2); s.assertIn('trimmed', out)
+    def test_square(s): code, out = s.send((2048, 2048)); s.assertEqual(code, 1); s.assertIn('16:9', out)
+    def test_shrunk(s): code, out = s.send((640, 360)); s.assertEqual(code, 1); s.assertIn('download', out)
+    def test_not_a_picture(s): (s.w / 'a.png').write_text('hi'); code, out = run('picture', s.w / 'a.png', s.w / 'v'); s.assertEqual(code, 1); s.assertIn('PNG or JPEG', out)
+    def test_sideways_phone_photo(s): im = Image.new('RGB', (900, 1600), '#987'); ImageDraw.Draw(im).rectangle([0, 0, 400, 1600], fill='#123'); e = Image.Exif(); e[274] = 6; im.save(s.w / 'a.jpg', exif=e); s.assertEqual(run('picture', s.w / 'a.jpg', s.w / 'v')[0], 0)
+
+
+if __name__ == '__main__': unittest.main()

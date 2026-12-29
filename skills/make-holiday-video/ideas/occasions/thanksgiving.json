@@ -1,0 +1,45 @@
+{
+ "id": "thanksgiving",
+ "name": "Thanksgiving",
+ "when": "Fourth Thursday of November in the United States, second Monday of October in Canada",
+ "care": "Keep to food, family and thanks. For some Native families it is a day of mourning: no costumes, feather headdresses or pilgrims-and-Indians scenes.",
+ "font": "classic",
+ "bed": "fire",
+ "sky": [
+  "stars"
+ ],
+ "draw": {
+  "room": "den",
+  "palette": "harvest",
+  "props": [
+   "pumpkins",
+   "flowers"
+  ]
+ },
+ "messages": [
+  "Happy Thanksgiving",
+  "Thankful for you",
+  "Is it time for pie?",
+  "Save room for seconds"
+ ],
+ "rooms": [
+  {"name": "Farmhouse dining room", "why": "A long table to hide behind and a warm fire.", "words": "A farmhouse dining room at dusk in autumn, a long wooden table set for a big dinner in front, a brick fireplace with a fire on the left, a wide window with golden trees outside, pumpkins and candles"},
+  {"name": "Cabin in the leaves", "why": "A big window where leaves can fall all evening.", "words": "A cozy log cabin living room in late autumn, a wide window looking onto orange and red trees at sunset, a stone fireplace, a plaid sofa in front, a basket of apples"},
+  {"name": "Country kitchen", "why": "Steam, pies and a counter for someone to steal from.", "words": "A country kitchen in the evening, pies cooling on a wooden counter in front, a steaming pot on the stove, copper pans, a window with autumn fields at sunset, warm light"}
+ ],
+ "surprises": [
+  {"do": "peek", "who": "pet", "or": "turkey", "say": "{who} looks over the top of the {behind}"},
+  {"do": "walk", "who": "turkey", "say": "{who} walks across the front"},
+  {"do": "leaves", "say": "Autumn leaves blow through"},
+  {"do": "sit", "who": "squirrel", "say": "{who} sits and looks around"},
+  {"do": "peek", "who": "pet", "or": "puppy", "say": "{who} peeks over the {behind}"},
+  {"do": "fly", "who": "balloon", "say": "{who} floats across"},
+  {"do": "shooting-star", "say": "A shooting star crosses the sky"},
+  {"do": "sit", "who": "pumpkin", "say": "{who} turns up on the floor"},
+  {"do": "walk", "who": "pet", "or": "fox", "say": "{who} walks across the front"},
+  {"do": "giant", "who": "turkey", "say": "A giant {who} appears in the {where}"},
+  {"do": "peek", "who": "mouse", "say": "{who} peeks over the {behind}"},
+  {"do": "wave", "who": "pet", "or": "teddy", "say": "{who} waves hello"},
+  {"do": "message", "say": "The sign says: Who took the last roll?"}
+ ]
+}

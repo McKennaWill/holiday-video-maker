@@ -1,0 +1,45 @@
+{
+ "id": "ramadan-eid",
+ "name": "Ramadan and Eid",
+ "when": "Moves about eleven days earlier each year and depends on the moon being seen. Ask the family for the date",
+ "care": "Lanterns, crescent moon, dates and family are welcome. Never show prophets, and never put moving things over Quran text or a mosque's prayer hall. During Ramadan keep food messages for after sunset. Some families prefer no dogs or no music: ask, do not assume. There are two Eids: ask which.",
+ "ask": "Is this for Ramadan evenings, Eid al-Fitr or Eid al-Adha? And would you like music, or no music?",
+ "font": "classic",
+ "bed": "none",
+ "sky": [
+  "stars"
+ ],
+ "draw": {
+  "room": "den",
+  "palette": "green",
+  "props": [
+   "lanterns"
+  ]
+ },
+ "messages": [
+  "Ramadan Mubarak",
+  "Eid Mubarak",
+  "Peace and blessings",
+  "Welcome, everyone"
+ ],
+ "rooms": [
+  {"name": "Lantern-lit living room", "why": "Glowing lanterns and a crescent moon in the window.", "words": "A warm living room at night with glowing brass lanterns and low cushions, a low table in front with dates and tea glasses, an arched window with a crescent moon and stars, patterned rugs, no people, no writing"},
+  {"name": "Rooftop at sunset", "why": "A wide sky for the first star and the new moon.", "words": "A rooftop terrace at sunset with string lights and lanterns, low cushioned seating in front, an old city skyline with domes in the distance, a very wide evening sky with a thin crescent moon"},
+  {"name": "Courtyard with a fountain", "why": "Calm water, tiles and orange trees.", "words": "A tiled courtyard at night with a small fountain, orange trees, hanging lanterns, a carved wooden bench in front, a starry sky with a crescent moon"}
+ ],
+ "surprises": [
+  {"do": "shooting-star", "say": "A shooting star crosses the sky"},
+  {"do": "fly", "who": "lantern", "say": "{who} floats across the room"},
+  {"do": "peek", "who": "pet", "or": "cat", "say": "{who} looks over the top of the {behind}"},
+  {"do": "fly", "who": "dove", "say": "{who} flies across the room"},
+  {"do": "sit", "who": "present", "say": "{who} appears on the floor"},
+  {"do": "petals", "say": "Petals float down"},
+  {"do": "fly", "who": "balloon", "say": "{who} floats across"},
+  {"do": "walk", "who": "pet", "or": "lamb", "say": "{who} walks across the front"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across the room"},
+  {"do": "sit", "who": "owl", "say": "{who} sits and looks around"},
+  {"do": "dance", "say": "The string lights dance"},
+  {"do": "peek", "who": "pet", "or": "bunny", "say": "{who} peeks over the {behind}"},
+  {"do": "message", "say": "The sign says: Welcome, everyone"}
+ ]
+}

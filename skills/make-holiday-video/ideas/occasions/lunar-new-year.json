@@ -1,0 +1,46 @@
+{
+ "id": "lunar-new-year",
+ "name": "Lunar New Year",
+ "when": "January or February, on a new moon. Look up this year's date and animal",
+ "care": "Celebrated by Chinese, Korean (Seollal), Vietnamese (Tết) and other families, each with its own customs, so ask which and use their words. The year's animal can differ: Vietnam has the Cat where China has the Rabbit. Avoid white flowers, clocks and the number four.",
+ "ask": "Which family tradition is it: Chinese, Korean, Vietnamese or another?",
+ "font": "classic",
+ "bed": "embers",
+ "sky": [
+  "stars"
+ ],
+ "draw": {
+  "room": "den",
+  "palette": "red",
+  "props": [
+   "lanterns",
+   "flowers"
+  ]
+ },
+ "messages": [
+  "Happy Lunar New Year",
+  "Good fortune and health",
+  "Wishing you a bright new year",
+  "Have you eaten yet?"
+ ],
+ "rooms": [
+  {"name": "Courtyard with lanterns", "why": "Lanterns overhead and open sky for quiet fireworks.", "words": "A traditional courtyard house at night decorated for Lunar New Year, rows of red paper lanterns, a plum blossom tree in bloom, a wooden bench in front, a large open evening sky"},
+  {"name": "Family dinner table", "why": "The reunion dinner: steam, dumplings and a table to peek over.", "words": "A warm dining room at night for a Lunar New Year family dinner, a round table in front with steaming dumplings, a whole fish and oranges, red lanterns, a window with city lights"},
+  {"name": "Blossom room", "why": "Calm, with flowers and kumquats.", "words": "A bright modern living room at dusk for Lunar New Year, a large vase of pink peach blossom, a small kumquat tree, red and gold cushions on a sofa in front, a wide window with a city view"}
+ ],
+ "surprises": [
+  {"do": "fly", "who": "dragon", "say": "{who} flies across the room"},
+  {"do": "peek", "who": "pet", "or": "cat", "say": "{who} looks over the top of the {behind}"},
+  {"do": "petals", "say": "Blossom petals float down"},
+  {"do": "fireworks", "say": "Fireworks light up the sky"},
+  {"do": "sit", "who": "pet", "or": "bunny", "say": "{who} sits and looks around"},
+  {"do": "fly", "who": "lantern", "say": "{who} floats across the room"},
+  {"do": "walk", "who": "pet", "or": "puppy", "say": "{who} walks across the front"},
+  {"do": "fly", "who": "goldfish", "say": "{who} floats across the room"},
+  {"do": "shooting-star", "say": "A shooting star crosses the sky"},
+  {"do": "peek", "who": "mouse", "say": "{who} peeks over the {behind}"},
+  {"do": "giant", "who": "dragon", "say": "A giant {who} appears in the {where}"},
+  {"do": "wave", "who": "pet", "or": "teddy", "say": "{who} waves hello"},
+  {"do": "message", "say": "The sign says: Have an orange"}
+ ]
+}

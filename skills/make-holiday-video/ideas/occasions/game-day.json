@@ -1,0 +1,45 @@
+{
+ "id": "game-day",
+ "name": "Game day",
+ "when": "Any day",
+ "care": "No team or league names, logos, mascots, slogans or broadcast clips: use the colors only. Tease gently; someone in the room supports the other side.",
+ "ask": "Which two colors should the room be in?",
+ "font": "bold",
+ "bed": "none",
+ "sky": [
+  "stars"
+ ],
+ "draw": {
+  "room": "den",
+  "palette": "winter",
+  "props": [
+   "bunting"
+  ]
+ },
+ "messages": [
+  "Game day!",
+  "Snacks are ready",
+  "Best fans in the house",
+  "Whose turn is it to get the chips?"
+ ],
+ "rooms": [
+  {"name": "Fan living room", "why": "A sofa, snacks and a big window.", "words": "A cozy living room ready to watch a game, a big sofa in front with cushions in two plain colors, bowls of snacks on a low table, string lights, a wide window with an evening sky, no logos, no writing"},
+  {"name": "Tailgate", "why": "Open sky and a grill.", "words": "A grassy parking field before a game at golden hour, a folding table with snacks in front, a grill with a little steam, plain colored bunting, a very wide sky, no people, no logos, no writing"},
+  {"name": "Empty stadium at dusk", "why": "Floodlights and a huge sky.", "words": "A small empty stadium at dusk seen from the front row, plain seats, a low wall in front, floodlights, a very large open sky, no logos, no writing, no people"}
+ ],
+ "surprises": [
+  {"do": "fly", "who": "ball", "say": "{who} sails across"},
+  {"do": "peek", "who": "pet", "or": "puppy", "say": "{who} looks over the top of the {behind}"},
+  {"do": "confetti", "say": "Confetti falls"},
+  {"do": "walk", "who": "pet", "or": "bunny", "say": "{who} walks across the front"},
+  {"do": "fly", "who": "balloon", "say": "{who} floats across"},
+  {"do": "wave", "who": "pet", "or": "teddy", "say": "{who} waves hello"},
+  {"do": "fireworks", "say": "Fireworks light up the sky"},
+  {"do": "peek", "who": "squirrel", "say": "{who} peeks over the {behind}"},
+  {"do": "giant", "who": "ball", "say": "A giant ball appears in the {where}"},
+  {"do": "walk", "who": "pet", "or": "fox", "say": "{who} walks across the front"},
+  {"do": "peek", "who": "pet", "or": "cat", "say": "{who} peeks over the {behind}"},
+  {"do": "dance", "say": "The string lights dance"},
+  {"do": "message", "say": "The sign says: What a play!"}
+ ]
+}
