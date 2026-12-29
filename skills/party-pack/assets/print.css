@@ -1,0 +1,16 @@
+@page{size:letter;margin:.55in}
+*{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;color:#000;background:#fff;font:14pt/1.35 Arial,"Liberation Sans",Helvetica,sans-serif;font-variant-ligatures:none;font-feature-settings:"calt" 0}
+h1,h2{margin:0;line-height:1.1}h1{font-size:25pt}h2{font-size:15pt;margin:12pt 0 6pt;border-bottom:2pt solid var(--mark);padding-bottom:3pt}
+section{break-after:page}section:last-child{break-after:auto}p{margin:6pt 0}
+.badge{background:var(--head);border-radius:9pt;padding:4pt;width:62pt;flex:none}.badge svg{display:block;width:100%}
+.top{display:flex;align-items:center;gap:12pt;margin-bottom:8pt}.top .team{margin-left:auto;white-space:nowrap;font-size:11pt}
+.guest{--k:var(--fit-k,1);--g:var(--fit-g,1)}
+.guest p{font-size:calc(16pt*var(--k));break-before:avoid}.guest h2{font-size:calc(19pt*var(--k));margin:calc(20pt*var(--g)) 0 calc(14pt*var(--g))}.guest h1{font-size:28pt}
+.tick{display:flex;align-items:center;gap:15pt;margin:0 0 calc(26pt*var(--g)*var(--room,1));break-inside:avoid;font-size:calc(20pt*var(--k)*var(--grow,1));line-height:1.2}.tick i{flex:none;width:calc(28pt*var(--k));height:calc(28pt*var(--k));border:2.2pt solid #000;border-radius:5pt}
+.easy .tick{font-size:calc(24pt*var(--k)*var(--grow,1));margin-bottom:calc(30pt*var(--g)*var(--room,1))}.easy .tick i{width:calc(34pt*var(--k));height:calc(34pt*var(--k))}
+.q{break-inside:avoid;margin:0 0 calc(17pt*var(--g));font-size:calc(17pt*var(--k))}.q b{display:block}.q small{font-weight:400;font-size:12pt}.q span{display:inline-block;margin:calc(8pt*var(--g)) 24pt 0 0}.q span::before{content:"";display:inline-block;width:15pt;height:15pt;border:1.8pt solid #000;border-radius:50%;margin-right:7pt;vertical-align:-1pt}
+.q.easy{font-size:calc(20pt*var(--k))}.q.easy span::before{width:18pt;height:18pt}
+.q.big{font-size:calc(25pt*var(--k));margin:calc(46pt*var(--g)) 0 calc(56pt*var(--g))}.big span{margin-top:calc(30pt*var(--g))}.line{border-bottom:1.5pt solid #000;height:80pt;margin:0}
+table{border-collapse:collapse;width:100%;font-size:10.5pt}td,th{text-align:left;vertical-align:top;border-bottom:.6pt solid #999;padding:4pt 8pt 4pt 0}tr{break-inside:avoid}
+.sign{text-align:center}.sign .badge{width:1.05in;margin:0 auto .08in}.sign h1{font-size:40pt;color:var(--mark)}.sign svg{display:block}.sign>svg{width:6.7in;height:6.7in;margin:0 auto}.sign p{font-size:18pt;margin:3pt 0}.sign .url{font-size:11pt;overflow-wrap:anywhere}
