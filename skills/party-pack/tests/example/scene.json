@@ -1,0 +1,154 @@
+{
+ "version": 1,
+ "title": "A Very Noodle Halloween",
+ "occasion": "halloween",
+ "picture": "room.png",
+ "size": [
+  3840,
+  2160
+ ],
+ "fps": 30,
+ "loop": "10:00",
+ "repeat_to": "30:00",
+ "font": "spooky",
+ "regions": [
+  {
+   "id": "sky",
+   "type": "sky",
+   "box": [
+    0.45,
+    0.1,
+    0.72,
+    0.5
+   ],
+   "show": [
+    "stars"
+   ]
+  },
+  {
+   "id": "hearth",
+   "type": "fire",
+   "box": [
+    0.08,
+    0.56,
+    0.25,
+    0.78
+   ]
+  },
+  {
+   "id": "sofa",
+   "type": "object",
+   "box": [
+    0.42,
+    0.66,
+    0.77,
+    0.92
+   ]
+  },
+  {
+   "id": "curtain",
+   "type": "object",
+   "box": [
+    0.3,
+    0.05,
+    0.42,
+    0.7
+   ]
+  },
+  {
+   "id": "sign",
+   "type": "screen",
+   "corners": [
+    [
+     0.8,
+     0.18
+    ],
+    [
+     0.95,
+     0.18
+    ],
+    [
+     0.95,
+     0.4
+    ],
+    [
+     0.8,
+     0.4
+    ]
+   ]
+  }
+ ],
+ "cutouts": [
+  {
+   "id": "cat",
+   "file": "cat.png",
+   "name": "Noodle",
+   "kind": "pet"
+  },
+  {
+   "id": "pup",
+   "file": "pup.png",
+   "name": "Turnip",
+   "kind": "pet"
+  },
+  {
+   "id": "bat",
+   "file": "bat.png",
+   "name": "a bat",
+   "kind": "drawing"
+  },
+  {
+   "id": "pumpkin",
+   "file": "pumpkin.png",
+   "name": "a pumpkin",
+   "kind": "drawing"
+  },
+  {
+   "id": "spider",
+   "file": "spider.png",
+   "name": "a spider",
+   "kind": "drawing"
+  },
+  {
+   "id": "witch",
+   "file": "witch.png",
+   "name": "a witch",
+   "kind": "drawing"
+  },
+  {
+   "id": "ghost",
+   "file": "ghost.png",
+   "name": "a ghost",
+   "kind": "drawing"
+  },
+  {
+   "id": "owl",
+   "file": "owl.png",
+   "name": "an owl",
+   "kind": "drawing"
+  }
+ ],
+ "events": [
+  {"at": "1:00", "do": "peek", "who": "cat", "behind": "sofa", "for": 15, "say": "A black cat named Noodle looks over the sofa", "start": 60.0, "long": 15.0, "end": 75.0},
+  {"at": "1:55", "do": "fly", "who": "bat", "from": [0.7, 0.2], "to": [0.45, 0.3], "for": 15, "say": "A bat flies across the window", "start": 115.0, "long": 15.0, "end": 130.0},
+  {"at": "2:50", "do": "sit", "who": "pumpkin", "place": [0.6, 0.8], "for": 15, "say": "The pumpkin on the table winks", "start": 170.0, "long": 15.0, "end": 185.0},
+  {"at": "3:45", "do": "sit", "who": "pup", "place": [0.3, 0.85], "for": 18, "say": "A puppy named Turnip sniffs the candy bowl", "start": 225.0, "long": 18.0, "end": 243.0},
+  {"at": "4:40", "do": "walk", "who": "spider", "from": [0.2, 0.0], "to": [0.2, 0.3], "for": 15, "say": "A spider drops down from the lamp", "start": 280.0, "long": 15.0, "end": 295.0},
+  {"at": "5:35", "do": "fly", "who": "witch", "from": [0.45, 0.2], "to": [0.72, 0.15], "for": 20, "say": "A witch rides her broom past the moon", "start": 335.0, "long": 20.0, "end": 355.0},
+  {"at": "6:30", "do": "wave", "who": "ghost", "place": [0.36, 0.5], "behind": "curtain", "for": 15, "say": "A ghost waves from behind the curtain", "start": 390.0, "long": 15.0, "end": 405.0},
+  {"at": "7:25", "do": "sit", "who": "cat", "place": [0.5, 0.9], "for": 18, "say": "Noodle bats a ball of orange yarn across the rug", "start": 445.0, "long": 18.0, "end": 463.0},
+  {"at": "8:20", "do": "sit", "who": "owl", "place": [0.55, 0.45], "for": 15, "say": "An owl hoots on the windowsill", "start": 500.0, "long": 15.0, "end": 515.0}
+ ],
+ "screen": [
+  {
+   "text": "Happy Halloween",
+   "for": 12.0
+  }
+ ],
+ "sound": {
+  "bed": "fire",
+  "songs": []
+ },
+ "cards": [],
+ "countdown": null
+}
