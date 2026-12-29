@@ -1,0 +1,30 @@
+{
+ "version": 1,
+ "title": "New Year's Eve in the city",
+ "occasion": "new year",
+ "picture": "room.png",
+ "size": [1920, 1080],
+ "fps": 30,
+ "loop": "3:00",
+ "font": "bold",
+ "regions": [
+  {"id": "sky", "type": "sky", "box": [0.44, 0.09, 0.735, 0.53], "show": ["stars"], "front": [[0.583, 0.09, 0.592, 0.53]]},
+  {"id": "city", "type": "skyline", "box": [0.44, 0.28, 0.735, 0.53]},
+  {"id": "tv", "type": "screen", "corners": [[0.055, 0.13], [0.365, 0.13], [0.365, 0.45], [0.055, 0.45]], "style": "glow", "important": true},
+  {"id": "lamp", "type": "lamp", "box": [0.84, 0.3, 0.9, 0.44]},
+  {"id": "sofa", "type": "object", "polygon": [[0.42, 0.66], [0.75, 0.66], [0.78, 0.92], [0.40, 0.92]]}
+ ],
+ "cutouts": [
+  {"id": "dog", "file": "dog.png", "name": "Biscuit the dog", "size": 0.26}
+ ],
+ "events": [
+  {"at": "0:25", "do": "peek", "who": "dog", "behind": "sofa", "for": 16, "say": "Biscuit the dog looks over the sofa"},
+  {"at": "1:05", "do": "walk", "who": "dog", "from": [-0.1, 0.99], "to": [1.1, 0.99], "for": 20, "say": "Biscuit the dog walks past in front of the sofa"},
+  {"at": "2:00", "do": "fireworks", "where": "sky", "for": 34, "big": true, "say": "Fireworks light up the sky at midnight"},
+  {"at": "2:34", "do": "confetti", "for": 20, "say": "Confetti falls in the room"}
+ ],
+ "screen": [{"text": "Goodbye old year"}, {"photo": "photo.png", "caption": "A walk in the hills"}],
+ "sound": {"bed": "bells", "songs": []},
+ "cards": [],
+ "countdown": {"zero_at": "2:00", "clock": "12:00 AM", "label": "MIDNIGHT IN", "after": ["Happy New Year!"]}
+}

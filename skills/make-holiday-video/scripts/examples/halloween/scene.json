@@ -1,0 +1,33 @@
+{
+ "version": 1,
+ "title": "Halloween at Maple House",
+ "occasion": "halloween",
+ "picture": "room.png",
+ "size": [1920, 1080],
+ "fps": 30,
+ "loop": "3:00",
+ "repeat_to": "6:00",
+ "font": "spooky",
+ "regions": [
+  {"id": "hearth", "type": "fire", "box": [0.077, 0.565, 0.247, 0.775], "style": "draw"},
+  {"id": "sky", "type": "sky", "box": [0.44, 0.09, 0.735, 0.53], "show": ["stars"], "front": [[0.583, 0.09, 0.592, 0.53]]},
+  {"id": "town", "type": "skyline", "box": [0.44, 0.40, 0.735, 0.53]},
+  {"id": "pumpkins", "type": "candles", "points": [[0.055, 0.44], [0.275, 0.445]], "style": "glow"},
+  {"id": "sofa", "type": "object", "polygon": [[0.42, 0.66], [0.75, 0.66], [0.78, 0.92], [0.40, 0.92]]},
+  {"id": "sign", "type": "screen", "corners": [[0.80, 0.18], [0.95, 0.18], [0.95, 0.40], [0.80, 0.40]], "style": "chalk"}
+ ],
+ "cutouts": [
+  {"id": "cat", "file": "cat.png", "name": "Pepper the black cat", "size": 0.24},
+  {"id": "ghost", "file": "ghost.png", "name": "a friendly ghost", "kind": "drawing", "size": 0.26}
+ ],
+ "events": [
+  {"at": "0:15", "do": "peek", "who": "cat", "behind": "sofa", "for": 16, "say": "Pepper the black cat looks over the back of the sofa"},
+  {"at": "1:20", "do": "fly", "who": "ghost", "from": [0.80, 0.55], "to": [0.10, 0.35], "for": 16, "say": "A friendly ghost floats from right to left across the room"},
+  {"at": "1:58", "do": "shooting-star", "where": "sky", "for": 12, "say": "A shooting star crosses the window"},
+  {"at": "2:25", "do": "leaves", "for": 18, "say": "Autumn leaves blow through the room"}
+ ],
+ "screen": [{"text": "Happy Halloween"}, {"text": "Trick or treat?"}],
+ "sound": {"bed": "fire", "songs": []},
+ "cards": [{"url": "https://example.com/quiz", "title": "Did you see that?", "line": "Scan to play along", "at": ["0:34"], "hold": 40, "place": "right"}],
+ "countdown": null
+}

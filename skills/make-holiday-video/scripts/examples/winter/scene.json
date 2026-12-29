@@ -1,0 +1,32 @@
+{
+ "version": 1,
+ "title": "A snowy evening at the cabin",
+ "occasion": "winter",
+ "picture": "room.png",
+ "size": [1920, 1080],
+ "fps": 30,
+ "loop": "2:00",
+ "repeat_to": "4:00",
+ "font": "whimsical",
+ "regions": [
+  {"id": "hearth", "type": "fire", "box": [0.077, 0.565, 0.247, 0.79]},
+  {"id": "sky", "type": "sky", "box": [0.44, 0.09, 0.735, 0.53], "show": ["snow"], "front": [[0.583, 0.09, 0.592, 0.53], [0.44, 0.299, 0.735, 0.308]]},
+  {"id": "tree", "type": "lights", "polygon": [[0.87, 0.14], [0.97, 0.7], [0.77, 0.7]]},
+  {"id": "cocoa", "type": "steam", "box": [0.315, 0.60, 0.36, 0.765]},
+  {"id": "sofa", "type": "object", "polygon": [[0.42, 0.66], [0.75, 0.66], [0.78, 0.92], [0.40, 0.92]]},
+  {"id": "garland", "type": "lights", "path": [[0.03, 0.475], [0.10, 0.51], [0.165, 0.485], [0.23, 0.51], [0.295, 0.475]]}
+ ],
+ "cutouts": [
+  {"id": "dog", "file": "dog.png", "name": "Biscuit the dog", "size": 0.26, "eyes": [[0.4, 0.265, 0.03], [0.6, 0.265, 0.03]], "ears": [[0.25, 0.3, 0.12], [0.75, 0.3, 0.12]], "tail": [[0.68, 0.9], [0.95, 0.83]]},
+  {"id": "cat", "file": "cat.png", "name": "Pepper the black cat", "size": 0.24, "eyes": [[0.4, 0.265, 0.03], [0.6, 0.265, 0.03]], "ears": [[0.36, 0.12, 0.09], [0.64, 0.12, 0.09]]}
+ ],
+ "events": [
+  {"at": "0:12", "do": "sit", "who": "dog", "place": [0.33, 0.975], "for": 18, "say": "Biscuit the dog sits down in front of the fire"},
+  {"at": "0:48", "do": "peek", "who": "cat", "behind": "sofa", "side": "right", "for": 16, "say": "Pepper the black cat looks around the right side of the sofa"},
+  {"at": "1:26", "do": "giant", "who": "cat", "where": "sky", "for": 16, "say": "A giant cat looks in through the window"}
+ ],
+ "screen": [],
+ "sound": {"bed": ["fire", "wind"], "songs": []},
+ "cards": [],
+ "countdown": null
+}
