@@ -46,7 +46,7 @@ class Sprite:
         if d == 'peek': s.place_peek(b, e)
         if d == 'giant': s.place_giant(e)
         # light: as bright and as warm as the room around it
-        x, y = s.where(e['start'] + e['long'] / 2)[:2]; A = room.near(x, y - (s.h * .4 if d != 'giant' else 0)); lum = float(A @ [.11, .59, .3]); k = e.get('light', 1.) * float(np.clip(.52 + .95 * lum, .52, 1.06)); c = np.clip(1 + .5 * (A / max(.02, lum) - 1), .88, 1.12); c[1] = min(c[1], (c[0] + c[2]) / 2 + .015); s.tint = k * c / float(c @ [.11, .59, .3])      # a hint of the room's colour, and never green: a white rabbit on a lawn stays white
+        x, y = s.where(e['start'] + e['long'] / 2)[:2]; A = room.near(x, y - (s.h * .4 if d != 'giant' else 0)); lum = float(A @ [.11, .59, .3]); k = e.get('light', 1.) * float(np.clip(.64 + .72 * lum, .64, 1.06)); c = np.clip(1 + .5 * (A / max(.02, lum) - 1), .88, 1.12); c[1] = min(c[1], (c[0] + c[2]) / 2 + .015); s.tint = k * c / float(c @ [.11, .59, .3])      # a hint of the room's colour, and never green: a white rabbit on a lawn stays white
         s.blinks = s.moments(3.2, 6.5, .9); s.twitch = s.moments(5, 11, 1.4)
 
     def moments(s, lo, hi, first):
@@ -59,12 +59,12 @@ class Sprite:
         m = s.hide; x0, y0, x1, y1 = bounds(m); s.obj = (x0, y0, x1, y1); on = m > 128; s.sh = e.get('show', .55 if s.side in ('top', 'bottom') else .66)
         if s.side in ('top', 'bottom'):
             x = s.room.pt(e['place'])[0] if 'place' in e else (x0 + x1) / 2; a, c = int(max(x0, x - s.w * .3)), int(min(x1, x + s.w * .3) + 1); q = on[:, a:max(a + 1, c)]; ys = (np.argmax(q, 0) if s.side == 'top' else m.shape[0] - np.argmax(q[::-1], 0))[q.any(0)]
-            if not len(ys): raise SceneError(f'The peek at {e["at"]}: "{b}" is not at that place. Move "place" so it is on the edge of "{b}".')
+            if not len(ys): raise SceneError(f'The peek at {e["at"]}: "{b}" is not at that place. Move "place" so it is on the edge of "{b}", or choose another "side": top, left, right or bottom.')
             s.edge = float(np.median(ys)); s.ax = x
             s.hide = (np.maximum.accumulate(m, 0) if s.side == 'top' else np.maximum.accumulate(m[::-1], 0)[::-1])
         else:
             y = s.room.pt(e['place'])[1] if 'place' in e else y1 - (y1 - y0) * .1; a, c = int(np.clip(y - s.h * .95, y0, y1 - 2)), int(np.clip(y - s.h * .45, y0 + 1, y1)); q = on[a:max(a + 1, c)]; xs = (np.argmax(q, 1) if s.side == 'left' else m.shape[1] - np.argmax(q[:, ::-1], 1))[q.any(1)]
-            if not len(xs): raise SceneError(f'The peek at {e["at"]}: "{b}" is not at that height. Move "place" so it is on the edge of "{b}".')
+            if not len(xs): raise SceneError(f'The peek at {e["at"]}: "{b}" is not at that height. Move "place" so it is on the edge of "{b}", or choose another "side": top, left, right or bottom.')
             s.edge = float(np.median(xs)); s.ay = y; s.hide = np.maximum.accumulate(m, 1) if s.side == 'left' else np.maximum.accumulate(m[:, ::-1], 1)[:, ::-1]
     def place_giant(s, e):
         s.box = s.region[0] if s.region else (0, 0, s.room.W, s.room.H); x0, y0, x1, y1 = s.box; s.ax = s.room.pt(e['place'])[0] if 'place' in e else (x0 + x1) / 2; s.ay = s.room.pt(e['place'])[1] if 'place' in e else y1

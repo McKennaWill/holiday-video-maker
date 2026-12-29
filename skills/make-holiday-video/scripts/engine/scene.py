@@ -318,6 +318,7 @@ def check(raw, folder='.', files=True):
     for x in b: one_of(x, list(BEDS), '"sound", "bed"')
     if not isinstance(sd['songs'], list): r.bad('"songs" must be a list of file names.'); sd['songs'] = []
     for x in sd['songs']: there(x, '"songs"', 'each song')
+    if all(x == 'none' for x in b) and not sd['songs']: r.note('There is no sound: "bed" is "none" and there are no songs. If that is not on purpose, choose a "bed" such as "fire".')
     num(sd, 'bed_volume', 0, 2, '"sound"'); num(sd, 'song_volume', 0, 2, '"sound"')
 
     # QR cards

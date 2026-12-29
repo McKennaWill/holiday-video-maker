@@ -87,6 +87,10 @@ class Room:
             if last is not None: sky[y:y + n] = last
         sky = cv2.GaussianBlur(sky, (0, 0), n * .7); d = np.abs(L - sky) @ np.float32([1, 1.2, 1.2]); lim = float(np.clip(13 + 4.5 * np.median(d[q]), 15, 44)); ok = np.where(q, np.clip((lim - d) / (lim * .35), 0, 1), 0).astype(np.float32)
         z = np.ones((max(3, h // 80),) * 2, np.uint8); ok = np.minimum(ok, cv2.dilate(cv2.morphologyEx(ok, cv2.MORPH_OPEN, z), np.ones((3, 3), np.uint8))); n, lab, st, _ = cv2.connectedComponentsWithStats((ok > .3).astype(np.uint8)); small = [k for k in range(1, n) if st[k][3] < h * .035 or st[k][4] < h * w * .0006]; ok[np.isin(lab, small)] = 0      # slivers along an edge are not sky
+        n, lab, st, _ = cv2.connectedComponentsWithStats(((ok < .5) & q).astype(np.uint8))      # the moon and the sun are sky too: bright, round and whole
+        for k in range(1, n):
+            x, y, c, r, ar = st[k]; here = lab[y:y + r, x:x + c] == k; hull = cv2.convexHull(cv2.findNonZero(here.astype(np.uint8)))
+            if min(c, r) > .04 * h and max(c, r) < .5 * h and .8 < c / r < 1.25 and cv2.contourArea(hull) > .7 * c * r and ar > .85 * cv2.contourArea(hull) and np.median(L[y:y + r, x:x + c, 0][here]) > np.median(sky[y:y + r, x:x + c, 0][here]) + 18: cv2.fillConvexPoly(ok, hull + [x, y], 1.); cv2.polylines(ok, [hull + [x, y]], True, 1., 5)
         if ok[q].mean() < .25: return m      # not a plain sky: trust the outline
         o = np.zeros_like(m); o[y0:y1, x0:x1] = np.clip(cv2.resize(ok, (x1 - x0, y1 - y0), interpolation=cv2.INTER_CUBIC) * 255, 0, 255).astype(np.uint8); return o
 

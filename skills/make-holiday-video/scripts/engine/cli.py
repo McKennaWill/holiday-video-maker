@@ -57,7 +57,7 @@ def check(a):
 def still(a):
     s, r = good(a); from . import render; t = [S.secs(x) for x in a.times]
     if a.every: e = S.secs(a.every); t += [k * e for k in range(int(s['loop'] / e) + (s['loop'] % e > 0))] if e else []
-    if not t: t = [e['start'] + e['long'] * .4 for e in s['events']] or [0.]; out('No times given, so here is every surprise.')
+    if not t: t = [e['start'] + (.35 * e['long'] / max(1, int(e['long'] // 5)) + .35 if e['do'] == 'shooting-star' else e['long'] * .4) for e in s['events']] or [0.]; out('No times given, so here is every surprise.')
     for x, v in zip(a.times, t):
         if v is None or v >= s['loop']: raise S.SceneError(f'"{x}" is not a time in this video. Give times such as 1:45, before {S.clock(s["loop"])}.')
     render.stills(s, t, a.full)

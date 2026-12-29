@@ -85,3 +85,19 @@ def test_a_lawn_does_not_turn_a_white_animal_green(scene):
     for lawn in ((60, 120, 70), (30, 160, 40)):
         R.ambient[:] = np.float32(lawn) / 255; b, g, r = Sprite(R, s, s['events'][0]).tint; assert g < 1.03 * (b + r) / 2 and max(b, g, r) < 1.2 * min(b, g, r)
     R.ambient[:] = np.float32((50, 90, 160)) / 255; b, g, r = Sprite(R, s, s['events'][0]).tint; assert r > 1.1 * b      # by a fire it still turns warm
+
+
+def test_the_moon_is_sky_and_a_bar_is_not(scene):
+    s = scene('halloween'); R = Show(s).room; m = R.full('sky'); x, y = R.pt((.66, .20)).astype(int); assert (m[y - 8:y + 8, x - 8:x + 8] > 250).all()      # something may fly past in front of it
+    x, y = R.pt((.5875, .2)).astype(int); assert (m[y - 8:y + 8, x] < 10).all()
+
+
+def test_plain_words_for_a_silent_video_and_a_peek_past_the_edge(scene, rooms):
+    raw = dict(S.load(str(rooms / 'halloween')), sound={'bed': 'none'}); s, r = S.check(raw, str(rooms / 'halloween')); assert any('no sound' in n for n in r.notes)
+    raw = S.load(str(rooms / 'halloween')); raw['regions'].append({'id': 'wall', 'type': 'object', 'box': [.8, 0, 1, .9]}); raw['events'] = [dict(raw['events'][0], behind='wall', side='top')]; s, r = S.check(raw, str(rooms / 'halloween')); inspect_.look(s, r, Show(s, [960, 540])); assert any('another "side"' in p for p in r.problems)
+
+
+def test_stills_without_times_catch_the_shooting_star(scene, monkeypatch):
+    from engine import cli, render
+    s = scene('halloween', cutouts=[], events=[{'at': '1:58', 'do': 'shooting-star', 'where': 'sky', 'for': 12, 'say': 'x'}]); got = []; monkeypatch.setattr(cli, 'good', lambda a: (s, None)); monkeypatch.setattr(render, 'stills', lambda s, t, f: got.extend(t))
+    import types; cli.still(types.SimpleNamespace(times=[], every=None, full=False)); w = Show(s); assert np.abs(w.frame(got[0]).astype(int) - Show(dict(s, events=[])).frame(got[0])).max() > 60
