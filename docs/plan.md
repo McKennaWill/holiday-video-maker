@@ -59,7 +59,7 @@ Each ends with one clear word on its own last line: `CHECK_OK`, `STILL_OK`, `PRE
 - A pet cutout must match the room's light, sit on something, cast a soft shadow, and be the right size next to the furniture. Any flat cut edge needs hiding behind something.
 - Every frame is a pure function of time, so pieces can be drawn alone and joined, and the loop closes exactly.
 - Real people appear only in untouched framed photos. Never alter a real person's face or body.
-- Never change code during a render. One heavy job at a time: a 4K worker uses about 2.5 GB.
+- Never change code during a render. One heavy job at a time: a 4K worker uses about 1.2 GB.
 - A 30-minute 4K video took about three hours on four processors. Drawing a shorter loop once and repeating it without redrawing is much faster.
 - A cloud machine sleeps a few minutes after a turn ends unless a tracked background job is running. Render in passes under two hours.
 - The chat can't send files over 400 MiB.

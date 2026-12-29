@@ -27,7 +27,7 @@ def look(s, r, w):
         if seen < .06: r.bad(f'{n}: almost nothing of it can be seen. Move it, or check "behind".')
         elif area < .0035: r.note(f'{n}: it is very small, about {100 * (best[3] - best[1]) / H:.0f}% of the picture\'s height. From a couch people will miss it. Make "size" larger.')
         if cut: r.bad(f'{n}: the cutout was cut straight off at the {" and ".join(sorted(set(cut)))}, and that flat edge shows. Hide it: put it "behind" something, or let that edge reach the edge of the picture.')
-        if p.do == 'peek' and p.side in ('top', 'bottom') and best is not None and (best[0] < p.obj[0] - .1 * p.w or best[2] > p.obj[2] + .1 * p.w): r.note(f'{n}: it is wider than the place it hides behind, or too near its end, so it seems to float. Make "size" smaller or move "place".')
+        if p.do == 'peek' and p.side in ('top', 'bottom') and best is not None and (best[0] < p.obj[0] - .03 * p.w or best[2] > p.obj[2] + .03 * p.w): r.note(f'{n}: it is wider than the place it hides behind, or too near its end, so it seems to float. Make "size" smaller or move "place".')
         if p.enlarged * s['size'][1] / H > 1.7: r.note(f'{n}: the cutout\'s picture is small for this size and will look blurry. Use a larger picture, or a smaller "size".')
     hit = lambda a, b: a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]; must = [(g['id'], R.roi(g['id'])[0], g.get('important') or (g['type'] == 'screen' and s['countdown'])) for g in s['regions'] if g.get('important') or g['type'] == 'screen']; told = set()
     for a, b, o, x, y, c in w.cards.c:
