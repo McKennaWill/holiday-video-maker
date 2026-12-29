@@ -127,4 +127,4 @@ def make(scene, booms, out, total=None, start=0.):
 def measure(path):
     """Loudness facts, because nobody here can listen: peak, average, and how the end meets the start."""
     with wave.open(path) as w: x = np.frombuffer(w.readframes(w.getnframes()), '<i2').reshape(-1, 2).astype(np.float32) / 32768
-    h = np.sqrt((x[:len(x) // 4800 * 4800].reshape(-1, 4800, 2) ** 2).mean((1, 2))); return dict(long=len(x) / SR, peak=20 * np.log10(np.abs(x).max() + 1e-9), rms=20 * np.log10(x.std() + 1e-9), silent=float((h < 1e-4).mean()), seam=float(np.abs(x[0] - x[-1]).max()), step=float(np.abs(np.diff(x[:SR * 10], axis=0)).max() + 1e-9))
+    h = np.sqrt((x[:len(x) // 4800 * 4800].reshape(-1, 4800, 2) ** 2).mean((1, 2))); return {k: float(v) for k, v in dict(long=len(x) / SR, peak=20 * np.log10(np.abs(x).max() + 1e-9), rms=20 * np.log10(x.std() + 1e-9), silent=float((h < 1e-4).mean()), seam=float(np.abs(x[0] - x[-1]).max()), step=float(np.abs(np.diff(x[:SR * 10], axis=0)).max() + 1e-9)).items()}

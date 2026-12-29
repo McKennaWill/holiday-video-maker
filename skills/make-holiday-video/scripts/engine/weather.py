@@ -64,11 +64,12 @@ PALETTE = ['gold', 'orange', 'white', 'blue', 'green', 'red', 'purple']
 
 class Fireworks(Layer):
     def __init__(s, room, g, e, T):
-        super().__init__(room, g['id'], 760); s.e = e; r = rng('fireworks', e['start'], g['id'], room.scene['seed']); cols = [np.float32(colour(c)) for c in e.get('colors', PALETTE)]; m = cv2.resize(s.m, (s.w, s.h), interpolation=cv2.INTER_AREA); ys, xs = np.nonzero(m[:max(2, int(s.h * .62))] > 200); s.bursts = []; last = []
-        if not len(xs): ys, xs = np.array([s.h // 3]), np.array([s.w // 2])
+        super().__init__(room, g['id'], 760); s.e = e; r = rng('fireworks', e['start'], g['id'], room.scene['seed']); cols = [np.float32(colour(c)) for c in e.get('colors', PALETTE)]; m = cv2.resize(s.m, (160, 90), interpolation=cv2.INTER_AREA); ys, xs = np.nonzero(m[:56] > 200); s.bursts = []; last = []; where = rng('spots', e['start'], g['id'])      # two dice, so the times are the same at every size
+        if not len(xs): ys, xs = np.array([30]), np.array([80])
+        ys, xs = (ys + .5) * s.h / 90, (xs + .5) * s.w / 160
         big = e.get('big', False); every = (.75 if big else 1.9); t = e['start'] + RISE; end = e['end'] - LIFE
         while t < end or not s.bursts:
-            c = r.integers(len(xs), size=24); far = [min((np.hypot(xs[i] - a, (ys[i] - b) * 1.4) for a, b in last), default=9e9) for i in c]; i = c[int(np.argmax(far))]; last = (last + [(xs[i], ys[i])])[-3:]
+            c = where.integers(len(xs), size=24); far = [min((np.hypot(xs[i] - a, (ys[i] - b) * 1.4) for a, b in last), default=9e9) for i in c]; i = c[int(np.argmax(far))]; last = (last + [(xs[i], ys[i])])[-3:]
             s.bursts.append(dict(t=min(t, e['end'] - LIFE), x=float(xs[i]), y=float(ys[i]), r=s.h * r.uniform(.15, .25) * (1.25 if big else 1), col=cols[r.integers(len(cols))], kind=['peony', 'willow', 'ring'][r.choice(3, p=[.55, .3, .15])], seed=int(r.integers(1 << 30)))); t += every * r.uniform(.55, 1.45)
         x0, y0, x1, y1 = s.b; s.glow = [Glow(room, (x0 + x1) / 2, y1 + (room.H - y1) * .45, (x1 - x0) * .75, (room.H - y1) * .7 + 4, np.eye(3)[i] * 1.6, 255 - room.full(g['id'])) for i in range(3)]
         s.sounds = [(b['t'], b['r'] / s.h) for b in s.bursts]; s._v = {}
@@ -115,7 +116,7 @@ def _leaf(k):
     if k == 'leaves': t = np.linspace(0, 1, 13); w = np.sin(np.pi * t ** .8) * .5 * (1 + .16 * np.cos(t * 6 * np.pi)); return np.r_[np.c_[t * 2.2 - 1.1, w], np.c_[t * 2.2 - 1.1, -w][::-1]]
     return np.c_[np.cos(a), np.sin(a)] * .5
 KINDS = {      # colours, size at 1080 lines, seconds to cross the picture, sway, how many
-    'leaves': (['#c8562a', '#dd8a2c', '#a83a22', '#b98a34'], 15, 11, .05, 34), 'petals': (['#ffc4d4', '#ff9fbc', '#ffe3ea'], 9, 13, .045, 46), 'confetti': (['gold', 'red', 'blue', 'green', 'pink', 'white'], 8, 7.5, .03, 130),
+    'leaves': (['#c8562a', '#dd8a2c', '#a83a22', '#d9a441'], 21, 11, .05, 30), 'petals': (['#ffc4d4', '#ff9fbc', '#ffe3ea'], 12, 13, .045, 46), 'confetti': (['gold', 'red', 'blue', 'green', 'pink', 'white'], 10, 7.5, .03, 130),
     'hearts': (['#ff5a78', '#ff8aa4', '#e03a56'], 11, 12, .035, 30), 'snow': (['white'], 5, 14, .03, 90), 'embers': (['#ffb040', '#ff7a28'], 3.4, 12, .04, 34)}
 
 
@@ -128,7 +129,7 @@ class Falling:
         cols = (e or g).get('colors', cols); s.c = [np.float32(colour(c)) for c in cols]; s.shape = _leaf(kind); U = room.H / 1080; s.near = np.sort(r.uniform(0, 1, n)); s.x = r.uniform(-.02, 1.02, n); sec = sec * r.uniform(.85, 1.25, n) * (1.15 - .4 * s.near)
         if e: L = e['long']; sec = np.minimum(sec, L * .62); s.t0 = e['start'] + r.uniform(0, 1, n) * (L - sec); s.sec = sec
         else: s.n = np.maximum(1, np.round(T / sec)); s.p = r.uniform(0, 1, n); s.sec = T / s.n
-        s.size = z * U * (.6 + .85 * s.near) * r.uniform(.8, 1.2, n); s.sway = sway * r.uniform(.5, 1.4, n); s.f = np.round(r.uniform(1.6, 3.4, n)); s.ph = r.uniform(0, 6.28, n); s.spin = np.round(r.uniform(1, 3.4, n)) * r.choice([-1, 1], n); s.flip = np.round(r.uniform(2, 5, n)) * (2 if kind == 'confetti' else 1); s.ci = r.integers(0, len(s.c), n); s.light = float(np.clip(.5 + room.ambient.mean(), .5, 1.)); s.sounds = []; s.drift = r.uniform(.02, .16, n) if kind == 'leaves' else np.zeros(n)
+        s.size = z * U * (.6 + .85 * s.near) * r.uniform(.8, 1.2, n); s.sway = sway * r.uniform(.5, 1.4, n); s.f = np.round(r.uniform(1.6, 3.4, n)); s.ph = r.uniform(0, 6.28, n); s.spin = np.round(r.uniform(1, 3.4, n)) * r.choice([-1, 1], n); s.flip = np.round(r.uniform(2, 5, n)) * (2 if kind == 'confetti' else 1); s.ci = r.integers(0, len(s.c), n); s.light = float(np.clip(.68 + .8 * room.ambient.mean(), .68, 1.)); s.sounds = []; s.drift = r.uniform(.02, .16, n) if kind == 'leaves' else np.zeros(n)
     def draw(s, im, t):
         if s.e: q = (t - s.t0) / s.sec
         else: q = (t / s.T * s.n + s.p) % 1.

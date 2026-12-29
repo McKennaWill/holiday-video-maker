@@ -13,9 +13,17 @@ class Paint:
     def fill(s, m, c, grain=0, seed=0):      # colour is red, green, blue, or a whole picture
         c = np.float32(c)[..., ::-1] if np.ndim(c) == 1 else c; s.im += (c - s.im) * m[..., None]
         if grain: s.im += (np.random.default_rng(seed).normal(0, grain, s.im.shape[:2]).astype(np.float32) * m)[..., None]
-    def poly(s, p, c, **k): s.fill(s.mask(p), c, **k)
+    def poly(s, p, c, grain=0, seed=0):      # touches only the part of the picture it covers
+        q = np.float32(p) * [s.w * Q, s.h * Q]; a, b = np.maximum(0, np.floor(q.min(0)) - 2).astype(int); d, e = np.minimum([s.w * Q, s.h * Q], np.ceil(q.max(0)) + 3).astype(int)
+        if a >= d or b >= e: return
+        m = np.zeros((e - b, d - a), np.uint8); cv2.fillPoly(m, [np.round((q - [a, b]) * 16).astype(np.int32)], 255, cv2.LINE_AA, 4); s.part(b, e, a, d, m.astype(np.float32) / 255, c, grain, seed)
+    def part(s, b, e, a, d, m, c, grain=0, seed=0):
+        r = s.im[b:e, a:d]; r += (np.float32(c)[..., ::-1] - r) * m[..., None]
+        if grain: r += (np.random.default_rng(seed).normal(0, grain, r.shape[:2]).astype(np.float32) * m)[..., None]
     def box(s, a, b, c, d, col, **k): s.poly([[a, b], [c, b], [c, d], [a, d]], col, **k)
-    def oval(s, x, y, rx, ry, c, a=1.): d = np.hypot((s.xx - x) / rx, (s.yy - y) / ry); s.fill(np.clip((1 - d) * min(rx * s.w, ry * s.h) * Q, 0, 1) * a, c)
+    def oval(s, x, y, rx, ry, c, k=1.):
+        W, H = s.w * Q, s.h * Q; a, b, d, e = max(0, int((x - rx) * W) - 2), max(0, int((y - ry) * H) - 2), min(W, int((x + rx) * W) + 3), min(H, int((y + ry) * H) + 3)
+        if a < d and b < e: v = np.hypot((s.xx[b:e, a:d] - x) / rx, (s.yy[b:e, a:d] - y) / ry); s.part(b, e, a, d, np.clip((1 - v) * min(rx * W, ry * H), 0, 1) * k, c)
     def shade(s, m, k): s.im *= (1 + (k - 1) * m)[..., None]
     def glow(s, x, y, rx, ry, c, a): s.im += (np.exp(-((s.xx - x) / rx) ** 2 - ((s.yy - y) / ry) ** 2) * a)[..., None] * np.float32(c)[::-1]
     def done(s): return np.clip(cv2.resize(s.im, (s.w, s.h), interpolation=cv2.INTER_AREA), 0, 255).astype(np.uint8)
@@ -50,10 +58,12 @@ def room(kind):
         for i in range(12): x = a + .03 * i - .02; h = r.uniform(.1, .2); p.fill(m * p.mask([[x - .03, d], [x + .015, d - h], [x + .06, d]]), (38, 56, 60))
         p.fill(m * p.mask([[a, .49], [b, .475], [b, d], [a, d]], blur=3), (196, 208, 226))
         def branch(x, y, an, L, w):
-            X, Y = x + L * np.cos(an) * .5625, y + L * np.sin(an); p.fill(m * p.mask([[x - w, y], [x + w, y], [X + w * .6, Y], [X - w * .6, Y]]), (34, 26, 24))
+            X, Y = x + L * np.cos(an) * .5625, y + L * np.sin(an); twigs.append([[x - w, y], [x + w, y], [X + w * .6, Y], [X - w * .6, Y]])
             if L > .03:
                 for s in (-1, 1): branch(X, Y, an + s * r.uniform(.3, .7), L * r.uniform(.6, .8), w * .62)
-        branch(.47, d, -1.35, .15, .0045)
+        twigs = []; branch(.47, d, -1.35, .15, .0045); wood = np.zeros_like(m)
+        for q in twigs: cv2.fillPoly(wood, [p.pts(q)], 1., cv2.LINE_8, 4)
+        p.fill(m * cv2.GaussianBlur(wood, (0, 0), .8), (34, 26, 24))
     else:
         for i in range(16 if kind == 'newyear' else 13):
             n = 16 if kind == 'newyear' else 13; w = (b - a) / n; x = a + i * w; h = r.uniform(.06, .24 if kind == 'newyear' else .11); c = r.uniform(.7, 1.2); p.box(x, d - h, x + w * r.uniform(.85, 1), d, [q * c for q in ((24, 24, 40) if kind == 'newyear' else (34, 24, 38))])

@@ -16,7 +16,7 @@ def grid(room, im, part=(0, 0, 1, 1), W=1600):
     a, b, c, d = part; p, q = np.clip(room.pt((a, b)), 0, [room.W - 2, room.H - 2]).astype(int), np.clip(room.pt((c, d)), 2, [room.W, room.H]).astype(int); im = im[p[1]:q[1], p[0]:q[0]]; k = W / im.shape[1]; im = cv2.resize(im, (W, round(im.shape[0] * k)), interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC); step = next(s for s in (.005, .01, .02, .05, .1) if max(c - a, d - b) / s <= 14); o = im.copy()
     for i in range(int(np.ceil(a / step)), int(c / step + 1e-6) + 1): x = int((room.pt((i * step, 0))[0] - p[0]) * k); cv2.line(o, (x, 0), (x, im.shape[0]), (255, 255, 255), 1)
     for i in range(int(np.ceil(b / step)), int(d / step + 1e-6) + 1): y = int((room.pt((0, i * step))[1] - p[1]) * k); cv2.line(o, (0, y), (W, y), (255, 255, 255), 1)
-    im = cv2.addWeighted(o, .42, im, .58, 0); f = f'{{:.{3 if step < .01 else 2}f}}'
+    im = cv2.addWeighted(o, .6, im, .4, 0); f = f'{{:.{3 if step < .01 else 2}f}}'
     for i in range(int(np.ceil(a / step)), int(c / step + 1e-6) + 1): label(im, f.format(i * step), int((room.pt((i * step, 0))[0] - p[0]) * k) + 1, 16, (120, 255, 255), .45)
     for i in range(int(np.ceil(b / step)), int(d / step + 1e-6) + 1): label(im, f.format(i * step), 0, int((room.pt((0, i * step))[1] - p[1]) * k) + 5, (120, 255, 255), .45)
     return im
@@ -44,10 +44,10 @@ def regions(s, w):
 def suggest(room):
     """First guesses at regions, as they would be written in scene.json. Always to be looked at, never trusted."""
     im = room.base; H, W = im.shape[:2]; f = im.astype(np.float32); o = []; fr = lambda x0, y0, x1, y1: [round(float(v), 3) for p in (room.frac(x0, y0), room.frac(x1, y1)) for v in p]
-    k = 4; a = cv2.resize(im, (W // k, H // k), interpolation=cv2.INTER_AREA).astype(np.float32); hot = ((a[..., 2] > 205) & (a[..., 2] - a[..., 0] > 85) & (a[..., 1] > 70)).astype(np.uint8); hot = cv2.morphologyEx(hot, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)); n, _, st, _ = cv2.connectedComponentsWithStats(hot)
+    k = 4; a = cv2.resize(im, (W // k, H // k), interpolation=cv2.INTER_AREA).astype(np.float32); hot = ((a[..., 2] > 205) & (a[..., 2] - a[..., 0] > 85) & (a[..., 1] > 70)).astype(np.uint8); raw = hot; hot = cv2.morphologyEx(hot, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)); n, lab, st, _ = cv2.connectedComponentsWithStats(hot)
     for i in sorted(range(1, n), key=lambda i: -st[i][4])[:3]:
         x, y, w, h, ar = st[i]
-        if ar > .0016 * hot.size and h > .3 * w and y + h > H / k * .4: px, py = w * .35, h * .45; o.append({'id': 'fire' + (str(len(o) + 1) if o else ''), 'type': 'fire', 'box': fr(max(0, x - px) * k, max(0, y - py) * k, min(W, (x + w + px) * k), min(H, (y + h + h * .1) * k))})
+        if ar > .0016 * hot.size and raw[lab == i].mean() > .7 and h > .3 * w and y + h > H / k * .4: px, py = w * .35, h * .45; o.append({'id': 'fire' + (str(len(o) + 1) if o else ''), 'type': 'fire', 'box': fr(max(0, x - px) * k, max(0, y - py) * k, min(W, (x + w + px) * k), min(H, (y + h + h * .1) * k))})
     L = cv2.cvtColor(np.clip(a, 0, 255).astype(np.uint8), cv2.COLOR_BGR2LAB).astype(np.float32); e = np.abs(cv2.Laplacian(cv2.GaussianBlur(L[..., 0], (0, 0), 1.5), -1)); cool = (L[..., 2] < 134) & (e < 2.2); cool[int(H / k * .7):] = False; cool = cv2.morphologyEx(cool.astype(np.uint8), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)); n, lab, st, _ = cv2.connectedComponentsWithStats(cool); c = [i for i in range(1, n) if st[i][4] > .012 * cool.size and st[i][1] < H / k * .45]
     wall = max((st[i][4] for i in c), default=0)
     for i in sorted(c, key=lambda i: -st[i][4])[:4]:
@@ -66,4 +66,9 @@ def suggest(room):
             q = p.reshape(-1, 2) * 2.; x0, y0 = q.min(0); x1, y1 = q.max(0); inside = im[int(y0 + (y1 - y0) * .2):int(y1 - (y1 - y0) * .2), int(x0 + (x1 - x0) * .2):int(x1 - (x1 - x0) * .2)]
             if inside.std() < 14 and 1 < (x1 - x0) / (y1 - y0) < 3.2: q = q[np.argsort(q[:, 1])]; t, d = q[:2][np.argsort(q[:2, 0])], q[2:][np.argsort(q[2:, 0])]; got.append((ar, [t[0], t[1], d[1], d[0]]))
     for ar, q in sorted(got, key=lambda v: -v[0])[:3]: o.append({'id': f'flat{sum(v["type"] == "screen" for v in o) + 1}', 'type': 'screen', 'corners': [[round(float(v), 3) for v in room.frac(*p)] for p in q], 'notes': 'a plain four-sided thing: only if it is a TV, sign or board'})
-    return o
+    def area(g): p = np.array(g.get('corners') or [g['box'][:2], g['box'][2:]]); return [*p.min(0), *p.max(0)]
+    def same(a, b): a, b = area(a), area(b); i = max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1])); return i > .7 * ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i)
+    keep = []
+    for g in reversed(o):      # the later guess of two for the same thing is the better one
+        if not any(same(g, q) for q in keep): keep.append(g)
+    return keep[::-1]

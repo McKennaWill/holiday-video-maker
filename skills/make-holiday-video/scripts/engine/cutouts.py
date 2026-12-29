@@ -46,7 +46,7 @@ class Sprite:
         if d == 'peek': s.place_peek(b, e)
         if d == 'giant': s.place_giant(e)
         # light: as bright and as warm as the room around it
-        x, y = s.where(e['start'] + e['long'] / 2)[:2]; A = room.near(x, y - (s.h * .4 if d != 'giant' else 0)); lum = float(A @ [.11, .59, .3]); k = e.get('light', 1.) * float(np.clip(.42 + 1.05 * lum, .42, 1.06)); s.tint = k * (1 + .5 * (A / max(.02, lum) - 1)); s.blinks = s.moments(3.2, 6.5, .9); s.twitch = s.moments(5, 11, 1.4)
+        x, y = s.where(e['start'] + e['long'] / 2)[:2]; A = room.near(x, y - (s.h * .4 if d != 'giant' else 0)); lum = float(A @ [.11, .59, .3]); k = e.get('light', 1.) * float(np.clip(.52 + .95 * lum, .52, 1.06)); s.tint = k * (1 + .5 * (A / max(.02, lum) - 1)); s.blinks = s.moments(3.2, 6.5, .9); s.twitch = s.moments(5, 11, 1.4)
 
     def moments(s, lo, hi, first):
         o, t, end = [], s.e['start'] + first, s.e['end'] - .5
@@ -135,7 +135,7 @@ class Sprite:
             full = s.room.full(s.e['where']); k = np.zeros_like(clear); k[r] = full[b:d, a:c] / 255.; clear *= k
         s.shadow(im, t, al, x0, y0, clear, vis); warm = 1.
         for f in s.fires:      # firelight reaches whoever is near it
-            bx = f.box; q = np.hypot(x0 + w / 2 - (bx[0] + bx[2]) / 2, y0 + h / 2 - (bx[1] + bx[3]) / 2) / (H * .55); warm = warm + np.float32([.02, .07, .13]) * f.flash * np.exp(-q * q)
+            bx = f.box; q = np.hypot(x0 + w / 2 - (bx[0] + bx[2]) / 2, y0 + h / 2 - (bx[1] + bx[3]) / 2) / (H * .55); warm = warm + np.float32([.02, .07, .13]) * f.level(t) * np.exp(-q * q)
         hh, ww = s.room.ambient.shape[:2]; gx = cv2.resize(s.room.ambient, None, fx=1, fy=1); y1, y2, x1, x2 = (int(np.clip(v, 0, m - 1)) for v, m in ((b / H * hh, hh), (d / H * hh, hh), (a / W * ww, ww), (c / W * ww, ww))); g = gx[y1:y2 + 1, x1:x2 + 1].mean(2); g = np.clip(g / max(.02, g.mean()), .72, 1.3) ** .7; g = cv2.resize(g, (w, h), interpolation=cv2.INTER_LINEAR)
         m = clear * vis; k = (al * clear)[..., None]; q = im[b:d, a:c]; col = col * (g * m)[..., None] * (s.tint * warm).astype(np.float32); im[b:d, a:c] = np.clip(q * (1 - k[r]) + col[r] + .5, 0, 255).astype(np.uint8)
 

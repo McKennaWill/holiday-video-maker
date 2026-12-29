@@ -54,7 +54,7 @@ class Fire:
             s.noise = t / t.std()
         else: s.alive = False; s.fw, s.fh = w * .96, h * .98
         s.box = (x0, y0, x1, y1); s.m = m; s.fx, s.fy = int(cx - s.fw / 2), int(by - s.fh); s.sz = (max(8, int(s.fw)), max(8, int(s.fh)))
-        gl = g.get('glow', 1.); s.gl = gl; s.glow = Glow(room, cx, by - h * .35, w * 1.05, h * 1.25, (.42, .92, 1.5)); s.flash = 0.
+        gl = g.get('glow', 1.); s.gl = gl; s.glow = Glow(room, cx, by - h * .35, w * 1.05, h * 1.25, (.42, .92, 1.5))
         q = rng('sparks', g['id']); s.sp = [(q.uniform(0, T), q.uniform(.15, .85), q.uniform(1.6, 3.4), q.uniform(-1, 1), q.uniform(0, 6)) for _ in range(int(T / 2.6))]
 
     def level(s, t): i = (t / s.T * s.cycles * len(s.mean) + s.off / 4) % len(s.mean); j = int(i); return float(s.mean[j] * (1 - i + j) + s.mean[(j + 1) % len(s.mean)] * (i - j)) * .75 + .22 * flicker(t, s.T, s.id)
@@ -63,7 +63,7 @@ class Fire:
         i = (t / s.T * s.cycles * FIRE_N + s.off) % FIRE_N; j = int(i); q = cv2.addWeighted(s.film[j % FIRE_N], 1 - (i - j), s.film[(j + 1) % FIRE_N], i - j, 0); return q
 
     def draw(s, im, t):
-        lv = s.level(t); s.flash = lv; x0, y0, x1, y1 = s.box; s.glow.draw(im, s.gl * s.k * ((.20 * lv) if s.alive else (.42 + .22 * lv)))
+        lv = s.level(t); x0, y0, x1, y1 = s.box; s.glow.draw(im, s.gl * s.k * ((.20 * lv) if s.alive else (.42 + .22 * lv)))
         if s.alive:
             C = 1.7; n = max(1, round(s.T / C)); o = 0.; w, h = s.xx.shape[1], s.xx.shape[0]; ro = max(1, round(s.T / 7)) * 128 * t / s.T; sx = cv2.remap(s.noise, (s.xx * .55 + 11) % 127, (s.yy * .4 + ro) % 127, cv2.INTER_LINEAR); sy = cv2.remap(s.noise, (s.xx * .4 + 60) % 127, (s.yy * .5 + ro * 2 + 31) % 127, cv2.INTER_LINEAR)
             for k in (0, .5):      # two copies rise in turn, each faint when it jumps back

@@ -142,6 +142,8 @@ def check(raw, folder='.', files=True):
                 r.bad(f'{where}: the place [{p[0]:g}, {p[1]:g}] is outside the picture. ' + ('These look like pixels. Divide by the picture\'s width and height, to get fractions from 0 to 1.' if big else 'Places run from 0 to 1.')); return False
         return True
 
+    def known(v, d): return isinstance(v, str) and v in d
+
     def there(name, where, what):
         if not isinstance(name, str) or not name.strip(): r.bad(f'{where}: {what} needs a file name.'); return
         if files and not os.path.isfile(os.path.join(folder, name)): r.bad(f'{where}: the file "{name}" is not in the folder. Put it next to scene.json, or correct the name.')
@@ -188,7 +190,7 @@ def check(raw, folder='.', files=True):
         if not isinstance(g['id'], str): r.bad(f'{w}: "id" must be a word in quotes.'); g['id'] = str(g['id'])
         if g['id'] in ids: r.bad(f'Two regions are called "{g["id"]}". Give each its own id.')
         ids[g['id']] = g
-        if not one_of(kind, list(REGIONS), f'{w}, "type"'): g['type'] = 'object'
+        if not one_of(kind, list(REGIONS), f'{w}, "type"'): kind = g['type'] = 'object'
         shapes = [k for k in ('box', 'polygon', 'polygons', 'corners', 'points', 'path') if k in g]
         for k in shapes:
             v = g[k]
@@ -235,7 +237,7 @@ def check(raw, folder='.', files=True):
     # cutouts
     cuts = {}
     for i, c in enumerate(listed('cutouts')):
-        w = f'Cutout "{c.get("id", i + 1)}"'; words(c, CUTOUT_KEYS, w); c.setdefault('id', f'cutout{i + 1}')
+        w = f'Cutout "{c.get("id", i + 1)}"'; words(c, CUTOUT_KEYS, w); c.setdefault('id', f'cutout{i + 1}'); c['id'] = str(c['id'])
         if c['id'] in cuts: r.bad(f'Two cutouts are called "{c["id"]}". Give each its own id.')
         cuts[c['id']] = c; there(c.get('file'), w, 'it'); c.setdefault('name', str(c['id'])); c.setdefault('kind', 'pet')
         if c['kind'] == 'person': r.bad(f'{w}: real people are not cut out and moved around. Show them in an untouched framed photo instead: add {{"photo": "file.jpg"}} to "screen".')
@@ -261,10 +263,10 @@ def check(raw, folder='.', files=True):
             if k not in e: r.bad(f'{w}: "{d}" also needs "{k}".' + (f' Regions: {", ".join(ids) or "none yet"}.' if k in ('behind', 'where') else '')); e['bad'] = True
         if e['start'] >= T: r.bad(f'{w}: it starts after the loop ends at {clock(T)}. Move it earlier, or make "loop" longer.')
         elif e['end'] > T: r.bad(f'{w}: it would still be going at {clock(T)}, where the loop starts over, and would jump. Start it by {clock(math.floor(T - L))}.')
-        if d in SPRITES and 'who' in e and e['who'] not in cuts: r.bad(f'{w}: "who" is "{e["who"]}", but no cutout has that id.{guess(e["who"], cuts)}'); e['bad'] = True
-        if 'behind' in e and e['behind'] not in ids: r.bad(f'{w}: "behind" is "{e["behind"]}", but no region has that id.{guess(e["behind"], ids)} Add one for it, for example {{"id": "{e["behind"]}", "type": "object", "polygon": [...]}}.'); e['bad'] = True
+        if d in SPRITES and 'who' in e and not known(e['who'], cuts): r.bad(f'{w}: "who" is "{e["who"]}", but no cutout has that id.{guess(e["who"], cuts)}'); e['bad'] = True
+        if 'behind' in e and not known(e['behind'], ids): r.bad(f'{w}: "behind" is "{e["behind"]}", but no region has that id.{guess(e["behind"], ids)} Add one for it, for example {{"id": "{e["behind"]}", "type": "object", "polygon": [...]}}.'); e['bad'] = True
         if 'where' in e:
-            if e['where'] not in ids: r.bad(f'{w}: "where" is "{e["where"]}", but no region has that id.{guess(e["where"], ids)}'); e['bad'] = True
+            if not known(e['where'], ids): r.bad(f'{w}: "where" is "{e["where"]}", but no region has that id.{guess(e["where"], ids)}'); e['bad'] = True
             elif d in ('fireworks', 'shooting-star') and ids[e['where']]['type'] not in ('sky', 'skyline'): r.bad(f'{w}: "where" must be a sky region.')
             elif d == 'dance' and ids[e['where']]['type'] != 'lights': r.bad(f'{w}: "where" must be a "lights" region.')
         if d == 'message' and not of('screen'): r.bad(f'{w}: there is no "screen" region to show it on. Add one.')
@@ -289,7 +291,7 @@ def check(raw, folder='.', files=True):
         words(g, ['do', 'say', 'notes'] + DO['lie'][0][1:] + DO['lie'][1], w); g.setdefault('do', 'lie'); one_of(g['do'], ['lie', 'sit'], w)
         if not is_point(g.get('place')): r.bad(f'{w}: "place" is one point, [across, down], such as [0.3, 0.9].'); continue
         place([g['place']], w); num(g, 'size', .01, 1.5, w)
-        if 'behind' in g and g['behind'] not in ids: r.bad(f'{w}: "behind" is "{g["behind"]}", but no region has that id.{guess(g["behind"], ids)}'); continue
+        if 'behind' in g and not known(g['behind'], ids): r.bad(f'{w}: "behind" is "{g["behind"]}", but no region has that id.{guess(g["behind"], ids)}'); continue
         if any(e.get('who') == c['id'] for e in ev): r.bad(f'"{c["id"]}" stays in the room all the time and also does a surprise, so it would be in two places at once. Take out one of them.')
         s['stays'].append(dict(g, who=c['id'], start=0., long=T, end=T, at='', stay=True))
 

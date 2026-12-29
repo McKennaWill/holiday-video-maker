@@ -145,5 +145,9 @@ def main(argv):
     except KeyboardInterrupt: out(f'Stopped. What is finished is kept.\n{word}_PROBLEM'); return 1
     except MemoryError: out(f'FIX   The computer ran out of memory. Set "size" to "1080p", or add --workers 1 to render.\n{word}_PROBLEM'); return 1
     except OSError as e: out(f'FIX   {"The disk is full. Delete something large and run this again." if e.errno == 28 else f"A file could not be used: {e}"}\n{word}_PROBLEM'); return 1
+    except Exception as e:      # never a page of code for someone making a party video
+        import traceback; p = os.path.join(os.path.expanduser('~'), '.cache', 'holiday-video', 'last-error.txt'); os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, 'w', encoding='utf-8') as f: f.write(' '.join(argv) + '\n' + traceback.format_exc())
+        k = traceback.extract_tb(e.__traceback__)[-1]; out(f'FIX   Something went wrong inside the video maker: {type(e).__name__}: {e} ({os.path.basename(k.filename)}, line {k.lineno}). The details are in {p}. Finished pieces are kept.\n{word}_PROBLEM'); return 1
     if r == 'quiet': return 0
     out(r if isinstance(r, str) else word + '_OK'); return 0

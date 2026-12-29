@@ -178,13 +178,13 @@ def render(s, minutes=100, n=None, crf=19, scene_path='scene.json'):
             if free < rate * 2.5: raise SceneError(f'The disk has only {free / 2 ** 30:.1f} GB free, and this video needs up to {rate * 2.5 / 2 ** 30:.1f}. Delete something large, or set "size" to "1080p".')
             t = estimate(s, left, n, w); out(f'{clock(s["loop"])} to draw at {W}x{H}, {s["fps"]} pictures a second' + (f' ({len(have())} of {len(P)} pieces are already done)' if have() else '') + f'. {n} at a time.\nTIME  {long(t + 20)} for the drawing' + (f'. That is more than one pass of {minutes} minutes, so this will pause {math.ceil(t / 60 / minutes) - 1} time(s): run the same command again each time.' if t / 60 > minutes else '.'))
             code = os.path.join(os.path.dirname(HERE), 'holiday.py'); ps = [subprocess.Popen([sys.executable, code, 'worker', '--scene', scene_path, '--until', str(T0 + minutes * 60), '--quality', str(crf)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT) for _ in range(n)]
-            import threading; said = [[] for _ in ps]; done = [len(have())]; t1 = time.time(); spoke = [0.]
+            import threading; said = [[] for _ in ps]; done = [len(have())]; len0 = done[0]; t1 = time.time(); spoke = [0.]
             def listen(p, o):
                 for l in p.stdout:
                     l = l.decode('utf-8', 'replace').rstrip(); o.append(l)
                     if l.startswith('{"piece"'):
                         done[0] += 1; k = len(P) - done[0]
-                        if time.time() - spoke[0] > 45 or not k: spoke[0] = time.time(); f = sum(p[1] for p in have()) - (sum(p[1] for p in P) - left); out(f'{time.strftime("%H:%M")}  {done[0]} of {len(P)} pieces' + (f', {long((time.time() - t1) / max(1, f) * (left - f))} to go' if k else ''))
+                        if not k or (done[0] - len0 >= n and time.time() - spoke[0] > 60): spoke[0] = time.time(); f = sum(p[1] for p in have()) - (sum(p[1] for p in P) - left); out(f'{time.strftime("%H:%M")}  {done[0]} of {len(P)} pieces' + (f', {long((time.time() - t1) / max(1, f) * (left - f))} to go' if k else ''))
             th = [threading.Thread(target=listen, args=a, daemon=True) for a in zip(ps, said)]; [t.start() for t in th]
             try: [p.wait() for p in ps]
             except BaseException: [p.terminate() for p in ps]; raise
@@ -192,17 +192,22 @@ def render(s, minutes=100, n=None, crf=19, scene_path='scene.json'):
             for p, o in zip(ps, said):
                 if p.returncode: raise SceneError('A worker stopped: ' + (' '.join(o[-3:])[-500:] or f'code {p.returncode}. If it keeps happening there may be too little memory: add --workers {max(1, n - 1)}') + '. What is finished is kept; run render again.')
         if len(have()) < len(P): out(f'{len(have())} of {len(P)} pieces are done and kept. Run the same command again to carry on.'); return None
-        return join(s, d, P, w or Show(s, [320, 180]).booms(), T0)
+        return join(s, d, P, w or Show(s, at_width(s, 1280)), T0)
 
 
 def join(s, d, P, w, T0):
     out('Joining the pieces and making the sound.'); W = os.path.join(s['folder'], 'work'); L = os.path.join(W, 'list.txt'); booms = w if isinstance(w, list) else w.booms()
     with open(L, 'w', encoding='utf-8') as f: f.writelines(f"file 'pieces/{p[2]}'\n" for p in P)
     loop, wav = os.path.join(W, 'round.mp4'), os.path.join(W, 'sound.wav'); media.run('-v', 'error', '-f', 'concat', '-safe', 0, '-i', L, '-c', 'copy', '-video_track_timescale', int(s['fps'] * 512), loop); sound.make(s, booms, wav); m = sound.measure(wav); o = os.path.join(W, 'once.mp4')      # pictures once, sound for the whole length
-    media.run('-v', 'error', '-i', loop, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-metadata', f'title={s["title"]}', o); json.dump({'sound': m, 'key': [p[2] for p in P], 'repeats': s['repeats'], 'loop': s['loop'], 'soundkey': sound_key(s)}, open(os.path.join(W, 'made.json'), 'w')); os.remove(wav); os.remove(loop); keep = {p[2] for p in P}
+    media.run('-v', 'error', '-i', loop, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-metadata', f'title={s["title"]}', o); save(os.path.join(W, 'made.json'), {'sound': m, 'key': [p[2] for p in P], 'repeats': s['repeats'], 'loop': s['loop'], 'soundkey': sound_key(s)}); os.remove(wav); os.remove(loop); keep = {p[2] for p in P}
     for f in glob.glob(os.path.join(d, '*.mp4')):      # pieces from before a change are of no more use
         if os.path.basename(f) not in keep: os.remove(f)
     out(f'Took {long(time.time() - T0)} this time.'); return o
+
+
+def save(p, d):
+    with open(p + '.part', 'w', encoding='utf-8') as f: json.dump(d, f)
+    os.replace(p + '.part', p)
 
 
 def sound_key(s): return _hash(s['sound'], s['repeats'], s['title'], s['seed'], [_file(os.path.join(s['folder'], p)) for p in s['sound']['songs']], _file(os.path.join(HERE, 'sound.py')))

@@ -25,8 +25,23 @@ def sound(path, sr=48000):
 
 
 def frames(path):
-    """How many pictures are in a video, counted without decoding them."""
-    r = run('-i', path, '-map', '0:v:0', '-c', 'copy', '-f', 'null', '-'); m = re.findall(r'frame=\s*(\d+)', r.stderr.decode('utf-8', 'replace')); return int(m[-1]) if m else 0
+    """How many pictures the video holds, read from its own index."""
+    size = os.path.getsize(path); a = 0; mv = b''
+    with open(path, 'rb') as f:
+        while a + 8 <= size:
+            f.seek(a); h = f.read(16); n = int.from_bytes(h[:4], 'big'); n = int.from_bytes(h[8:16], 'big') if n == 1 else n
+            if h[4:8] == b'moov': f.seek(a); mv = f.read(n)
+            if n < 8: break
+            a += n
+    for q in mv.split(b'trak')[1:]:
+        i = q.find(b'stsz')
+        if b'vmhd' in q and i > 0: return int.from_bytes(q[i + 12:i + 16], 'big')
+    return 0
+
+
+def damaged(path):
+    """What the decoder complains about when it plays one picture out of every ten seconds. Empty when all is well."""
+    r = subprocess.run([exe(), '-hide_banner', '-nostdin', '-v', 'error', '-skip_frame', 'nokey', '-i', str(path), '-map', '0:v:0', '-fps_mode', 'passthrough', '-f', 'null', '-'], capture_output=True); return r.stderr.decode('utf-8', 'replace').strip()[:300]
 
 
 def facts(path):

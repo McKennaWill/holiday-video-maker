@@ -74,7 +74,7 @@ def inspect(s, p):
     """Every fault found in the finished file itself, and a list of what was checked."""
     bad, good = [], []; T = s['loop'] * s['repeats']; N = int(round(T * s['fps'])); f = media.facts(p); n = media.frames(p); W, H = s['size']
     ok = lambda c, a, b: (good if c else bad).append(a if c else b)
-    ok(abs(f['long'] - T) < .1, f'length {clock(T)}', f'it is {f["long"]:.1f} seconds long, not {T:.0f}'); ok(n == N, f'{n} pictures', f'it has {n} pictures, not {N}'); ok(f['size'] == (W, H), f'{W}x{H}', f'it is {f["size"]}, not {W}x{H}'); ok(f['audio'] == 'aac', 'sound is there', 'the sound is missing')
+    ok(abs(f['long'] - T) < .1, f'length {clock(T)}', f'it is {f["long"]:.1f} seconds long, not {T:.0f}'); ok(n == N, f'{n} pictures', f'it has {n} pictures, not {N}'); ok(f['size'] == (W, H), f'{W}x{H}', f'it is {f["size"]}, not {W}x{H}'); ok(f['audio'] == 'aac', 'sound is there', 'the sound is missing'); e = media.damaged(p); ok(not e, 'plays from start to end', f'parts of it can\'t be played ({e})')
     P = lambda t, last=False: media.picture(p, t, (W, H), last); d = 1 / s['fps']; diff = lambda a, b: float(np.abs(a.astype(np.int16) - b).mean()); a, b = P(0), P(d * 1.001 + .001); z = P(.3, True)
     if a is None or b is None or z is None: bad.append('the start or the end can\'t be played')
     else:
@@ -120,7 +120,9 @@ def split(p, limit=LIMIT):
 def deliver(s, plain=False, limit=LIMIT):
     W = os.path.join(s['folder'], 'work'); src, m = os.path.join(W, 'once.mp4'), os.path.join(W, 'made.json')
     if not (os.path.exists(src) and os.path.exists(m)): raise SceneError('The video isn\'t finished yet. Run: render')
-    with open(m) as f: made = json.load(f)
+    try:
+        with open(m, encoding='utf-8') as f: made = json.load(f)
+    except ValueError: raise SceneError('The last run stopped halfway. Run render again: the pieces are kept.')
     if made['key'] != [p[2] for p in pieces(s)] or made['soundkey'] != sound_key(s): raise SceneError('Something was changed after the video was made. Run render again: only the changed parts are redrawn.')
     d = os.path.join(s['folder'], 'finished'); os.makedirs(d, exist_ok=True); p = os.path.join(d, name(s) + '.mp4')
     for f in os.listdir(d):
