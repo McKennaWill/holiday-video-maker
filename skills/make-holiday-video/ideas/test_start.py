@@ -85,6 +85,16 @@ class Show(unittest.TestCase):
         Image.new('RGB', (1920, 1080), '#456').save(s.w / 'room.png'); (s.w / 'scene.json').write_text(json.dumps({'picture': 'room.png', 'regions': [{'id': 'tree', 'type': 'object', 'box': [0, 0, .3, .9]}, {'id': 'sky', 'type': 'sky', 'box': [.3, 0, 1, .4]}]}))
         code, out = run('plan', 'halloween', s.w); s.assertEqual(code, 0, out); d = json.loads((s.w / 'scene.json').read_text()); s.check(d); e = next(e for e in d['events'] if e['do'] == 'peek'); s.assertEqual(e['side'], 'right'); s.assertIn('around the side of the tree', e['say'])
 
+    def test_flying_things_stay_outside(s):
+        top = s.w; s.addCleanup(setattr, s, 'w', top)
+        for occ, room in (('halloween', 'den'), ('easter', 'porch')):
+            with s.subTest(occ):
+                s.w = w = top / occ; run('draw', occ, w, '--room', room); code, out = run('plan', occ, w); s.assertEqual(code, 0, out); d = json.loads((w / 'scene.json').read_text()); s.check(d)
+                sky = next(g for g in d['regions'] if g['type'] == 'sky'); x0, y0, x1, y1 = start.extent(sky); flights = [e for e in d['events'] if e['do'] == 'fly']; s.assertTrue(flights)
+                for e in flights:
+                    s.assertEqual(e['where'], sky['id']); a, b = sorted((e['from'][0], e['to'][0])); s.assertLess(a, x0); s.assertGreater(b, x1); s.assertIn(sky['id'], e['say'])
+                    for p in (e['from'], e['to']): s.assertGreater(p[1] - e['size'], y0 - .001); s.assertLess(p[1], y1)
+
     def test_saving_test_leaves_nothing(s): code, out = run('ready', s.w, '--folder', s.w); s.assertIn('was saved', out); s.assertEqual(list(s.w.iterdir()), [])
     def test_does_not_overwrite(s): s.make('halloween'); s.assertEqual(run('draw', 'halloween', s.w)[0], 1); s.assertEqual(run('plan', 'halloween', s.w)[0], 1)
     def test_never_inside_the_plugin(s): code, out = run('draw', 'halloween', HERE / 'x'); s.assertEqual(code, 1); s.assertFalse((HERE / 'x').exists())

@@ -34,7 +34,7 @@ After two tries, offer to work with what there is, or to draw a room. Never make
 ```json
 "notes": {"seats": [[0.33, 0.93]], "walk": [[-0.1, 0.97], [1.1, 0.97]], "air": [[-0.1, 0.3], [1.1, 0.22]]}
 ```
-`seats` is where feet touch the floor, clear of furniture. `walk` is one line across the open floor. `air` is one line through open space. Leave out what the picture has no room for.
+`seats` is where feet touch the floor, clear of furniture. `walk` is one line across the open floor. `air` is one line through open space, used only when no `sky` is marked: with one, flying things stay outside, seen through the glass. Leave out what the picture has no room for.
 
 Check places with `still`, never by guessing twice.
 

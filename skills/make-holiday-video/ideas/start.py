@@ -190,7 +190,11 @@ def plan(a):
             words['behind'] = re.sub(r'[-_ ]*\d+$', '', e['behind']).replace('-', ' ')
         if do in ('sit', 'wave'): e['place'] = seats[mark['seat'] % len(seats)]; mark['seat'] += 1
         if do in ('walk', 'fly'):
-            ends = walk if do == 'walk' else air; e['from'], e['to'] = ends if mark['way'] % 2 == 0 else ends[::-1]; mark['way'] += 1
+            ends = walk if do == 'walk' else air
+            if do == 'fly' and sky:      # outside: seen only through the glass, from one edge of it to the other
+                e['where'] = sky[0]; x0, y0, x1, y1 = extent(next(g for g in regions if g['id'] == sky[0])); h = y1 - y0; e['size'] = z = round(min(c.get('size', .16), h * .45), 3)
+                ends = [[round(x, 3), round(y0 + min(h * .7, z + h * k), 3)] for x, k in ((max(-.5, x0 - z * .6), .2), (min(1.5, x1 + z * .6), .08))]
+            e['from'], e['to'] = ends if mark['way'] % 2 == 0 else ends[::-1]; mark['way'] += 1
         if do == 'giant': e['where'] = sky[0]; e['size'] = .5
         if do in ('fireworks', 'shooting-star'): e['where'] = sky[0]
         if do == 'fireworks': e['quiet'] = True
@@ -199,6 +203,7 @@ def plan(a):
         who = words.get('who', ''); text = idea['say']
         if text.startswith('A giant {who}'): words['who'] = re.sub(r'^(a|an|the) ', '', who)
         if 'side' in e: text = re.sub(r'(looks over the top of|peeks over|peeks out from behind) the', 'looks around the side of the', text)
+        if do == 'fly' and sky: text = text.replace(' across', ' past outside the {where}' if 'window' in words['where'] else ' across the {where}')
         say = text.format(**{'who': '', 'behind': '', **words}); e['say'] = say[:1].upper() + say[1:]
         if do == 'message': e['text'] = say.split(': ', 1)[1]
         e['for'] = SLOW.get(do, 16); todo.append(e)
