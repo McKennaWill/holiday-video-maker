@@ -109,9 +109,9 @@ class Sprite:
         amp = .016 if s.do in ('lie',) or s.stay else .011; Y = Y + amp * h * br * np.clip(up, 0, 1) ** 1.3 * .8; X = X + (X - P - w / 2) * (-.013 * br * body)
         if s.do in ('peek', 'giant', 'sit', 'wave') or s.stay: X = X + .012 * h * np.sin(2 * np.pi * max(1, round(s.T / 7.3)) * t / s.T) * np.clip(up - .45, 0, 1)      # the head drifts a little
         for i, (cx, cy, r) in enumerate(s.mark.get('eyes', [])):
-            k = max((float(sm((t - b) / .10) * sm((b + .34 - t) / .14)) for b in s.blinks if 0 < t - b < .34), default=0.)
+            k = max((float(sm((t - b) / .16) * sm((b + .56 - t) / .26)) for b in s.blinks if 0 < t - b < .56), default=0.)
             if k > 0:
-                x, y, r = P + cx * w, P + cy * h, r * h * 1.25; dx, dy = (X - x) / (r * 1.25), (Y - y) / r; inn = np.clip((1.12 - np.hypot(dx, dy)) * 6, 0, 1); lid = np.clip((-1 + 2.1 * k - dy) * 5, 0, 1); Y = Y * (1 - inn * lid) + (y - r * 1.32 + (dy + 1) * r * .12) * inn * lid
+                x, y, r = P + cx * w, P + cy * h, r * h * 1.25; dx, dy = (X - x) / (r * 1.25), (Y - y) / r; inn = np.clip((1.12 - np.hypot(dx, dy)) * 6, 0, 1); lid = np.clip((-1 + 1.66 * k - dy) * 5, 0, 1); Y = Y * (1 - inn * lid) + (y - r * 1.32 + (dy + 1) * r * .12) * inn * lid
         def turn(X, Y, jx, jy, tx, ty, deg):
             L = max(2., np.hypot(tx - jx, ty - jy)); ux, uy = (tx - jx) / L, (ty - jy) / L; al = (X - jx) * ux + (Y - jy) * uy; ac = np.abs(-(X - jx) * uy + (Y - jy) * ux); m = sm((al / L + .05) / .4) * sm((1.45 - al / L) / .25) * sm((.62 - ac / L) / .22); a = np.radians(deg) * m; c, d = np.cos(a), np.sin(a); return jx + (X - jx) * c + (Y - jy) * d, jy - (X - jx) * d + (Y - jy) * c
         for i, (cx, cy, r) in enumerate(s.mark.get('ears', [])):

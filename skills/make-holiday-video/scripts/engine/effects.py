@@ -158,14 +158,15 @@ class Candles:
             h = 30 * U * am; xi, yi = int(x), int(y); st = g.get('style')
             if not st and 'points' not in g: st = 'alive'
             if not st: a, b, c, d = clip(x - 5 * U, y - 9 * U, x + 5 * U, y + 9 * U, room.W, room.H); st = 'alive' if a < c and b < d and np.percentile(room.base[b:d, a:c].max(2), 80) > 205 else 'draw'
-            q = dict(st=st, key=f'{g["id"]}{i}', glow=Glow(room, x, y - h * .3, h * 3.6, h * 3.2, (.36, .85, 1.4)), x=x, y=y, h=h)
+            near = sum(np.hypot(x - u, y - v) < h * 3.5 for u, v in P)      # a row of candles shares its light, or it would burn out the picture
+            q = dict(st=st, one=near ** -.75, key=f'{g["id"]}{i}', glow=Glow(room, x, y - h * .3, h * 3.6, h * 3.2, (.36, .85, 1.4)), x=x, y=y, h=h)
             if st == 'glow': r = int(h * 1.5); yy, xx = np.mgrid[-r:r + 1, -r:r + 1]; q['core'] = (np.exp(-(np.hypot(xx, yy) / (h * .62)) ** 2)[..., None] * np.float32([40, 128, 235])).astype(np.float32) * np.clip(room.base[max(0, yi - r):yi + r + 1, max(0, xi - r):xi + r + 1].max(2) / 200. - .35, 0, 1)[..., None] if r < xi < room.W - r and r < yi < room.H - r else None; q['r'] = r
             if st == 'alive':
                 a, b, c, d = clip(x - h * .8, y - h * 1.3, x + h * .8, y + h * .8, room.W, room.H); q['b'] = (a, b, c, d); q['p'] = room.base[b:d, a:c].copy(); yy, xx = np.mgrid[:d - b, :c - a].astype(np.float32); v = q['p'].max(2) > 190; low = np.flatnonzero(v.any(1)).max() if v.any() else (d - b) * .6; up = np.clip((low - yy) / h, 0, 1.4); e = np.clip(np.minimum(np.minimum(xx, c - a - 1 - xx), np.minimum(yy, d - b - 1 - yy)) / (h * .25), 0, 1); q['m'] = (xx, yy, up * e)
             s.c.append(q)
     def draw(s, im, t):
         for q in s.c:
-            f = flicker(t, s.T, q['key'], 1.5); g = flicker(t, s.T, q['key'] + 'sway', .8); h = q['h']; q['glow'].draw(im, s.gl * ((.13 * f) if q['st'] == 'alive' else (.34 + .13 * f)))
+            f = flicker(t, s.T, q['key'], 1.5); g = flicker(t, s.T, q['key'] + 'sway', .8); h = q['h']; q['glow'].draw(im, s.gl * q['one'] * ((.13 * f) if q['st'] == 'alive' else (.34 + .13 * f)))
             if q['st'] == 'glow':
                 if q['core'] is not None: screen(im, q['core'] * (.42 + .3 * f) * s.k, int(q['x']) - q['r'], int(q['y']) - q['r'])
             elif q['st'] == 'alive': a, b, c, d = q['b']; xx, yy, up = q['m']; v = warp(q['p'], xx + up * up * g * h * .16, yy + up * f * h * .07, cv2.BORDER_REPLICATE); r = im[b:d, a:c]; im[b:d, a:c] = cv2.subtract(cv2.add(r, cv2.subtract(v, q['p'])), cv2.subtract(q['p'], v))      # only what moved, so a neighbour's light stays

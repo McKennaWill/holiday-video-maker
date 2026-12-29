@@ -119,7 +119,7 @@ def test_burning_candles_side_by_side(scene):
     s, R = lit(scene); g = s['regions'][0]; both = Candles(R, g, s['loop']); assert [q['st'] for q in both.c] == ['alive'] * 2; moved = 0
     for t in np.arange(0, 9, .7):
         a = R.base.copy(); both.draw(a, t); b = R.base.copy()
-        for q in both.c: q['glow'].draw(b, both.gl * .13 * float(flicker(t, s['loop'], q['key'], 1.5)))
+        for q in both.c: q['glow'].draw(b, both.gl * q['one'] * .13 * float(flicker(t, s['loop'], q['key'], 1.5)))
         far = np.ones(a.shape[:2], bool)      # away from the flames themselves only the glow may show, never a square of the plain picture
         for q in both.c: x, y, h = int(q['x']), int(q['y']), int(q['h']); far[y - int(1.3 * h):y + int(.8 * h) + 1, x - int(.62 * h):x + int(.62 * h) + 1] = False
         assert np.abs(a.astype(int) - b)[far].max() < 7; moved = max(moved, np.abs(a.astype(int) - b)[~far].max())
