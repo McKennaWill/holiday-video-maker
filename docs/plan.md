@@ -7,7 +7,7 @@ Nothing in this repository may come from a real family: no names, pets, photos, 
 ## What "one click" means
 1. **Install once**: add one repository link, or open one plugin file.
 2. **Say one sentence**: "Make a Halloween video."
-3. **Answer at most five questions**, each with a recommended answer. "You choose" is always allowed.
+3. **Answer at most four questions**, each with a recommended answer. "You choose" is always allowed.
 4. **Approve one preview.**
 5. Nothing more. Render, checks, delivery, quiz page and signs follow without a person. Anything that needs a person (a sign-in, a poll form, a share setting) is asked for before the preview is approved, never after the render.
 

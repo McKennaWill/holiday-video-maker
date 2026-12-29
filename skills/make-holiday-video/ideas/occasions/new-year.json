@@ -22,6 +22,11 @@
   "Make a wish",
   "Here we go"
  ],
+ "before": [
+  "What a year!",
+  "Make a wish",
+  "Who is still awake?"
+ ],
  "rooms": [
   {"name": "City balcony", "why": "A skyline that lights up at midnight.", "words": "A modern living room at night with a very wide window over a city skyline, large open sky above the buildings, a sofa in front, string lights, a few balloons, warm lamps"},
   {"name": "Rooftop party", "why": "Open sky all across the top for fireworks.", "words": "A rooftop terrace at night with string lights, a low sofa and a table in front, a city skyline behind and a very large open dark sky, a small fire bowl"},
@@ -40,6 +45,6 @@
   {"do": "sit", "who": "present", "say": "{who} appears"},
   {"do": "dance", "say": "The string lights dance"},
   {"do": "walk", "who": "pet", "or": "fox", "say": "{who} walks across the front"},
-  {"do": "message", "say": "The sign says: What a year!"}
+  {"do": "message", "say": "The sign says: Almost time!"}
  ]
 }

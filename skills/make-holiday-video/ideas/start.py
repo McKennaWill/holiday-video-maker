@@ -26,10 +26,14 @@ QR_ROOM = 54      # a quiet stretch long enough for a QR code: 40 seconds, its f
 class Fix(Exception): pass
 
 
+ALSO = {'mother': 'parents', 'mothers': 'parents', 'father': 'parents', 'fathers': 'parents', 'xmas': 'christmas', 'chinese': 'lunar', 'tet': 'lunar', 'eid': 'ramadan', 'muertos': 'dead', 'july': 'national', 'independence': 'national', 'super': 'game', 'football': 'game', 'wedding': 'anniversary', 'shower': 'baby'}      # other words for the same day
+
+
 def occasion(name):
     known = sorted(p.stem for p in (HERE / 'occasions').glob('*.json')); key = re.sub(r'[^a-z]+', '-', name.lower()).strip('-')
     if key not in known:
-        near = [k for k in known if key.split('-')[0] in k or k.split('-')[0] in key]
+        words = lambda x: {ALSO.get(w, w)[:6] for w in x.split('-') if len(w) > 2 and w not in ('day', 'the', 'new', 'eve', 'and', 'happy')}
+        near = sorted((k for k in known if words(k) & words(key)), key=lambda k: (-len(words(k) & words(key)), len(words(k))))
         raise Fix(f'There are no ready ideas called "{name}". ' + (f'Did you mean {near[0]}? ' if near else '') + 'Use one of: ' + ', '.join(known) + '. For anything else use cozy-evening and change its words.')
     return json.loads((HERE / 'occasions' / f'{key}.json').read_text(encoding='utf-8'))
 
@@ -61,7 +65,7 @@ def ready(a):
     free = shutil.disk_usage(work).free / 1e9; cores = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count() or 1
     try: ram = os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PHYS_PAGES') / 1e9
     except (AttributeError, ValueError, OSError): ram = None
-    if free < 5: bad.append(f'Only {free:.0f} GB of space is free here. A video needs at least 5 GB while it is made, and 15 GB is comfortable. Use another folder or free some space.')      # the pieces, one round, and the finished file with every round in full
+    if free < 5: bad.append(f'Only {free:.1f} GB of space is free here. A video needs at least 5 GB while it is made, and 15 GB is comfortable. Use another folder or free some space.')      # the pieces, one round, and the finished file with every round in full
     print(f'{cores} processors, ' + (f'{ram:.0f} GB of memory, ' if ram else '') + f'{free:.0f} GB free in {work}')
     if free < 15 or (ram and ram < 7) or cores < 4: print('NOTE  This is a small machine. Use "size": "1080p", which still looks good on a TV and is about four times quicker than 4K.')
     print('NOTE  The finished file can be far larger than an ordinary chat hands over (30 MB). Work in a folder the person can open on their own computer, or agree on another way to give it to them first.')
@@ -152,6 +156,19 @@ def character(a):
 def stamp(t): return f'{int(t) // 60}:{int(t) % 60:02d}'
 
 
+def cut_off(path):
+    """Where the photo ended before the animal did: 'top' (no place hides that), 'low' for the bottom or a side (it can still look over something), or ''."""
+    import numpy as np
+    from PIL import Image
+    try: a = np.asarray(Image.open(path).convert('RGBA'))[..., 3] > 128
+    except OSError: return ''
+    ys, xs = np.nonzero(a)
+    if not len(ys): return ''
+    a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; h, w = a.shape; k, j = max(2, h // 25), max(2, w // 25)
+    cut = lambda e, near, least=.22: e.sum() > least * len(e) and e.sum() > .8 * near.sum()
+    return 'top' if cut(a[0], a[k - 1]) else 'low' if cut(a[-1], a[-k], .3) or cut(a[:, 0], a[:, j - 1]) or cut(a[:, -1], a[:, -j]) else ''
+
+
 def extent(g):
     """left, top, right, bottom of a region."""
     if 'box' in g: return g['box']
@@ -165,24 +182,28 @@ def plan(a):
     s = json.loads(path.read_text(encoding='utf-8')); regions = s.get('regions', []); spots = s.get('notes') if isinstance(s.get('notes'), dict) else {}
     if s.get('events') and not a.again: raise Fix('This scene already has surprises. Add --again to plan it over; your changes to them will be lost.')
     of = lambda *k: [g['id'] for g in regions if g['type'] in k]; hide, sky, lights, screen = of('object'), of('sky'), of('lights'), of('screen')
-    pets = [c for c in s.get('cutouts', []) if c.get('kind', 'pet') == 'pet' and not c.get('stay')]; used = {c['id']: c for c in s.get('cutouts', [])}
+    pets = [c for c in s.get('cutouts', []) if c.get('kind', 'pet') == 'pet' and not c.get('stay')]; used = {c['id']: c for c in s.get('cutouts', [])}; ends = {c['id']: cut_off(work / c.get('file', '')) for c in pets}; half = {i for i, x in ends.items() if x}; cropped = [c for c in pets if ends[c['id']] == 'top']; pets = [c for c in pets if c not in cropped]
     seats, walk, air = spots.get('seats') or [], spots.get('walk'), spots.get('air') or [[-.1, .3], [1.1, .22]]
     size = {g['id']: extent(g) for g in regions if g['type'] == 'object'}; wide = [h for h in hide if size[h][2] - size[h][0] >= .17]; hide = wide or hide      # a head needs something wider than itself
-    todo, turn, left, mark = [], 0, [], {'seat': 0, 'hide': 0, 'way': 0}
+    todo, turn, left, mark = [], 0, [], {'seat': 0, 'hide': 0, 'way': 0}; times = {}
     for g in regions:
         if g['type'] == 'sky' and not g.get('show'): g['show'] = d['sky']
     for idea in d['surprises']:
         do = idea['do']; e = {'do': do}; words = {}
         if do == 'peek' and not hide or do in ('sit', 'wave') and not seats or do == 'walk' and not walk or do in ('fireworks', 'shooting-star', 'giant') and not sky or do == 'dance' and not lights or do == 'message' and not screen: left.append(idea['say'].format(who=idea.get('or', idea.get('who', '')), behind='', where='')); continue
         if 'who' in idea:
-            if idea['who'] == 'pet' and pets: c = pets[turn % len(pets)]; turn += 1
+            able = [c for c in pets if do == 'peek' or c['id'] not in half]
+            if idea['who'] == 'pet' and pets and not able: able, do = pets, 'peek' if hide else do; e['do'] = do; idea = idea | {'say': '{who} peeks over the {behind}'}
+            if idea['who'] == 'pet' and pets: c = min(able, key=lambda c: (times.get(c['id'], 0), do == 'peek' and c['id'] not in half, pets.index(c))); times[c['id']] = times.get(c['id'], 0) + 1; turn += 1
             else:
                 name = idea['or'] if idea['who'] == 'pet' else idea['who']; key = name.replace(' ', '-')
                 if key not in used:
                     im, meta = draw.character(name); im.save(work / meta['file']); used[key] = meta
                 c = used[key]
+            if do == 'walk' and c in pets and seats: e['do'] = do = 'sit'; idea = idea | {'say': '{who} comes to sit with everyone'}      # the legs in a photo do not step, so it would slide over the floor
             if do == 'peek' and c.get('size') and wide: e['size'] = round(min(.34, c['size'] * 1.3), 3)      # only the head shows, so it needs to be larger
             e['who'] = c['id']; words['who'] = c.get('name', c['id'])
+            if do == 'wave' and not c.get('arm'): e['do'] = 'sit'; idea = idea | {'say': '{who} comes to say hello'}      # a photo has no arm to wave
         if do == 'peek':
             n = mark['hide']; mark['hide'] += 1; e['behind'] = b = hide[n % len(hide)]; x0, y0, x1, _ = size[b];
             if y0 < .14: e['side'] = 'right' if x0 + x1 < 1 else 'left'      # its top is at the edge of the picture: look around it instead
@@ -194,15 +215,17 @@ def plan(a):
             ends = walk if do == 'walk' else air
             if do == 'fly' and sky:      # outside: seen only through the glass, from one edge of it to the other
                 e['where'] = sky[0]; x0, y0, x1, y1 = extent(next(g for g in regions if g['id'] == sky[0])); h = y1 - y0; e['size'] = z = round(min(c.get('size', .16), h * .45), 3)
-                ends = [[round(x, 3), round(y0 + min(h * .7, z + h * k), 3)] for x, k in ((max(-.5, x0 - z * .6), .2), (min(1.5, x1 + z * .6), .08))]
+                ends = [[round(x, 3), round(y0 + z * .8 + h * k, 3)] for x, k in ((max(-.5, x0 - z * .6), .1), (min(1.5, x1 + z * .6), 0))]      # the middle of the body, as high as it can bob, clear of hills and roofs
             e['from'], e['to'] = ends if mark['way'] % 2 == 0 else ends[::-1]; mark['way'] += 1
-        if do == 'giant': e['where'] = sky[0]; e['size'] = .5
+        if do == 'giant': e['where'] = sky[0]; _, y0, _, y1 = extent(next(g for g in regions if g['id'] == sky[0])); e['size'] = round(min(.5, 1.12 * (y1 - y0)), 3)      # the face, not only the chest
         if do in ('fireworks', 'shooting-star'): e['where'] = sky[0]
         if do == 'fireworks': e['quiet'] = True
         if do == 'dance': e['where'] = lights[0]
         words['where'] = re.sub(r'[-_ ]*\d+$', '', e.get('where', '')).replace('-', ' ')
         who = words.get('who', ''); text = idea['say']
-        if text.startswith('A giant {who}'): words['who'] = re.sub(r'^(a|an|the) ', '', who)
+        if text.startswith('A giant {who}'):
+            if re.match(r'(a|an) ', who): words['who'] = re.sub(r'^(a|an) ', '', who)
+            else: text = text.replace('A giant {who} appears', '{who}, as big as a giant, appears')
         if 'side' in e: text = re.sub(r'(looks over the top of|peeks over|peeks out from behind) the', 'looks around the side of the', text)
         if do == 'fly' and sky: text = text.replace(' across', ' past outside the {where}' if 'window' in words['where'] else ' across the {where}')
         say = text.format(**{'who': '', 'behind': '', **words}); e['say'] = say[:1].upper() + say[1:]
@@ -217,23 +240,24 @@ def plan(a):
     if a.quiz and not zero: gaps[0] = gaps[-2] = QR_ROOM
     if zero:       # stop well before midnight, then celebrate
         before = [e for e in todo if e['do'] not in ('fireworks', 'confetti')]; room = (zero - 30 - first - sum(e['for'] for e in before)) / (len(before) - 1); gaps = [room] * len(before)
-        if a.quiz: gaps = [(room * (len(before) - 1) - QR_ROOM) / (len(before) - 2)] * len(before); gaps[0] = QR_ROOM
+        if a.quiz: gaps = [(room * (len(before) - 1) - QR_ROOM) / (len(before) - 2)] * len(before); gaps[0] = QR_ROOM      # the code to vote comes after midnight
         todo = before
     t, events = first, []
     for e, gap in zip(todo, gaps):
         events.append({'at': stamp(t), 'do': e.pop('do'), **e}); t += e['for'] + gap
     if zero:
-        t = zero + 6
-        for i in range(6):
-            do = 'fireworks' if sky and i % 2 == 0 else 'confetti'; e = {'at': stamp(t), 'do': do, 'for': 24, 'say': 'Fireworks light up the sky' if do == 'fireworks' else 'Confetti falls'}
-            if do == 'fireworks': e |= {'where': sky[0], 'quiet': True}
-            events.append(e); t += 48
+        fire = {'do': 'fireworks', 'for': 24, 'say': 'Fireworks light up the sky', 'where': sky[0] if sky else '', 'quiet': True}; paper = {'do': 'confetti', 'for': 24, 'say': 'Confetti falls'}
+        if sky: events.append({'at': stamp(zero), **fire, 'big': True, 'for': 28})      # both at the stroke of midnight
+        events.append({'at': stamp(zero), **paper}); t = zero + 52
+        for i in range(5):
+            events.append({'at': stamp(t), **(fire if sky and i % 2 == 0 else paper)}); t += 24 + (QR_ROOM if a.quiz and i == 1 else 24)
         s['countdown'] = {'zero_at': stamp(zero), 'clock': '12:00 AM'}
     s |= {'loop': stamp(loop), 'repeat_to': stamp(loop if zero else 1800), 'events': events, 'cutouts': list(used.values()), 'font': d['font'], 'sound': s.get('sound') or {'bed': d['bed'], 'songs': []}}
-    if screen and not s.get('screen'): s['screen'] = [{'text': m} for m in d['messages']]
+    if screen and not s.get('screen'): s['screen'] = [{'text': m} for m in (zero and d.get('before') or d['messages'])]
     s.setdefault('title', d['name']); s.setdefault('occasion', d['id']); s.setdefault('picture', 'room.png'); write(work, s)
     print(f'{len(events)} surprises in {stamp(loop)}, ' + ('played once.' if zero else f'repeated to {stamp(1800)}.'))
     if pets and turn == 0: print('NOTE  No surprise here uses a pet. Give one to ' + pets[0].get('name', pets[0]['id']) + '.')
+    for c in cropped: print(f"NOTE  {c.get('name', c['id'])} is left out: the photo cuts off the top of the head. Ask for a photo with the ears and the whole face in it.")
     if left: print('NOTE  Left out, because this picture has no place marked for them: ' + '; '.join(x.strip() for x in left))
     print('Next: add the person\'s own jokes and traditions, then run the video maker\'s check.')
 

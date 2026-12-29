@@ -46,6 +46,12 @@ def test_countdown_tells_the_right_time(scene):
     s2 = scene('new-year', regions=[g for g in s['regions'] if g['id'] != 'tv'], screen=[]); a = Show(s2); assert diff(a.frame(100.)[:90, 330:630], a.frame(101.)[:90, 330:630]) > .5      # no screen: a board at the top
 
 
+def test_everyone_can_count_along(scene, rooms):
+    s = scene('new-year'); w = Show(s); x = Show(dict(s, countdown=dict(s['countdown'], big=False))); same = lambda t: diff(w.frame(t), x.frame(t)); assert same(109.) == 0 and same(140.) == 0      # only the last ten seconds and the greeting
+    assert same(117.) > 3 and same(115.5) > 3 and same(123.) > 3 and diff(w.frame(115.5), w.frame(116.5)) > 3
+    assert not S.check(dict(S.load(str(rooms / 'new-year')), events=[{'at': '2:00', 'do': d, 'for': 20, 'say': 'x'} | ({'where': 'sky'} if d == 'fireworks' else {}) for d in ('fireworks', 'confetti')]), files=False)[1].problems
+
+
 def test_words_that_do_not_fit_or_cannot_be_written():
     assert signs.fit('Donaudampfschifffahrtsgesellschaft', 'bold', 40, 20) is None; assert signs.font('spooky', 30, 'Zoë ł')
     with pytest.raises(S.SceneError, match='Leave out'): signs.font('bold', 30, 'Hi \U0001fae9')
@@ -103,6 +109,30 @@ def test_stills_without_times_catch_the_shooting_star(scene, monkeypatch):
     from engine import cli, render
     s = scene('halloween', cutouts=[], events=[{'at': '1:58', 'do': 'shooting-star', 'where': 'sky', 'for': 12, 'say': 'x'}]); got = []; monkeypatch.setattr(cli, 'good', lambda a: (s, None)); monkeypatch.setattr(render, 'stills', lambda s, t, f: got.extend(t))
     import types; cli.still(types.SimpleNamespace(times=[], every=None, full=False)); w = Show(s); assert np.abs(w.frame(got[0]).astype(int) - Show(dict(s, events=[])).frame(got[0])).max() > 60
+
+
+def photo_hearth(d, flames):
+    """A hearth as in a photo: brown walls lit by the fire, and flames so bright that their middle is white."""
+    im = np.full((540, 960, 3), (20, 45, 70), np.uint8); cv2.rectangle(im, (300, 150), (660, 450), (12, 60, 120), -1)
+    if flames:
+        for r, c in ((1., (60, 140, 250)), (.86, (170, 215, 255)), (.7, (250, 253, 255))): cv2.fillPoly(im, [np.int32([[480 - 110 * r, 430], [400 + 20 / r, 330], [480, 430 - 230 * r], [560 - 20 / r, 330], [480 + 110 * r, 430]])], c)
+    cv2.imwrite(str(d / 'p.png'), cv2.GaussianBlur(im, (0, 0), 2)); s, r = S.check({'picture': 'p.png', 'size': [960, 540], 'loop': '1:00', 'regions': [{'id': 'fire', 'type': 'fire', 'box': [.3125, .278, .6875, .833], 'glow': 0}], 'events': []}, str(d)); assert not r.problems, r.problems; return s
+
+
+def test_a_photographed_fire_moves_without_smearing_the_hearth(tmp_path):
+    from engine.effects import flame_mask
+    s = photo_hearth(tmp_path, True); w = Show(s); m = np.zeros((540, 960), np.float32); m[150:450, 300:660] = flame_mask(w.room.base[150:450, 300:660].astype(np.float32)); assert m[400, 480] > .9 and m[200, 330] < .05      # the white middle is flame, the lit wall is not
+    f = [w.frame(t).astype(int) for t in (3, 3.4, 20)]; assert diff(f[0][250:430, 420:540], f[1][250:430, 420:540]) > 2; wall = cv2.dilate(m, np.ones((61, 61))) == 0; wall[:150] = wall[450:] = False; wall[:, :304] = wall[:, 656:] = False; assert wall.sum() > 5000
+    for g in f: assert np.abs(g - w.room.base)[wall].mean() < 6; assert g[395:420, 460:500].mean() > 200      # as bright as it was, no holes
+
+
+def test_an_empty_hearth_gets_drawn_flames(tmp_path):
+    w = Show(photo_hearth(tmp_path, False)); assert (w.frame(3)[330:445, 400:560, 2].astype(int) - w.room.base[330:445, 400:560, 2]).max() > 80
+
+
+def test_a_lit_candle_in_a_photo_flickers(tmp_path):
+    im = np.full((540, 960, 3), 40, np.uint8); cv2.rectangle(im, (470, 300), (490, 400), (200, 220, 230), -1); cv2.ellipse(im, (480, 285), (7, 15), 0, 0, 360, (120, 220, 255), -1); cv2.imwrite(str(tmp_path / 'p.png'), cv2.GaussianBlur(im, (0, 0), 1.2))
+    s, r = S.check({'picture': 'p.png', 'size': [960, 540], 'loop': '1:00', 'regions': [{'id': 'c', 'type': 'candles', 'points': [[.5, .528]]}], 'events': []}, str(tmp_path)); assert not r.problems, r.problems; w = Show(s); assert np.abs(w.frame(2).astype(int) - w.frame(2.6)).max() > 8
 
 
 def lit(scene, n=2):

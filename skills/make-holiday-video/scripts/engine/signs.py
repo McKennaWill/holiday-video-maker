@@ -172,6 +172,24 @@ class StartCard:
         o = s.m[i]; lay(im, o, int(W * s.at[0]), int(H * s.at[1]), float(sm((s.LONG - t) / 1.2)))
 
 
+class Finale:
+    """The last ten seconds and the greeting, large across the picture: the screen in the room is too small for everyone to count along."""
+    HELLO = 9.
+    def __init__(s, room, scene): s.room, s.c, s.font, s.m, s.sounds = room, scene['countdown'], scene['font'], {}, []
+    def words(s, text, digit):
+        H, W = s.room.H, s.room.W; w, h = int(W * (.36 if digit else .84)), int(H * (.52 if digit else .30)); o = Image.new('L', (w, h), 0); write_in(ImageDraw.Draw(o), text, 'bold' if digit else s.font, (w * .06, h * .06, w * .94, h * .94), 255)
+        a = np.array(o).astype(np.float32); z = max(1., H / 90); dark = np.clip(cv2.GaussianBlur(a, (0, 0), z) * 1.5, 0, 255) * .72      # a soft shadow keeps it readable on any picture
+        full = a + dark * (1 - a / 255); return np.dstack([np.full_like(a, v) * a / np.maximum(full, 1) for v in LAMP] + [full])
+    def draw(s, im, t):
+        left = s.c['zero'] - t; H, W = im.shape[:2]
+        if .18 < left <= 10.18:      # it fades in just before its second, so on the second it is there
+            v = left - .18; k = str(math.ceil(v - 1e-6)); u = math.ceil(v - 1e-6) - v; f = float(sm(u / .18) * sm((1 - u) / .22)); y = .10
+        elif -s.HELLO < left <= 0 and s.c['after']: k = s.c['after'][0]; f = float(sm(-left / .5) * sm((s.HELLO + left) / 1.4)); y = .20
+        else: return
+        if k not in s.m: s.m[k] = s.words(k, left > 0)
+        lay(im, s.m[k], (W - s.m[k].shape[1]) // 2, int(H * y), f)
+
+
 SIZE = .37
 def qr(url):
     import segno

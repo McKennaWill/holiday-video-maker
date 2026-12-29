@@ -19,7 +19,7 @@ REFERENCE = re.compile(r'(?<![\w/.-])(?:SKILL/)?((?:\.\./party-pack/|references/
 
 
 def files(root):
-    out = [root / '.claude-plugin/plugin.json', root / '.claude-plugin/icon.png', root / 'README.md', *sorted(root.glob('LICENSE*')), *sorted((root / 'skills').rglob('*'))]
+    out = [root / '.claude-plugin/plugin.json', root / '.claude-plugin/icon.png', root / 'README.md', root / 'docs/example.jpg', *sorted(root.glob('LICENSE*')), *sorted((root / 'skills').rglob('*'))]
     return {p.relative_to(root).as_posix(): p for p in out if p.is_file() and not JUNK.search(p.relative_to(root).as_posix())}
 
 

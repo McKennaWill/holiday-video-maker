@@ -86,7 +86,7 @@ class Sprite:
             if s.side == 'top': return s.ax, s.edge + h - h * s.sh * up + bob + h * .02 * (1 - up), turn, 1.
             if s.side == 'bottom': return s.ax, s.edge + h * s.sh * up + bob, turn, 1.
             z = -1 if s.side == 'left' else 1; return s.edge + z * (w * s.sh * up - w * .5), s.ay + bob * .4, turn + z * 7 * up, 1.
-        fade = float(sm(q / 1.3) * sm((L - q) / 1.3))
+        fade = float(sm(q / 2.4) * sm((L - q) / 2.4))      # slow, so nobody pops in
         if d in ('sit', 'lie', 'wave'): x, y = s.room.pt(e['place']); return x, y, (0. if d != 'wave' or 'arm' in s.mark else 5 * np.sin(q * 3.1) * fade), fade
         a, b = s.room.pt(e['from']), s.room.pt(e['to']); u = q / L
         inside = lambda p: 0 < p[0] < s.room.W and 0 < p[1] < s.room.H
