@@ -8,7 +8,8 @@ The five commands, in order
   still 0:20 1:50            pictures of those moments, in stills/ (--every 1:00: one for each minute; --full: full size)
   preview                    a short film of every surprise, with sound
   render                     makes the video. Stops by itself before --minutes 100; run it again to carry on
-  deliver                    checks the finished file and says what to do next
+  deliver                    checks the finished file and says what to do next (--to FOLDER: put it there;
+                             --limit 30: the most MB that can be sent; --smaller: one small file instead of parts)
 
 Placing things on a new picture
   look                       the picture with a grid of fractions, in stills/grid.jpg
@@ -77,13 +78,13 @@ def worker(a):
 
 
 def do_deliver(a):
-    s, r = good(a); from . import deliver; F, size, twice = deliver.deliver(s, a.plain); mb = size / 2 ** 20; T = S.clock(s['loop'] * s['repeats'])
+    s, r = good(a); from . import deliver; F, size, twice, s = deliver.deliver(s, a.plain, int(a.limit * 2 ** 20), a.to, a.smaller); mb = size / 2 ** 20; T = S.clock(s['loop'] * s['repeats'])
     for f in F: out(f'SEND  {f}')
-    out(f'\n{T} long, {mb:.0f} MB.')
-    if len(F) > 1: out(f'It is over 380 MB, too large to send as one file, so it is in {len(F) - 2} parts.\nNEXT  Save every file above in one folder, then double-click JOIN-on-Windows.bat, or JOIN-on-Mac.command on a Mac (if the Mac refuses: type "sh ", with a space, in Terminal, drag the file in, and press Return).')
+    out(f'\n{T} long, {s["size"][0]}x{s["size"][1]}, {mb:.0f} MB.')
+    if len(F) > 1: out(f'It is over {a.limit:g} MB, too large to send as one file, so it is in {len(F) - 2} parts. For one smaller file that is less sharp: deliver --smaller\nNEXT  Save every file above in one folder, then double-click JOIN-on-Windows.bat, or JOIN-on-Mac.command on a Mac (if the Mac refuses: type "sh ", with a space, in Terminal, drag the file in, and press Return).')
     else:
         if s['repeats'] > 1 and not twice: out(f'The {S.clock(s["loop"])} of pictures are stored once and play {s["repeats"]} times, which keeps the file small. If an older TV stops after {S.clock(s["loop"])}, play the file from a computer or phone, or run: deliver --plain')
-        out('NEXT  Send the file above. Play it from a USB stick, a computer, or cast it from a phone.')
+        out(('NEXT  It is in the chosen folder.' if a.to else 'NEXT  Send the file above.') + ' Play it from a USB stick, a computer, or cast it from a phone.')
     if s['countdown']: c = s['countdown']; out(f'NEXT  Start it before {S.say_clock(S.parse_clock(c["clock"]) - c["zero"], False)}, pause on the first screen, and press play when your phone shows the time on it.')
 
 
@@ -133,7 +134,7 @@ def main(argv):
     def add(n, f): c = q.add_parser(n); c.add_argument('--scene', default='scene.json'); c.set_defaults(f=f); return c
     add('check', check); c = add('still', still); c.add_argument('times', nargs='*'); c.add_argument('--every'); c.add_argument('--full', action='store_true'); add('preview', preview)
     c = add('render', do_render); c.add_argument('--minutes', type=float, default=100); c.add_argument('--workers', type=int); c.add_argument('--quality', type=int, default=19); c = add('worker', worker); c.add_argument('--until', type=float, default=9e99); c.add_argument('--quality', type=int, default=19)
-    c = add('deliver', do_deliver); c.add_argument('--plain', action='store_true'); c = add('look', look); c.add_argument('part', nargs='?'); c.add_argument('--regions', action='store_true'); add('suggest', suggest)
+    c = add('deliver', do_deliver); c.add_argument('--plain', action='store_true'); c.add_argument('--smaller', action='store_true'); c.add_argument('--limit', type=float, default=380); c.add_argument('--to'); c = add('look', look); c.add_argument('part', nargs='?'); c.add_argument('--regions', action='store_true'); add('suggest', suggest)
     c = add('cutout', cutout); c.add_argument('photo'); c.add_argument('--box'); c.add_argument('--keep', action='append'); c.add_argument('--drop', action='append'); c.add_argument('--out'); c = add('example', example); c.add_argument('name'); c.add_argument('folder'); add('setup', setup)
     known = list(q.choices)
     if argv[0] not in known: out(f'FIX   "{argv[0]}" is not a command.{S.guess(argv[0], known)} Run holiday.py help for the list.'); return 2

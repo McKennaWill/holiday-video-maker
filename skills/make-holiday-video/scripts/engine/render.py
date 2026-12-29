@@ -192,7 +192,7 @@ def render(s, minutes=100, n=None, crf=19, scene_path='scene.json'):
             for p, o in zip(ps, said):
                 if p.returncode: raise SceneError('A worker stopped: ' + (' '.join(o[-3:])[-500:] or f'code {p.returncode}. If it keeps happening there may be too little memory: add --workers {max(1, n - 1)}') + '. What is finished is kept; run render again.')
         if len(have()) < len(P): out(f'{len(have())} of {len(P)} pieces are done and kept. Run the same command again to carry on.'); return None
-        return join(s, d, P, w or Show(s, at_width(s, 1280)), T0)
+        return join(s, d, P, w or Show(dict(s, cards=[]), at_width(s, 1280)), T0)
 
 
 def join(s, d, P, w, T0):

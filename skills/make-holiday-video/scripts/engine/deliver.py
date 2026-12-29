@@ -1,5 +1,5 @@
 """Checks the finished video itself, and puts it in a form that can be handed over."""
-import json, os, re, struct
+import glob, json, os, re, shutil, struct
 import cv2, numpy as np
 from . import media
 from .render import LIMIT, name, out, pieces, sound_key
@@ -117,26 +117,57 @@ def split(p, limit=LIMIT):
     os.chmod(os.path.join(d, m), 0o755); return [os.path.join(d, q) for q in o + [w, m]]
 
 
-def deliver(s, plain=False, limit=LIMIT):
+def smaller(s, src, dst, limit):
+    """One round made again at a size that fits: fewer dots when there is little room. Gives back the scene as it now is."""
+    n = s['repeats']; T = s['loop'] * n; room = limit * .95 * 8; tone = int(np.clip(room * .3 / T, 48000, 128000)) // 1000 * 1000; bits = (room - tone * T) / s['loop']
+    if bits < 150000: raise SceneError(f'{limit / 2 ** 20:.0f} MB is too little for {clock(T)} of video. Allow at least {(tone * T + 160000 * s["loop"]) / .95 / 8 / 2 ** 20 + 1:.0f} MB, or use the file in parts.')
+    W, H = s['size']; most = 2160 if bits > 7e6 else 1080 if bits > 1.2e6 else 720; k = min(1., most / H); w, h = int(round(W * k / 2)) * 2, int(round(H * k / 2)) * 2; bits = int(min(bits, 14e6)); log = dst + '.log'
+    v = ['-map', '0:v', '-vf', f'scale={w}:{h}:flags=area', '-c:v', 'libx264', '-preset', 'veryfast', '-b:v', bits, '-maxrate', bits * 2, '-bufsize', bits * 4, '-pix_fmt', 'yuv420p', '-g', int(s['fps'] * 10), '-passlogfile', log]
+    media.run('-v', 'error', '-i', src, *v, '-pass', 1, '-an', '-f', 'null', '-')      # looks once, then writes: that is how it hits the size
+    media.run('-v', 'error', '-i', src, *v, '-pass', 2, '-map', '0:a', '-c:a', 'aac', '-b:a', tone, '-video_track_timescale', int(s['fps'] * 512), '-metadata', f'title={s["title"]}', dst)
+    for f in glob.glob(glob.escape(log) + '*'): os.remove(f)
+    return dict(s, size=[w, h])
+
+
+def free_name(d, n):
+    """A name that covers up nothing in a folder of the person's own."""
+    k = 1; q = n
+    while any(f == q + '.mp4' or f.startswith(q + '.mp4.part') for f in os.listdir(d)): k += 1; q = f'{n}-{k}'
+    return q
+
+
+def deliver(s, plain=False, limit=LIMIT, to=None, small=False):
+    """(files, size, whether every round is written out, the scene as delivered)."""
     W = os.path.join(s['folder'], 'work'); src, m = os.path.join(W, 'once.mp4'), os.path.join(W, 'made.json')
     if not (os.path.exists(src) and os.path.exists(m)): raise SceneError('The video isn\'t finished yet. Run: render')
     try:
         with open(m, encoding='utf-8') as f: made = json.load(f)
     except ValueError: raise SceneError('The last run stopped halfway. Run render again: the pieces are kept.')
     if made['key'] != [p[2] for p in pieces(s)] or made['soundkey'] != sound_key(s): raise SceneError('Something was changed after the video was made. Run render again: only the changed parts are redrawn.')
-    d = os.path.join(s['folder'], 'finished'); os.makedirs(d, exist_ok=True); p = os.path.join(d, name(s) + '.mp4')
-    for f in os.listdir(d):
-        if f.startswith(name(s) + '.mp4') or f.startswith('JOIN-on-'): os.remove(os.path.join(d, f))
-    n = s['repeats']; once = os.path.getsize(src); sound_part = s['loop'] * n * 24000; full = (once - sound_part) * n + sound_part; twice = plain or full <= limit * .97
-    if twice or n == 1:      # small enough to hold every round, the plainest file there is
-        if n == 1: media.run('-v', 'error', '-i', src, '-c', 'copy', '-movflags', '+faststart', p)
-        else:
-            L = os.path.join(W, 'rounds.txt'); v = os.path.join(W, 'round.mp4'); media.run('-v', 'error', '-i', src, '-map', '0:v', '-c', 'copy', v)
-            with open(L, 'w') as f: f.write("file 'round.mp4'\n" * n)
-            media.run('-v', 'error', '-f', 'concat', '-safe', 0, '-i', L, '-i', src, '-map', '0:v', '-map', '1:a', '-c', 'copy', '-metadata', f'title={s["title"]}', '-video_track_timescale', int(s['fps'] * 512), '-movflags', '+faststart', p); os.remove(v)
-    else: repeat(src, p, n)
+    d = os.path.join(s['folder'], 'finished'); title = name(s) + ('-small' if small else '')
+    if to:
+        d = os.path.abspath(os.path.expanduser(to))
+        try: os.makedirs(d, exist_ok=True); title = free_name(d, title)
+        except OSError as e: raise SceneError(f'The folder "{to}" can\'t be used ({e.strerror}). Choose another one.')
+    else:
+        os.makedirs(d, exist_ok=True)
+        for f in os.listdir(d):
+            if f.startswith(title + '.mp4') or f.startswith('JOIN-on-'): os.remove(os.path.join(d, f))
+    p = os.path.join(d, title + '.mp4'); n = s['repeats']; keep = src
+    if small and os.path.getsize(src) > limit * .97: src = os.path.join(W, 'small.mp4'); s = smaller(s, keep, src, limit)
+    once = os.path.getsize(src); sound_part = min(once * .9, s['loop'] * n * (24000 if src == keep else 16000)); full = (once - sound_part) * n + sound_part; twice = plain or full <= limit * .97
+    if to and shutil.disk_usage(d).free < (full if twice else once) * 1.05: raise SceneError(f'There isn\'t enough room in "{to}". Free some space there, or choose another folder.')
+    try:
+        if twice or n == 1:      # small enough to hold every round, the plainest file there is
+            if n == 1: media.run('-v', 'error', '-i', src, '-c', 'copy', '-movflags', '+faststart', p)
+            else:
+                L = os.path.join(W, 'rounds.txt'); v = os.path.join(W, 'round.mp4'); media.run('-v', 'error', '-i', src, '-map', '0:v', '-c', 'copy', v)
+                with open(L, 'w') as f: f.write("file 'round.mp4'\n" * n)
+                media.run('-v', 'error', '-f', 'concat', '-safe', 0, '-i', L, '-i', src, '-map', '0:v', '-map', '1:a', '-c', 'copy', '-metadata', f'title={s["title"]}', '-video_track_timescale', int(s['fps'] * 512), '-movflags', '+faststart', p); os.remove(v)
+        else: repeat(src, p, n)
+    finally:
+        if src != keep and os.path.exists(src): os.remove(src)
     bad, good = inspect(s, p); size = os.path.getsize(p)
     if bad: raise SceneError('The finished video is not right: ' + '; '.join(bad) + '. Run render again. If it happens twice, delete the "work" folder first.')
     out('Checked in the finished file: ' + ', '.join(good) + '.')
-    if size <= limit: return [p], size, twice
-    return split(p, limit), size, twice
+    return ([p] if size <= limit or to else split(p, limit)), size, twice, s

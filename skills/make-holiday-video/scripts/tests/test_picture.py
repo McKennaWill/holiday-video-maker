@@ -77,3 +77,11 @@ def test_quiet_fireworks_make_no_sound(scene):
 def test_start_card_leaves_the_clock_in_view(scene):
     s = scene('new-year'); w = Show(s); x = Show(dict(s, countdown=dict(s['countdown'], start_card=False))); m = w.room.full('tv') > 128; a, b = w.frame(5), x.frame(5)
     assert (a[m] == b[m]).all() and diff(a, b) > 3
+
+
+def test_a_lawn_does_not_turn_a_white_animal_green(scene):
+    s = scene('halloween'); w = Show(s); R = w.room
+    from engine.cutouts import Sprite
+    for lawn in ((60, 120, 70), (30, 160, 40)):
+        R.ambient[:] = np.float32(lawn) / 255; b, g, r = Sprite(R, s, s['events'][0]).tint; assert g < 1.03 * (b + r) / 2 and max(b, g, r) < 1.2 * min(b, g, r)
+    R.ambient[:] = np.float32((50, 90, 160)) / 255; b, g, r = Sprite(R, s, s['events'][0]).tint; assert r > 1.1 * b      # by a fire it still turns warm

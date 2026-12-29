@@ -46,7 +46,8 @@ class Sprite:
         if d == 'peek': s.place_peek(b, e)
         if d == 'giant': s.place_giant(e)
         # light: as bright and as warm as the room around it
-        x, y = s.where(e['start'] + e['long'] / 2)[:2]; A = room.near(x, y - (s.h * .4 if d != 'giant' else 0)); lum = float(A @ [.11, .59, .3]); k = e.get('light', 1.) * float(np.clip(.52 + .95 * lum, .52, 1.06)); s.tint = k * (1 + .5 * (A / max(.02, lum) - 1)); s.blinks = s.moments(3.2, 6.5, .9); s.twitch = s.moments(5, 11, 1.4)
+        x, y = s.where(e['start'] + e['long'] / 2)[:2]; A = room.near(x, y - (s.h * .4 if d != 'giant' else 0)); lum = float(A @ [.11, .59, .3]); k = e.get('light', 1.) * float(np.clip(.52 + .95 * lum, .52, 1.06)); c = np.clip(1 + .5 * (A / max(.02, lum) - 1), .88, 1.12); c[1] = min(c[1], (c[0] + c[2]) / 2 + .015); s.tint = k * c / float(c @ [.11, .59, .3])      # a hint of the room's colour, and never green: a white rabbit on a lawn stays white
+        s.blinks = s.moments(3.2, 6.5, .9); s.twitch = s.moments(5, 11, 1.4)
 
     def moments(s, lo, hi, first):
         o, t, end = [], s.e['start'] + first, s.e['end'] - .5

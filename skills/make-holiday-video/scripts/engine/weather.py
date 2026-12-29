@@ -129,7 +129,7 @@ class Falling:
         cols = (e or g).get('colors', cols); s.c = [np.float32(colour(c)) for c in cols]; s.shape = _leaf(kind); U = room.H / 1080; s.near = np.sort(r.uniform(0, 1, n)); s.x = r.uniform(-.02, 1.02, n); sec = sec * r.uniform(.85, 1.25, n) * (1.15 - .4 * s.near)
         if e: L = e['long']; sec = np.minimum(sec, L * .62); s.t0 = e['start'] + r.uniform(0, 1, n) * (L - sec); s.sec = sec
         else: s.n = np.maximum(1, np.round(T / sec)); s.p = r.uniform(0, 1, n); s.sec = T / s.n
-        s.size = z * U * (.6 + .85 * s.near) * r.uniform(.8, 1.2, n); s.sway = sway * r.uniform(.5, 1.4, n); s.f = np.round(r.uniform(1.6, 3.4, n)); s.ph = r.uniform(0, 6.28, n); s.spin = np.round(r.uniform(1, 3.4, n)) * r.choice([-1, 1], n); s.flip = np.round(r.uniform(2, 5, n)) * (2 if kind == 'confetti' else 1); s.ci = r.integers(0, len(s.c), n); s.light = float(np.clip(.68 + .8 * room.ambient.mean(), .68, 1.)); s.sounds = []; s.drift = r.uniform(.02, .16, n) if kind == 'leaves' else np.zeros(n)
+        s.size = z * U * (.6 + .85 * s.near) * r.uniform(.8, 1.2, n); s.sway = sway * r.uniform(.5, 1.4, n); s.f = np.round(r.uniform(1.6, 3.4, n)); s.ph = r.uniform(0, 6.28, n); s.spin = np.round(r.uniform(1, 3.4, n)) * r.choice([-1, 1], n); s.flip = np.round(r.uniform(2, 5, n)) * (2 if kind == 'confetti' else 1); s.ci = r.integers(0, len(s.c), n); s.day = float(np.clip(room.base[s.b[1]:s.b[3]:8, s.b[0]:s.b[2]:8].mean() / 255 * 1.6 - .25, 0, 1)); s.light = float(np.clip(.68 + .8 * room.ambient.mean() + .5 * s.day, .68, 1.06)); s.sounds = []; s.drift = r.uniform(.02, .16, n) if kind == 'leaves' else np.zeros(n)
     def draw(s, im, t):
         if s.e: q = (t - s.t0) / s.sec
         else: q = (t / s.T * s.n + s.p) % 1.
@@ -143,6 +143,6 @@ class Falling:
             if s.kind in ('snow', 'embers'): m = cv2.GaussianBlur(m, (0, 0), max(.5, z * .22))
             m = m.astype(np.float32) / 255 * (min(1., v * 8, (1 - v) * 8) if s.up else .95)
             if s.mask is not None: k = s.mask[b0:d0, a0:c0]; m[b0 - yi + R:d0 - yi + R, a0 - xi + R:c0 - xi + R] *= k / 255.
-            c = s.c[s.ci[i]] * (s.light * (.72 + .28 * f) if s.kind != 'embers' else 1.)
+            c = s.c[s.ci[i]] * (s.light * (.72 + .22 * s.day + (.28 - .22 * s.day) * f) if s.kind != 'embers' else 1.)
             if s.kind == 'embers': screen(im, m[..., None] * c, xi - R, yi - R)
             else: paste(im, c, m, xi - R, yi - R)

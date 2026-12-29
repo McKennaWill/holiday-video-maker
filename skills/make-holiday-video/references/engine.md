@@ -20,7 +20,16 @@ The first run gets the drawing tools by itself (`setup` does only that). It need
 **render** draws in 20-second pieces and keeps them. Run it as a tracked background job with a time limit of two hours (`timeout: 7200000`); the usual limit of 30 minutes would cut it off. It stops by itself after 100 minutes with `RENDER_PAUSED`: run the same command again. The same goes after a crash or a restart. After a change, only the pieces that look different are drawn again.
 Settings: `--minutes 25` for shorter passes, `--workers 2` to leave room for other work, `--quality 23` for a smaller file (19 is standard; higher is smaller).
 
-**deliver** writes to `finished/`. A file over 380 MiB is too big for the chat, so it first tries storing one round of pictures and playing it several times (the sound is complete). If it is still too big it is cut in parts, with `JOIN-on-Windows.bat` and `JOIN-on-Mac.command` to put them together by a double-click. If a TV does not play the file properly, `deliver --plain` writes every round in full.
+**deliver** checks the finished file, writes it to `finished/`, and prints its size.
+
+| Add | What it does |
+|---|---|
+| `--to FOLDER` | Puts it straight in a folder the person chose, in one piece. Files already there are never covered up: a second one gets `-2` in its name |
+| `--limit 30` | The largest file, in MB, that can be handed over from here. Normally 380, for a cloud session. An ordinary chat takes much less |
+| `--smaller` | Makes one smaller, less sharp file that fits the limit, instead of parts. It says so when the limit is too low |
+| `--plain` | Writes every round in full, if a TV does not play the file properly |
+
+Over the limit, it first stores one round of pictures and plays it several times (the sound is complete). If that is still too big, it is cut in parts, with `JOIN-on-Windows.bat` and `JOIN-on-Mac.command` to put them together by a double-click.
 
 ## A first scene
 `holiday.py example halloween FOLDER` (or `winter`, `new-year`) makes a complete folder to try or copy from. Smallest useful scene:
