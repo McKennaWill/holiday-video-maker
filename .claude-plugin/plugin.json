@@ -1,5 +1,7 @@
 {
   "name": "holiday-video-maker",
   "version": "0.1.0",
-  "description": "Make a looping holiday video for your TV from a picture of a cozy room, with your own pets and surprises, plus a quiz, poll and QR codes for guests."
+  "description": "Say \"make a Halloween video\" and get a long, looping holiday video for your TV, with a flickering fire, your own pets and a surprise every minute. Quiz, vote and QR codes for guests if you like.",
+  "author": {"name": "Holiday Video Maker"},
+  "keywords": ["holiday", "video", "party", "family", "tv", "quiz"]
 }

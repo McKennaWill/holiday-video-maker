@@ -1,0 +1,44 @@
+{
+ "id": "anniversary",
+ "name": "An anniversary",
+ "when": "Any day",
+ "care": "Real people appear only in untouched framed photos: one from the early days and one from now is a lovely pair on the screen.",
+ "font": "classic",
+ "bed": "fire",
+ "sky": [
+  "stars"
+ ],
+ "draw": {
+  "room": "den",
+  "palette": "rose",
+  "props": [
+   "flowers"
+  ]
+ },
+ "messages": [
+  "Happy anniversary",
+  "Still the one",
+  "Here is to many more",
+  "Remember this song?"
+ ],
+ "rooms": [
+  {"name": "Where it began", "why": "Describe the place they met or married, with nobody in it.", "words": "A small elegant dance hall in the evening with nobody there, string lights, a polished wooden floor, a table with roses and candles in front, tall windows with an evening sky"},
+  {"name": "Fireside evening", "why": "Calm and warm.", "words": "A cozy elegant living room in the evening, a fireplace with a fire on the left, a sofa in front, roses and two glasses on a side table, a wide window with stars"},
+  {"name": "Seaside terrace", "why": "A wide sunset sky.", "words": "A stone terrace above the sea at sunset with a small table for two in front, candles, flowering plants, a very wide golden sky"}
+ ],
+ "surprises": [
+  {"do": "hearts", "say": "Hearts float down"},
+  {"do": "fly", "who": "dove", "say": "{who} flies across"},
+  {"do": "peek", "who": "pet", "or": "cat", "say": "{who} looks over the top of the {behind}"},
+  {"do": "shooting-star", "say": "A shooting star crosses the sky"},
+  {"do": "petals", "say": "Rose petals float down"},
+  {"do": "sit", "who": "present", "say": "{who} appears"},
+  {"do": "walk", "who": "pet", "or": "puppy", "say": "{who} walks across the front"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
+  {"do": "fireworks", "say": "Fireworks light up the sky"},
+  {"do": "sit", "who": "owl", "say": "{who} sits and looks around"},
+  {"do": "fly", "who": "balloon", "say": "{who} floats across"},
+  {"do": "peek", "who": "pet", "or": "bunny", "say": "{who} peeks over the {behind}"},
+  {"do": "message", "say": "The sign says: Still the one"}
+ ]
+}

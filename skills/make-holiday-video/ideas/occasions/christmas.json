@@ -1,0 +1,45 @@
+{
+ "id": "christmas",
+ "name": "Christmas",
+ "when": "December 25 (January 7 in some Orthodox churches)",
+ "care": "For some it is a holy day and for others a family day. Do not animate a nativity scene or give it jokes.",
+ "ask": "If it has not come up: is this a faith celebration, a family one, or both?",
+ "font": "classic",
+ "bed": "fire",
+ "sky": [
+  "snow"
+ ],
+ "draw": {
+  "room": "den",
+  "palette": "winter",
+  "props": [
+   "tree"
+  ]
+ },
+ "messages": [
+  "Merry Christmas",
+  "Peace and joy",
+  "Is that sleigh bells?",
+  "One more cookie?"
+ ],
+ "rooms": [
+  {"name": "Fireside living room", "why": "Fire, tree and a snowy window: the classic, with room for everything.", "words": "A cozy living room on Christmas Eve, a stone fireplace with a fire on the left, a decorated tree with small warm lights, a wide window with a snowy village at night, a sofa in front, stockings on the mantel"},
+  {"name": "Snowy village square", "why": "Lots of windows to switch on and a big sky for snow.", "words": "A small snowy village square on Christmas Eve at dusk, old houses with glowing windows, a tall decorated tree, a wooden bench in front, a wide evening sky"},
+  {"name": "Toy workshop", "why": "Shelves and benches full of places for a toy to wake up.", "words": "A wooden toy workshop at night in winter, a long workbench in front with ribbons and tools, shelves of simple wooden toys, a small iron stove with a fire, a round window with snow outside"}
+ ],
+ "surprises": [
+  {"do": "peek", "who": "pet", "or": "puppy", "say": "{who} looks over the top of the {behind}"},
+  {"do": "walk", "who": "reindeer", "say": "{who} walks across the front"},
+  {"do": "sit", "who": "snowman", "say": "{who} turns up"},
+  {"do": "dance", "say": "The string lights dance"},
+  {"do": "peek", "who": "pet", "or": "cat", "say": "{who} peeks over the {behind}"},
+  {"do": "shooting-star", "say": "A bright star crosses the sky"},
+  {"do": "fly", "who": "robin", "say": "{who} flies across"},
+  {"do": "sit", "who": "present", "say": "{who} appears"},
+  {"do": "wave", "who": "teddy", "say": "{who} waves hello"},
+  {"do": "giant", "who": "snowman", "say": "A giant {who} appears in the {where}"},
+  {"do": "walk", "who": "pet", "or": "penguin", "say": "{who} walks across the front"},
+  {"do": "peek", "who": "mouse", "say": "{who} peeks over the {behind}"},
+  {"do": "message", "say": "The sign says: Ho ho ho!"}
+ ]
+}

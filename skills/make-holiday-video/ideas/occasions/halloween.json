@@ -1,0 +1,44 @@
+{
+ "id": "halloween",
+ "name": "Halloween",
+ "when": "October 31",
+ "care": "Friendly, not frightening: no blood, weapons or jump scares. Some families do not keep Halloween; \"autumn evening\" works with the same room.",
+ "font": "spooky",
+ "bed": "fire",
+ "sky": [
+  "stars"
+ ],
+ "draw": {
+  "room": "den",
+  "palette": "spooky",
+  "props": [
+   "pumpkins"
+  ]
+ },
+ "messages": [
+  "Happy Halloween",
+  "Trick or treat?",
+  "Watch the window",
+  "Who is behind the sofa?"
+ ],
+ "rooms": [
+  {"name": "Old library", "why": "Tall shelves and a big window give ghosts plenty of places to appear.", "words": "A cozy old library at night on Halloween, a lit stone fireplace on the left, a tall window with a full moon on the right, a big velvet sofa in front, carved pumpkins on the mantel, warm lamplight"},
+  {"name": "Front porch", "why": "Pumpkins on the steps and an open sky for bats and shooting stars.", "words": "A wooden front porch on Halloween night seen from the yard, carved glowing pumpkins on the steps, a porch bench with cushions, bare trees, a wide starry sky with a large moon, warm light in the windows"},
+  {"name": "Witch's kitchen", "why": "A bubbling pot, candles and jars: funny rather than scary.", "words": "A friendly witch's kitchen at night, a round black pot over a small fire in a brick hearth, candles, shelves of colorful jars, a wooden table in front, a window showing the moon"}
+ ],
+ "surprises": [
+  {"do": "peek", "who": "pet", "or": "cat", "say": "{who} looks over the top of the {behind}"},
+  {"do": "fly", "who": "bat", "say": "{who} flies across"},
+  {"do": "wave", "who": "ghost", "say": "{who} waves hello"},
+  {"do": "shooting-star", "say": "A shooting star crosses the sky"},
+  {"do": "sit", "who": "pumpkin", "say": "{who} turns up"},
+  {"do": "giant", "who": "pet", "or": "gray cat", "say": "A giant {who} appears in the {where}"},
+  {"do": "walk", "who": "pet", "or": "fox", "say": "{who} walks across the front"},
+  {"do": "leaves", "say": "Autumn leaves blow through"},
+  {"do": "peek", "who": "ghost", "say": "{who} peeks out from behind the {behind}"},
+  {"do": "sit", "who": "owl", "say": "{who} sits and looks around"},
+  {"do": "fly", "who": "ghost", "say": "{who} floats across"},
+  {"do": "peek", "who": "mouse", "say": "{who} peeks over the {behind}"},
+  {"do": "message", "say": "The sign says: Boo!"}
+ ]
+}

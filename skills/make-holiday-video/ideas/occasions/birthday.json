@@ -1,0 +1,46 @@
+{
+ "id": "birthday",
+ "name": "A birthday",
+ "when": "Any day",
+ "care": "Ask before showing an age. A first name on the video is fine if they say so, but keep it off the pages guests open.",
+ "font": "whimsical",
+ "bed": "fire",
+ "sky": [
+  "stars"
+ ],
+ "draw": {
+  "room": "den",
+  "palette": "party",
+  "props": [
+   "cake",
+   "balloons"
+  ]
+ },
+ "messages": [
+  "Happy birthday!",
+  "Make a wish",
+  "Who wants cake?",
+  "Today is your day"
+ ],
+ "rooms": [
+  {"name": "Party room", "why": "Balloons, cake and a sofa to jump out from behind.", "words": "A cheerful living room in the evening decorated for a birthday party with balloons, paper garlands and string lights, a cake with candles on a table, a sofa in front, a wide window with an evening sky, no writing, no numbers"},
+  {"name": "Garden party", "why": "A big sky for balloons.", "words": "A garden at dusk decorated for a birthday with string lights, bunting and balloons, a table with a cake in front, a wooden bench, a wide evening sky, no writing, no numbers"},
+  {"name": "Treehouse", "why": "For children: a hideout full of hiding places.", "words": "A cozy wooden treehouse interior in the evening with string lights, cushions, a low table in front, shelves with toys and books, a big round window with stars, no writing"}
+ ],
+ "surprises": [
+  {"do": "confetti", "say": "Confetti falls"},
+  {"do": "peek", "who": "pet", "or": "puppy", "say": "{who} looks over the top of the {behind}"},
+  {"do": "fly", "who": "balloon", "say": "{who} floats across"},
+  {"do": "sit", "who": "present", "say": "{who} appears"},
+  {"do": "walk", "who": "pet", "or": "penguin", "say": "{who} walks across the front"},
+  {"do": "wave", "who": "teddy", "say": "{who} waves hello"},
+  {"do": "shooting-star", "say": "A shooting star crosses the sky"},
+  {"do": "peek", "who": "pet", "or": "cat", "say": "{who} peeks over the {behind}"},
+  {"do": "giant", "who": "pet", "or": "teddy", "say": "A giant {who} appears in the {where}"},
+  {"do": "dance", "say": "The string lights dance"},
+  {"do": "walk", "who": "pet", "or": "bunny", "say": "{who} walks across the front"},
+  {"do": "peek", "who": "mouse", "say": "{who} peeks over the {behind}"},
+  {"do": "fly", "who": "ball", "say": "{who} sails across"},
+  {"do": "message", "say": "The sign says: Blow out the candles!"}
+ ]
+}

@@ -1,5 +1,64 @@
 # Holiday Video Maker
 
-A Claude plugin that turns a picture of a cozy room into a long, looping holiday video for your TV: a flickering fire, falling snow or fireworks, your own pets peeking out, and little surprises for anyone who keeps watching. It can also make a quiz, a poll and QR codes for your guests.
+Turn one picture of a cozy room into a video for your TV that plays all evening. The fire flickers, snow falls, and about once a minute something happens: your cat looks over the sofa, an owl turns up, a shooting star goes by. Guests start watching for the next one. You can add a quiz they play on their phones.
 
-**In progress.** The plan is in `docs/plan.md`.
+It works inside **Claude**, an AI helper you talk to in plain words. You don't edit anything. You answer a few questions and say yes.
+
+## What you need
+- A paid Claude plan (Pro or higher) and the free **Claude app on a computer**. An ordinary Claude chat, a phone by itself, or the free plan can plan the video but can't make it.
+- About 5 GB of free space on the computer.
+- **Your time: about 15 minutes.** Then it works by itself, usually for less than an hour. An older computer can need a few. Start it the day before, so there is time to try it on the TV.
+- Nice to have: one good photo of each pet.
+
+## Three steps to start
+**1. Add it to Claude (once).** Open the Claude app, then **Customize**, **Plugins**, **Add**. Then do one of these:
+- *You were sent a file* (`holiday-video-maker.plugin`): choose **Upload plugin** and pick the file.
+- *You were sent a link*: choose **Add marketplace**, paste the link, then press **Install**. If it asks you to connect GitHub or says it can't open the link, ask for the file instead. That always works.
+
+**2. Give it a folder.** Make a folder called "Holiday videos". Start a new **Cowork** task and connect that folder. Your video will appear there. Keep the Claude app open until it does.
+
+**3. Say what you want.** For example:
+
+> Make a Halloween video.
+
+That's all. It asks up to five questions, one at a time. "You choose" is always a good answer.
+
+## What happens next
+1. **You pick a room.** It suggests three and gives you words to paste into a picture maker such as Gemini or ChatGPT. You can use a photo of your own living room, or let it draw a room for you.
+2. **You tell it about your pets and family jokes.**
+3. **You see a preview** with every surprise and the sound. Ask for changes until you like it.
+4. **You say yes, and you're done.** It makes the video, checks it, and tells you how to play it on your TV.
+
+## Things you can say
+- "Make a birthday video for my grandmother. She loves owls."
+- "Make a New Year's Eve video with a countdown to midnight."
+- "Make a Diwali video with our two cats."
+- "Make a quiz for the video we made."
+- "Same as last year, but with snow."
+- "The dog is too big." "Slower, please." "No spiders."
+
+There are ideas ready for more than twenty holidays and family days, from Hanukkah and Lunar New Year to game day and a new baby.
+
+## When something goes wrong
+| What you see | What to do |
+|---|---|
+| It says it can't make videos here | You're in an ordinary chat, or on a phone. Open the Claude app on a computer, choose **Cowork**, and try again. |
+| Nothing special happens when you ask | Start a new conversation. Still nothing? Look in **Customize**, **Plugins**, and check that Holiday Video Maker is there and switched on. |
+| There is no **Upload plugin** | At work, whoever runs your Claude account may have turned it off. Use your own account. |
+| The picture is "too small" or "too square" | Use the picture maker's download button, not a screenshot. Ask it for "a wide TV shape, 16:9". Or say "draw one for me". |
+| It stopped halfway | Say "carry on with my video". Finished parts are kept. |
+| It says you've reached your limit | Wait until the time it shows, then say "carry on with my video". |
+| The file won't fit on the USB stick, or the TV won't play it | Tell Claude exactly what the TV or computer says. It can make another version. |
+| Anything else | Say what you see, in your own words. That's enough. |
+
+## Your privacy
+- Your photos and video stay in your folder and in your conversation with Claude. This add-on has no server and sends nothing to its maker.
+- What it learns, such as your pets' names, goes into one small file, `profile.json`, in your "Holiday videos" folder. Delete that file and it forgets.
+- If you add a quiz, *you* decide to share its page. Real names are kept off it.
+- People in your photos are never changed or moved. Only pets, toys and drawings are.
+
+## For whoever shares this
+- **The file is the easiest thing to send**, and the only one that works if this page is private. Make it with `python3 tools/pack.py`; it appears in `dist/`.
+- The link works for everyone if this repository is public. If it is private, each person needs a GitHub account with access.
+- Tests: `python3 -m unittest discover -s tools` and `python3 -m unittest discover -s skills/make-holiday-video/ideas`.
+- How the parts fit together: `docs/plan.md`.

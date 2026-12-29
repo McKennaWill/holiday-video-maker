@@ -1,0 +1,46 @@
+{
+ "id": "diwali",
+ "name": "Diwali",
+ "when": "October or November, on a new moon. Look up this year's date",
+ "care": "A festival of light for Hindu, Sikh, Jain and some Buddhist families, each with its own story. Lamps, rangoli and sweets are welcome. Never turn a deity into a character or a joke, and never place anything on or over a shrine.",
+ "ask": "Is there a family greeting or spelling you use?",
+ "font": "classic",
+ "bed": "embers",
+ "sky": [
+  "stars"
+ ],
+ "draw": {
+  "room": "den",
+  "palette": "gold",
+  "props": [
+   "diyas",
+   "flowers"
+  ]
+ },
+ "messages": [
+  "Happy Diwali",
+  "Shubh Deepavali",
+  "Light over darkness",
+  "Sweets are on the table"
+ ],
+ "rooms": [
+  {"name": "Lamps on the steps", "why": "Rows of small lamps, and sky for quiet fireworks.", "words": "The front steps of a family home at night during Diwali, rows of small clay oil lamps, a colorful flower rangoli on the ground, marigold garlands, a wooden bench in front, a large open night sky, no writing, no statues"},
+  {"name": "Living room with rangoli", "why": "Lamps indoors, with a sofa to hide behind.", "words": "A warm living room at night during Diwali, clay oil lamps on shelves and the floor, marigold garlands, a colorful sofa in front, a wide window with city lights and open sky, no writing, no statues"},
+  {"name": "Courtyard of lights", "why": "Arches, garlands and a deep blue evening.", "words": "An old courtyard with arches at dusk lit by hundreds of small oil lamps and string lights, marigold garlands, a low carved bench in front, a wide deep blue sky, no writing, no statues"}
+ ],
+ "surprises": [
+  {"do": "fireworks", "say": "Fireworks light up the sky"},
+  {"do": "peek", "who": "pet", "or": "cat", "say": "{who} looks over the top of the {behind}"},
+  {"do": "petals", "say": "Marigold petals float down"},
+  {"do": "fly", "who": "lantern", "say": "{who} floats across"},
+  {"do": "walk", "who": "pet", "or": "puppy", "say": "{who} walks across the front"},
+  {"do": "shooting-star", "say": "A shooting star crosses the sky"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
+  {"do": "sit", "who": "present", "say": "{who} appears"},
+  {"do": "peek", "who": "squirrel", "say": "{who} peeks over the {behind}"},
+  {"do": "dance", "say": "The string lights dance"},
+  {"do": "wave", "who": "pet", "or": "teddy", "say": "{who} waves hello"},
+  {"do": "fly", "who": "dove", "say": "{who} flies across"},
+  {"do": "message", "say": "The sign says: Have a sweet"}
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "id": "mid-autumn",
+ "name": "Mid-Autumn Festival",
+ "when": "September or October, on a full moon. Look up this year's date",
+ "care": "The moon festival of Chinese, Vietnamese (Tết Trung Thu) and Korean (Chuseok) families, with different customs. The rabbit on the moon is a loved story in several.",
+ "font": "classic",
+ "bed": "crickets",
+ "sky": [
+  "stars"
+ ],
+ "draw": {
+  "room": "den",
+  "palette": "harvest",
+  "props": [
+   "lanterns"
+  ]
+ },
+ "messages": [
+  "Happy Mid-Autumn Festival",
+  "The moon is full",
+  "Together under one moon",
+  "Save me a mooncake"
+ ],
+ "rooms": [
+  {"name": "Moonlit terrace", "why": "A huge moon and lanterns.", "words": "A terrace at night for the Mid-Autumn Festival, paper lanterns, a low table in front with mooncakes and tea, a very large full moon in a wide clear sky, distant hills"},
+  {"name": "Lantern garden", "why": "Glowing lanterns by the water.", "words": "A garden at night with a pond and a small bridge, colorful paper lanterns, a wooden bench in front, a large full moon in a wide sky"},
+  {"name": "Window on the city", "why": "Family tea, with the moon over the roofs.", "words": "A cozy living room at night with a very wide window over a city, a large full moon, a sofa in front, a tray of mooncakes and tea, paper lanterns"}
+ ],
+ "surprises": [
+  {"do": "fly", "who": "lantern", "say": "{who} floats across"},
+  {"do": "peek", "who": "pet", "or": "bunny", "say": "{who} looks over the top of the {behind}"},
+  {"do": "shooting-star", "say": "A shooting star crosses the sky"},
+  {"do": "walk", "who": "pet", "or": "cat", "say": "{who} walks across the front"},
+  {"do": "giant", "who": "bunny", "say": "A giant {who} appears in the {where}"},
+  {"do": "petals", "say": "Petals float down"},
+  {"do": "sit", "who": "owl", "say": "{who} sits and looks around"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
+  {"do": "fly", "who": "goldfish", "say": "{who} floats across"},
+  {"do": "leaves", "say": "Autumn leaves blow through"},
+  {"do": "wave", "who": "pet", "or": "bunny", "say": "{who} waves hello"},
+  {"do": "peek", "who": "mouse", "say": "{who} peeks over the {behind}"},
+  {"do": "message", "say": "The sign says: Look at that moon"}
+ ]
+}

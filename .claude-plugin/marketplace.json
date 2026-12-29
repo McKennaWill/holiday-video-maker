@@ -1,5 +1,6 @@
 {
   "name": "holiday-video-maker",
+  "description": "Holiday videos for your TV, made by talking to Claude.",
   "owner": {"name": "Holiday Video Maker"},
-  "plugins": [{"name": "holiday-video-maker", "source": "./", "description": "Make a looping holiday video for your TV, with surprises, a quiz, a poll and QR codes."}]
+  "plugins": [{"name": "holiday-video-maker", "source": "./", "description": "Make a looping holiday video for your TV, with surprises, a quiz, a vote and QR codes."}]
 }

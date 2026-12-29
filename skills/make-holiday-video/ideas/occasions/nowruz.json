@@ -1,0 +1,44 @@
+{
+ "id": "nowruz",
+ "name": "Nowruz",
+ "when": "The first day of spring, about March 20",
+ "care": "The Persian new year, kept by many peoples and faiths from Iran to Central Asia. The haft-sin table has seven things beginning with the letter \"s\"; ask what is on theirs.",
+ "font": "classic",
+ "bed": "fire",
+ "sky": [
+  "petals"
+ ],
+ "draw": {
+  "room": "den",
+  "palette": "spring",
+  "props": [
+   "flowers"
+  ]
+ },
+ "messages": [
+  "Happy Nowruz",
+  "Nowruz Mobarak",
+  "A new day",
+  "Spring is here"
+ ],
+ "rooms": [
+  {"name": "Haft-sin table", "why": "The table is the star: sprouts, apples, a mirror, candles.", "words": "A bright room in spring with a Nowruz haft-sin table in front with green sprouts, apples, garlic, coins, a mirror, candles, painted eggs and hyacinths, a wide window with a blossoming garden, no writing"},
+  {"name": "Blossoming garden", "why": "Petals all day and a wide sky.", "words": "A Persian garden in spring with a long pool, blossoming trees, a carpet and cushions on a wooden platform in front, a wide clear sky"},
+  {"name": "Sunlit living room", "why": "Carpets, tea and hyacinths.", "words": "A sunlit living room in spring with Persian carpets, a sofa in front, a tray with tea glasses and sweets, pots of hyacinths, a wide window with a garden"}
+ ],
+ "surprises": [
+  {"do": "petals", "say": "Blossom petals float down"},
+  {"do": "fly", "who": "goldfish", "say": "{who} floats across"},
+  {"do": "peek", "who": "pet", "or": "cat", "say": "{who} looks over the top of the {behind}"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
+  {"do": "sit", "who": "pet", "or": "bunny", "say": "{who} sits and looks around"},
+  {"do": "fly", "who": "dove", "say": "{who} flies across"},
+  {"do": "shooting-star", "say": "A shooting star crosses the sky"},
+  {"do": "walk", "who": "pet", "or": "lamb", "say": "{who} walks across the front"},
+  {"do": "fly", "who": "robin", "say": "{who} flies across"},
+  {"do": "sit", "who": "present", "say": "{who} appears"},
+  {"do": "peek", "who": "squirrel", "say": "{who} peeks over the {behind}"},
+  {"do": "fly", "who": "balloon", "say": "{who} floats across"},
+  {"do": "message", "say": "The sign says: A new day"}
+ ]
+}

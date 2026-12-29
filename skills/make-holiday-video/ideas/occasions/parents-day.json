@@ -1,0 +1,44 @@
+{
+ "id": "parents-day",
+ "name": "Mother's, Father's and Grandparents' Day",
+ "when": "Dates differ by country: look it up",
+ "care": "Families come in every shape, and some people are missing someone. Use the words the family uses, and ask rather than assume a mom or a dad.",
+ "font": "classic",
+ "bed": "bells",
+ "sky": [
+  "petals"
+ ],
+ "draw": {
+  "room": "porch",
+  "palette": "spring",
+  "props": [
+   "flowers"
+  ]
+ },
+ "messages": [
+  "We love you",
+  "Thank you for everything",
+  "Best in the world",
+  "Breakfast in bed?"
+ ],
+ "rooms": [
+  {"name": "Garden breakfast", "why": "Flowers, sun and a table to peek over.", "words": "A sunny garden terrace in the morning with a breakfast table in front, flowers in a jug, a wooden bench, blossoming bushes, a wide soft sky"},
+  {"name": "Favorite workshop", "why": "For someone who is always making something.", "words": "A tidy sunlit home workshop with a wooden workbench in front, tools on the wall, a window with a garden, a mug with steam"},
+  {"name": "Reading nook", "why": "Quiet and warm.", "words": "A cozy reading nook in the afternoon, a big armchair in front, shelves of books, a mug with steam, a wide window with trees and sky"}
+ ],
+ "surprises": [
+  {"do": "peek", "who": "pet", "or": "puppy", "say": "{who} looks over the top of the {behind}"},
+  {"do": "petals", "say": "Petals float down"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
+  {"do": "sit", "who": "present", "say": "{who} appears"},
+  {"do": "hearts", "say": "Hearts float down"},
+  {"do": "walk", "who": "duckling", "say": "{who} walks across the front"},
+  {"do": "fly", "who": "robin", "say": "{who} flies across"},
+  {"do": "wave", "who": "pet", "or": "teddy", "say": "{who} waves hello"},
+  {"do": "peek", "who": "pet", "or": "cat", "say": "{who} peeks over the {behind}"},
+  {"do": "fly", "who": "bee", "say": "{who} buzzes across"},
+  {"do": "fly", "who": "balloon", "say": "{who} floats across"},
+  {"do": "walk", "who": "pet", "or": "bunny", "say": "{who} walks across the front"},
+  {"do": "message", "say": "The sign says: We love you"}
+ ]
+}

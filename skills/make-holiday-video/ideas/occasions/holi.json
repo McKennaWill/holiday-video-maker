@@ -1,0 +1,43 @@
+{
+ "id": "holi",
+ "name": "Holi",
+ "when": "March, on a full moon. Look up this year's date",
+ "care": "A joyful Hindu festival of color and spring, enjoyed by many. Keep color off pets and off faces. No deities as characters.",
+ "font": "whimsical",
+ "bed": "bells",
+ "sky": [],
+ "draw": {
+  "room": "porch",
+  "palette": "spring",
+  "props": [
+   "flowers",
+   "bunting"
+  ]
+ },
+ "messages": [
+  "Happy Holi",
+  "Color everywhere",
+  "Spring is here",
+  "Who is hiding?"
+ ],
+ "rooms": [
+  {"name": "Garden of color", "why": "Bowls of bright powder and a big sky.", "words": "A garden on a bright spring afternoon ready for Holi, bowls of bright colored powder on a wooden table in front, marigold garlands, a blossoming tree, a wide blue sky, no people"},
+  {"name": "Painted courtyard", "why": "Walls already splashed with color.", "words": "A white-walled courtyard splashed with pink, yellow and blue powder color, potted plants, a wooden bench in front, garlands, a wide bright sky, no people"},
+  {"name": "Sunny veranda", "why": "Shade, sweets and flowers.", "words": "A sunny veranda with carved wooden pillars, trays of sweets on a low table in front, bright cushions, marigold garlands, a garden and wide sky behind"}
+ ],
+ "surprises": [
+  {"do": "confetti", "say": "Bright colors rain down"},
+  {"do": "peek", "who": "pet", "or": "cat", "say": "{who} looks over the top of the {behind}"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
+  {"do": "petals", "say": "Petals float down"},
+  {"do": "walk", "who": "pet", "or": "puppy", "say": "{who} walks across the front"},
+  {"do": "fly", "who": "balloon", "say": "{who} floats across"},
+  {"do": "fly", "who": "bee", "say": "{who} buzzes across"},
+  {"do": "sit", "who": "pet", "or": "bunny", "say": "{who} sits and looks around"},
+  {"do": "fly", "who": "robin", "say": "{who} flies across"},
+  {"do": "peek", "who": "squirrel", "say": "{who} peeks over the {behind}"},
+  {"do": "giant", "who": "butterfly", "say": "A giant {who} appears in the {where}"},
+  {"do": "wave", "who": "pet", "or": "teddy", "say": "{who} waves hello"},
+  {"do": "message", "say": "The sign says: Color everywhere!"}
+ ]
+}

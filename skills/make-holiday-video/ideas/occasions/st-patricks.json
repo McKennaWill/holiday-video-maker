@@ -1,0 +1,44 @@
+{
+ "id": "st-patricks",
+ "name": "St. Patrick's Day",
+ "when": "March 17",
+ "care": "An Irish national and saint's day. Skip drunken jokes and \"Paddy\" caricatures. A shamrock has three leaves.",
+ "font": "friendly",
+ "bed": "fire",
+ "sky": [
+  "stars"
+ ],
+ "draw": {
+  "room": "den",
+  "palette": "green",
+  "props": [
+   "flowers"
+  ]
+ },
+ "messages": [
+  "Happy St. Patrick's Day",
+  "Sláinte",
+  "A hundred thousand welcomes",
+  "Feeling lucky?"
+ ],
+ "rooms": [
+  {"name": "Country cottage", "why": "A turf fire and a half door.", "words": "A traditional Irish cottage living room in the evening, a stone hearth with a fire on the left, a wooden settle bench in front, a deep window with green hills and a wide sky"},
+  {"name": "Music corner", "why": "Fiddles on the wall and warm light.", "words": "A cozy old pub corner in the evening with nobody there, a fiddle and a hand drum on the wall, a fireplace, a wooden table and bench in front, a window with evening light"},
+  {"name": "Green hills", "why": "A large sky over the sea.", "words": "A stone garden wall and a wooden bench in front of green hills and cliffs above the sea at sunset, a small whitewashed cottage with lit windows, a very wide sky"}
+ ],
+ "surprises": [
+  {"do": "peek", "who": "pet", "or": "fox", "say": "{who} looks over the top of the {behind}"},
+  {"do": "walk", "who": "lamb", "say": "{who} walks across the front"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
+  {"do": "shooting-star", "say": "A shooting star crosses the sky"},
+  {"do": "sit", "who": "pet", "or": "puppy", "say": "{who} sits and looks around"},
+  {"do": "fly", "who": "robin", "say": "{who} flies across"},
+  {"do": "peek", "who": "pet", "or": "bunny", "say": "{who} peeks over the {behind}"},
+  {"do": "leaves", "say": "Green leaves blow through"},
+  {"do": "fly", "who": "balloon", "say": "{who} floats across"},
+  {"do": "sit", "who": "owl", "say": "{who} sits and looks around"},
+  {"do": "giant", "who": "lamb", "say": "A giant {who} appears in the {where}"},
+  {"do": "peek", "who": "mouse", "say": "{who} peeks over the {behind}"},
+  {"do": "message", "say": "The sign says: Feeling lucky?"}
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "id": "valentines",
+ "name": "Valentine's Day",
+ "when": "February 14",
+ "care": "Can be for couples, friends, children or grandparents. Keep it sweet, not suggestive. If someone has been lost, ask before anything playful.",
+ "font": "whimsical",
+ "bed": "fire",
+ "sky": [
+  "hearts"
+ ],
+ "draw": {
+  "room": "den",
+  "palette": "rose",
+  "props": [
+   "flowers"
+  ]
+ },
+ "messages": [
+  "Happy Valentine's Day",
+  "You are loved",
+  "Be mine?",
+  "Chocolate counts as dinner"
+ ],
+ "rooms": [
+  {"name": "Paris-style café", "why": "Small tables, candlelight and a wide window.", "words": "A small romantic café in the evening, candles on round tables, a velvet bench in front, a wide window with an old street and warm lights, roses in vases"},
+  {"name": "Fireside for two", "why": "Fire, roses and a sofa to hide behind.", "words": "A cozy living room in the evening, a fireplace with a fire on the left, a soft pink sofa in front, roses on a side table, a wide window with a dusk sky"},
+  {"name": "Garden with lanterns", "why": "Open sky for floating hearts.", "words": "A small garden at dusk in bloom with string lights, a wooden bench in front, rose bushes, a wide pink evening sky"}
+ ],
+ "surprises": [
+  {"do": "hearts", "say": "Hearts float down"},
+  {"do": "peek", "who": "pet", "or": "cat", "say": "{who} looks over the top of the {behind}"},
+  {"do": "fly", "who": "dove", "say": "{who} flies across"},
+  {"do": "sit", "who": "pet", "or": "teddy", "say": "{who} sits and looks around"},
+  {"do": "petals", "say": "Rose petals float down"},
+  {"do": "fly", "who": "balloon", "say": "{who} floats across"},
+  {"do": "walk", "who": "pet", "or": "puppy", "say": "{who} walks across the front"},
+  {"do": "sit", "who": "present", "say": "{who} appears"},
+  {"do": "shooting-star", "say": "A shooting star crosses the sky"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
+  {"do": "wave", "who": "pet", "or": "bunny", "say": "{who} waves hello"},
+  {"do": "peek", "who": "mouse", "say": "{who} peeks over the {behind}"},
+  {"do": "message", "say": "The sign says: I love you"}
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "id": "cozy-evening",
+ "name": "A cozy evening, or anything else",
+ "when": "Any day",
+ "care": "For any occasion not listed: use its own colors, greeting and customs, and ask one respectful question about what matters most rather than guessing.",
+ "font": "friendly",
+ "bed": "fire",
+ "sky": [
+  "stars"
+ ],
+ "draw": {
+  "room": "den",
+  "palette": "winter",
+  "props": [
+   "flowers"
+  ]
+ },
+ "messages": [
+  "Welcome",
+  "Stay a while",
+  "Look closely",
+  "So glad you are here"
+ ],
+ "rooms": [
+  {"name": "Cabin living room", "why": "The most forgiving room: fire, window, sofa.", "words": "A cozy cabin living room in the evening, a stone fireplace with a fire on the left, a sofa in front, a wide window with trees and a starry sky, a lamp, warm light"},
+  {"name": "Rainy window", "why": "Calm, with rain outside.", "words": "A cozy room on a rainy evening, a very wide window with a quiet street and lights, a window seat and an armchair in front, a mug with steam, shelves of books"},
+  {"name": "Campfire", "why": "Outdoors, with a huge sky.", "words": "A quiet campsite at night with a small campfire on the left, a log bench and blankets in front, a tent with a warm lantern, tall trees and a very large starry sky"}
+ ],
+ "surprises": [
+  {"do": "peek", "who": "pet", "or": "cat", "say": "{who} looks over the top of the {behind}"},
+  {"do": "shooting-star", "say": "A shooting star crosses the sky"},
+  {"do": "walk", "who": "pet", "or": "fox", "say": "{who} walks across the front"},
+  {"do": "sit", "who": "owl", "say": "{who} sits and looks around"},
+  {"do": "peek", "who": "mouse", "say": "{who} peeks over the {behind}"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
+  {"do": "wave", "who": "pet", "or": "teddy", "say": "{who} waves hello"},
+  {"do": "leaves", "say": "Leaves blow through"},
+  {"do": "walk", "who": "pet", "or": "puppy", "say": "{who} walks across the front"},
+  {"do": "fly", "who": "lantern", "say": "{who} floats across"},
+  {"do": "giant", "who": "pet", "or": "bunny", "say": "A giant {who} appears in the {where}"},
+  {"do": "peek", "who": "squirrel", "say": "{who} peeks over the {behind}"},
+  {"do": "message", "say": "The sign says: Look closely"}
+ ]
+}

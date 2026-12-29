@@ -1,0 +1,45 @@
+{
+ "id": "new-baby",
+ "name": "A new baby",
+ "when": "Any day",
+ "care": "Keep everything slow, soft and quiet. The baby's photo stays untouched in a frame, and the name, birth date and weight stay off pages guests open. Ask before sharing any photo by link. Not every arrival is simple: follow their mood.",
+ "font": "whimsical",
+ "bed": "bells",
+ "sky": [
+  "stars"
+ ],
+ "draw": {
+  "room": "den",
+  "palette": "soft",
+  "props": [
+   "balloons",
+   "flowers"
+  ]
+ },
+ "messages": [
+  "Welcome, little one",
+  "Hello, world",
+  "So loved already",
+  "Shhh"
+ ],
+ "rooms": [
+  {"name": "Nursery at night", "why": "Soft light and toys that wake up.", "words": "A calm nursery at night, a soft armchair in front, a shelf with simple toys, a small warm lamp, a wide window with stars and a moon, pastel colors, an empty cradle, no people, no writing"},
+  {"name": "Meadow morning", "why": "Gentle animals and a big soft sky.", "words": "A soft pastel meadow in early morning light with a low wooden fence and a bench in front, wild flowers, a very wide gentle sky"},
+  {"name": "Cloud window", "why": "Dreamy and simple.", "words": "A cozy window seat with cushions and blankets in front, a very wide window above soft clouds at dawn, warm string lights, pastel colors"}
+ ],
+ "surprises": [
+  {"do": "peek", "who": "pet", "or": "bunny", "say": "{who} looks over the top of the {behind}"},
+  {"do": "fly", "who": "balloon", "say": "{who} floats across"},
+  {"do": "sit", "who": "teddy", "say": "{who} sits and looks around"},
+  {"do": "shooting-star", "say": "A shooting star crosses the sky"},
+  {"do": "walk", "who": "duckling", "say": "{who} walks across the front"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
+  {"do": "sit", "who": "lamb", "say": "{who} sits and looks around"},
+  {"do": "hearts", "say": "Hearts float down"},
+  {"do": "peek", "who": "pet", "or": "cat", "say": "{who} peeks over the {behind}"},
+  {"do": "fly", "who": "dove", "say": "{who} flies across"},
+  {"do": "sit", "who": "owl", "say": "{who} sits and looks around"},
+  {"do": "wave", "who": "pet", "or": "teddy", "say": "{who} waves hello"},
+  {"do": "message", "say": "The sign says: Shhh"}
+ ]
+}

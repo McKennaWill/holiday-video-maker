@@ -1,0 +1,44 @@
+{
+ "id": "hanukkah",
+ "name": "Hanukkah",
+ "when": "Eight nights in November or December, starting the evening before. The date moves: look it up for this year",
+ "care": "Not a \"Jewish Christmas\": no tree, Santa or red and green. The hanukkiah has nine candles, the helper (shamash) set apart. The drawn one shows all nine lit, which is the eighth night; say so. Never joke with the candles. Use the family's own spelling.",
+ "font": "classic",
+ "bed": "embers",
+ "sky": [
+  "stars"
+ ],
+ "draw": {
+  "room": "den",
+  "palette": "blue",
+  "props": [
+   "menorah"
+  ]
+ },
+ "messages": [
+  "Happy Hanukkah",
+  "Chag sameach",
+  "Eight nights of light",
+  "Who has the gelt?"
+ ],
+ "rooms": [
+  {"name": "Candlelit window", "why": "The lights stand in the window, as tradition has it, with snow outside.", "words": "A warm living room at night, a brass nine-branched Hanukkah menorah with lit candles standing on a wide windowsill, a snowy street outside, a blue sofa in front, soft lamplight"},
+  {"name": "Family table", "why": "A table to peek over, with latkes, jelly doughnuts and dreidels.", "words": "A dining room at night during Hanukkah, a long table in front with a nine-branched menorah with lit candles, a plate of latkes, jelly doughnuts and wooden dreidels, a window with stars outside"},
+  {"name": "Reading room", "why": "Calm and bookish, with a fire.", "words": "A cozy reading room at night, a small fireplace with a fire on the left, bookshelves, a nine-branched menorah with lit candles on a table, a big window with a starry sky, a blue armchair in front"}
+ ],
+ "surprises": [
+  {"do": "peek", "who": "pet", "or": "cat", "say": "{who} looks over the top of the {behind}"},
+  {"do": "shooting-star", "say": "A shooting star crosses the sky"},
+  {"do": "sit", "who": "pet", "or": "teddy", "say": "{who} sits and looks around"},
+  {"do": "fly", "who": "dove", "say": "{who} flies across"},
+  {"do": "sit", "who": "present", "say": "{who} appears"},
+  {"do": "walk", "who": "pet", "or": "puppy", "say": "{who} walks across the front"},
+  {"do": "peek", "who": "mouse", "say": "{who} peeks over the {behind}"},
+  {"do": "fly", "who": "balloon", "say": "{who} floats across"},
+  {"do": "wave", "who": "pet", "or": "bunny", "say": "{who} waves hello"},
+  {"do": "sit", "who": "owl", "say": "{who} sits and looks around"},
+  {"do": "giant", "who": "pet", "or": "teddy", "say": "A giant {who} appears in the {where}"},
+  {"do": "peek", "who": "squirrel", "say": "{who} peeks over the {behind}"},
+  {"do": "message", "say": "The sign says: Save me a latke"}
+ ]
+}

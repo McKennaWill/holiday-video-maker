@@ -1,0 +1,44 @@
+{
+ "id": "national-day",
+ "name": "Summer fireworks and national days",
+ "when": "July 1 in Canada, July 4 in the United States, July 14 in France, and many others",
+ "care": "Fireworks upset many pets, small children and veterans: the quiet setting is on. Keep it about the picnic and the sky, not politics. Use flags only if asked.",
+ "font": "bold",
+ "bed": "crickets",
+ "sky": [
+  "stars"
+ ],
+ "draw": {
+  "room": "porch",
+  "palette": "summer",
+  "props": [
+   "bunting"
+  ]
+ },
+ "messages": [
+  "Happy holiday",
+  "Look up!",
+  "Who wants dessert?",
+  "Best seats in the yard"
+ ],
+ "rooms": [
+  {"name": "Backyard picnic", "why": "A big sky above the fence.", "words": "A backyard at dusk in summer with a picnic table in front, string lights, a small fire bowl, a wooden fence and trees, a very large open evening sky, no people, no flags"},
+  {"name": "Lake dock", "why": "Fireworks twice: in the sky and the water.", "words": "A wooden dock on a calm lake at dusk in summer with two chairs and a lantern in front, low hills, a very large open sky reflected in the water"},
+  {"name": "Beach bonfire", "why": "Waves, sand and a fire.", "words": "A quiet beach at dusk with a small bonfire on the left, a driftwood log and blankets in front, gentle waves, a very large open sky"}
+ ],
+ "surprises": [
+  {"do": "fireworks", "say": "Fireworks light up the sky"},
+  {"do": "peek", "who": "pet", "or": "puppy", "say": "{who} looks over the top of the {behind}"},
+  {"do": "shooting-star", "say": "A shooting star crosses the sky"},
+  {"do": "walk", "who": "pet", "or": "duckling", "say": "{who} walks across the front"},
+  {"do": "fly", "who": "balloon", "say": "{who} floats across"},
+  {"do": "fireworks", "say": "More fireworks light up the sky"},
+  {"do": "sit", "who": "owl", "say": "{who} sits and looks around"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
+  {"do": "peek", "who": "pet", "or": "cat", "say": "{who} peeks over the {behind}"},
+  {"do": "confetti", "say": "Confetti falls"},
+  {"do": "walk", "who": "pet", "or": "fox", "say": "{who} walks across the front"},
+  {"do": "peek", "who": "squirrel", "say": "{who} peeks over the {behind}"},
+  {"do": "message", "say": "The sign says: Best seats in the yard"}
+ ]
+}

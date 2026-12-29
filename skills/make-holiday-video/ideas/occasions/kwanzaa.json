@@ -1,0 +1,44 @@
+{
+ "id": "kwanzaa",
+ "name": "Kwanzaa",
+ "when": "December 26 to January 1",
+ "care": "A celebration of African American family, community and culture, not a religion and not a substitute for Christmas. The kinara holds seven candles: black in the middle, three red on the left, three green on the right. No \"tribal\" costumes or animals as decoration.",
+ "font": "bold",
+ "bed": "embers",
+ "sky": [
+  "stars"
+ ],
+ "draw": {
+  "room": "den",
+  "palette": "red",
+  "props": [
+   "kinara"
+  ]
+ },
+ "messages": [
+  "Happy Kwanzaa",
+  "Habari gani?",
+  "Unity, family, community",
+  "Harambee!"
+ ],
+ "rooms": [
+  {"name": "Kinara on the mantel", "why": "The seven candles are the heart of the picture.", "words": "A warm living room at night during Kwanzaa, a wooden seven-candle kinara with one black candle in the middle, three red on the left and three green on the right, a fireplace, a sofa with red, black and green cushions in front, a large window"},
+  {"name": "Family table", "why": "A table with the harvest and the unity cup.", "words": "A dining room in the evening set for Kwanzaa, a woven mat on a long table in front with fruit, corn, a wooden cup and a seven-candle kinara, patterned cloth, a window with evening light"},
+  {"name": "Community hall", "why": "Room for a crowd, a stage and string lights.", "words": "A welcoming community hall in the evening decorated for Kwanzaa with red, black and green cloth and string lights, a table with a seven-candle kinara in front, tall windows"}
+ ],
+ "surprises": [
+  {"do": "peek", "who": "pet", "or": "cat", "say": "{who} looks over the top of the {behind}"},
+  {"do": "shooting-star", "say": "A shooting star crosses the sky"},
+  {"do": "wave", "who": "pet", "or": "teddy", "say": "{who} waves hello"},
+  {"do": "fly", "who": "dove", "say": "{who} flies across"},
+  {"do": "confetti", "say": "Colorful confetti falls"},
+  {"do": "walk", "who": "pet", "or": "puppy", "say": "{who} walks across the front"},
+  {"do": "sit", "who": "owl", "say": "{who} sits and looks around"},
+  {"do": "fly", "who": "butterfly", "say": "{who} flutters across"},
+  {"do": "peek", "who": "pet", "or": "bunny", "say": "{who} peeks over the {behind}"},
+  {"do": "sit", "who": "present", "say": "{who} appears"},
+  {"do": "fly", "who": "balloon", "say": "{who} floats across"},
+  {"do": "dance", "say": "The string lights dance"},
+  {"do": "message", "say": "The sign says: Harambee!"}
+ ]
+}
