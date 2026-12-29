@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>__TITLE__</title>
+<meta name="claude:search" content="__SEARCH__">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Graduate&family=Nunito+Sans:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--orange:#a5430b;--deep:#26130b;--card:#3b2013;--line:#80533b;--gold:#ffd24a;--ink:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--deep)}
+body{margin:0;color:var(--ink);font:17px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.num{font-family:Graduate,"Rockwell","Roboto Slab",serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,9vw,48px)}h2{font-size:28px}h3{font-size:19px;margin:26px 0 8px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.ask{font:800 24px/1.3 "Nunito Sans",system-ui,sans-serif}
+h1:focus,h2:focus{outline:none}
+p{margin:8px 0;max-width:60ch}
+header{background:var(--orange);padding:18px 16px 0;text-align:center;overflow:hidden}
+.cat{display:block;width:min(280px,72%);margin:0 auto -5px}
+.board{background:#160a05;border:4px solid #fff0dc;border-bottom:0;border-radius:8px 8px 0 0;max-width:560px;margin:auto;padding:22px 14px 24px}
+.lid{transform-origin:center;animation:blink 6s infinite}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
+@media(prefers-reduced-motion:reduce){.lid{animation:none}}
+main{max-width:592px;margin:auto;padding:20px 16px 110px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:48px;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.big{display:block;width:100%;padding:14px 18px;margin:12px 0;border:0;border-radius:10px;background:var(--gold);color:#26130b;font-weight:800;font-size:19px}
+.big small{display:block;font-size:15px;font-weight:400}
+.alt{background:none;border:2px solid var(--line);color:#fff}
+.item,.opt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:11px 14px;margin:8px 0}
+.box{flex:none;width:28px;height:28px;border:2px solid #fff;border-radius:6px;display:grid;place-items:center;font-weight:800;line-height:1}
+.item[aria-pressed=true],.right{background:var(--gold);color:#26130b;border-color:var(--gold)}
+.item[aria-pressed=true] .box{border-color:#26130b}
+.opt{font-size:18px;font-weight:700}.opt b{margin-left:auto;font-size:15px}
+.opt:disabled{cursor:default;color:#fff}.opt.right:disabled{color:#26130b}.wrong{border-style:dashed;border-color:#fff}
+.tag{display:inline-block;border:2px solid var(--gold);color:var(--gold);border-radius:20px;padding:1px 12px;font-size:15px;font-weight:700}
+.bar{height:8px;border-radius:4px;background:var(--card);margin:14px 0 20px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.say{min-height:56px}
+.num{font-size:76px;color:var(--gold);text-align:center;margin:10px 0 0}.mid{text-align:center;margin-inline:auto}
+nav{position:fixed;inset:auto 0 0;background:#160a05;border-top:2px solid var(--line);display:flex;justify-content:center}
+nav a{flex:1;max-width:190px;padding:15px 4px;text-align:center;color:#fff;text-decoration:none;font-weight:700;font-size:16px;border-top:4px solid transparent}
+nav a[aria-current]{border-color:var(--gold);color:var(--gold)}
+[hidden]{display:none!important}
+</style></head><body>
+<header><svg class="cat" viewBox="0 0 280 96" role="img" aria-label="A black cat peeking over the scoreboard"><path fill="#0b0604" d="M58 96C54 66 60 40 72 4c18 8 32 18 42 29 17-4 35-4 52 0 10-11 24-21 42-29 12 36 18 62 14 92z"/><path fill="#5d2a1c" d="M80 21c9 5 16 10 21 16-8 4-15 9-20 15-3-10-3-20-1-31zm120 0c-9 5-16 10-21 16 8 4 15 9 20 15 3-10 3-20 1-31z"/><g class="lid" style="transform-box:fill-box"><ellipse cx="106" cy="70" rx="20" ry="15" fill="#ffd24a"/><ellipse cx="174" cy="70" rx="20" ry="15" fill="#ffd24a"/><ellipse cx="106" cy="70" rx="5" ry="14"/><ellipse cx="174" cy="70" rx="5" ry="14"/></g><path fill="#c9705a" d="M133 84h14l-7 8z"/><path fill="#0b0604" d="M14 96c0-22 34-22 34 0zm218 0c0-22 34-22 34 0z"/></svg>
+<div class="board"><h1 id="head" tabindex="-1">__HEADLINE__</h1></div></header>
+<main id="app"></main>
+<nav aria-label="Quiz"><a href="#start">Start</a><a href="#find">Game 1</a><a href="#recall">Game 2</a><a href="#score">Score</a></nav>
+<script type="application/json" id="data">__DATA__</script>
+<script>{
+const D=JSON.parse(document.getElementById('data').textContent),P=D.points,app=document.getElementById('app'),KEY='quiz:'+D.name;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),sum=(a,f)=>a.reduce((n,x)=>n+(f(x)?P[x.level]:0),0);
+const pts=l=>P[l]+(P[l]===1?' point':' points'),blank=()=>({found:{},ans:{},open:false,at:0});
+let S=blank(),asking=false;
+const max1=sum(D.find,()=>1),max2=sum(D.recall,()=>1),got1=()=>sum(D.find,f=>S.found[f.id]),got2=()=>sum(D.recall,q=>S.ans[q.id]===q.answer);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const view=()=>{const h=location.hash.slice(1);return ['find','recall','score'].includes(h)?h:'start'};
+const V={
+start(){return `<p>${esc(D.intro)}</p>
+<button class="big" data-go="find">Game 1: Search and find<small>Play while the video is on</small></button>
+<button class="big" data-go="recall">Game 2: What happened?<small>Play after the video</small></button>
+<p>Easy ones are worth ${pts('easy')} and hard ones ${pts('hard')}. Little kids can stick to the easy ones, or team up with a grown-up.</p>
+<p>The video repeats every ${D.loop_minutes} minutes, so you can join in at any time. Your score stays on this phone.</p>`},
+find(){const row=l=>D.find.filter(f=>f.level===l).map(f=>`<button class="item" id="${f.id}" data-find="${f.id}" aria-pressed="${!!S.found[f.id]}"><span class="box" aria-hidden="true">${S.found[f.id]?'✓':''}</span>${esc(f.text)}</button>`).join('');
+return `<h2 tabindex="-1">Search and find</h2><p>${esc(D.find_help)}</p><p role="status" id="tally"></p>
+<h3>Easy <span class="tag">${pts('easy')} each</span></h3>${row('easy')}<h3>Hard <span class="tag">${pts('hard')} each</span></h3>${row('hard')}`},
+recall(){if(!S.open)return `<h2 tabindex="-1">What happened?</h2><p>These questions give away the surprises. Wait until you have watched the video.</p><button class="big" data-open>The video is over, let's play</button><button class="big alt" data-go="find">Back to Game 1</button>`;
+const n=D.recall.length;if(S.at>=n)return `<h2 tabindex="-1">All ${n} questions done!</h2><p>You got ${D.recall.filter(q=>S.ans[q.id]===q.answer).length} right.</p><button class="big" data-go="score">See my score</button><button class="big alt" data-back>Look back at the questions</button>`;
+const q=D.recall[S.at],a=S.ans[q.id],done=a!==undefined,ok=a===q.answer;
+return `<div style="display:flex;justify-content:space-between;align-items:center"><span>Question ${S.at+1} of ${n}</span><span class="tag">${q.level==='easy'?'Easy':'Hard'}, ${pts(q.level)}</span></div><div class="bar"><i style="width:${(S.at+(done?1:0))/n*100}%"></i></div>
+<h2 class="ask" tabindex="-1">${esc(q.q)}</h2><div style="margin-top:18px">${q.options.map((o,i)=>`<button class="opt ${done&&o===q.answer?'right':done&&o===a?'wrong':''}" id="${q.id}-${i}" data-ans="${i}" ${done?'disabled':''}>${esc(o)}${done&&o===q.answer?'<b>✓ Right answer</b>':done&&o===a?'<b>✕ Your pick</b>':''}</button>`).join('')}</div>
+<div class="say" role="status">${done?`<p><strong>${ok?`Yes! ${pts(q.level)}.`:`Not quite. Right answer: ${esc(q.answer)}`}</strong> ${esc(q.note||'')}</p>`:''}</div>${done?`<button class="big" data-next>${S.at+1<n?'Next question':'Finish'}</button>`:''}${S.at?'<button class="big alt" data-prev>Previous question</button>':''}`},
+score(){const a=got1(),b=got2(),d=Object.keys(S.ans).length;return `<h2 class="mid" tabindex="-1">Your score</h2><div class="num">${a+b}</div><p class="mid">out of ${max1+max2} points</p>
+<h3>Search and find <span>${a} of ${max1}</span></h3><div class="bar"><i style="width:${a/max1*100}%"></i></div><h3>What happened? <span>${b} of ${max2}</span></h3><div class="bar"><i style="width:${b/max2*100}%"></i></div>
+<p>${d<D.recall.length?`Game 2 still has ${D.recall.length-d} question${D.recall.length-d===1?'':'s'} to answer.`:'Hold up your phone and compare with everyone else.'}</p>
+${asking?`<p role="alert"><strong>Clear this score and start over?</strong></p><button class="big" data-wipe>Yes, start over</button><button class="big alt" data-keep>Keep my score</button>`:'<button class="big alt" data-ask>Start over for a new player</button>'}`}};
+const tally=()=>{const t=document.getElementById('tally');if(t)t.textContent=`Found ${D.find.filter(f=>S.found[f.id]).length} of ${D.find.length}, for ${got1()} points`};
+function draw(focus){const v=view();app.innerHTML=V[v]();document.querySelector('header').hidden=v!=='start';tally();
+document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+if(focus){scrollTo(0,0);(app.querySelector('h2')||document.getElementById('head')).focus({preventScroll:true})}}
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let top=true;
+if(d.go){location.hash=d.go;return}
+if(d.find){S.found[d.find]?delete S.found[d.find]:S.found[d.find]=1;const on=!!S.found[d.find];b.setAttribute('aria-pressed',on);b.firstChild.textContent=on?'✓':'';save();tally();return}
+if('open' in d)S.open=true;
+if('back' in d)S.at=0;
+if('next' in d)S.at++;
+if('prev' in d)S.at--;
+if('ask' in d)asking=true;if('keep' in d)asking=false;
+if('wipe' in d){S=blank();asking=false;save();location.hash='start';draw(true);return}
+if(d.ans){const q=D.recall[S.at];if(S.ans[q.id]===undefined)S.ans[q.id]=q.options[+d.ans];top=false}
+save();draw(top);if(d.ans)app.querySelector('[data-next]').focus({preventScroll:true})});
+addEventListener('hashchange',()=>{asking=false;draw(true)});
+const boot=h=>{let s=h&&h.found?h:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(s&&s.found&&s.ans){S={...blank(),...s,found:{...s.found},ans:{...s.ans}};for(const q of D.recall)if(q.was&&S.ans[q.id]===q.was)S.ans[q.id]=q.answer;S.at=Math.min(Math.max(S.at|0,0),D.recall.length)}draw(false)};
+const hot=window.claude?.hot;try{hot?.snapshot(()=>S)}catch{}
+draw(false);hot?.ready?hot.ready(boot):boot(hot?.data);
+}</script></body></html>
