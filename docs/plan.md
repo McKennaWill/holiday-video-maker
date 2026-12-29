@@ -21,7 +21,8 @@ One plugin with two skills: `make-holiday-video` (the front door, which also run
 {"version": 1, "title": "Halloween at our place", "occasion": "halloween",
  "picture": "room.png", "size": [3840, 2160], "fps": 30, "loop": "10:00", "repeat_to": "30:00",
  "regions": [{"id": "hearth", "type": "fire", "box": [0.05, 0.6, 0.2, 0.8]},
-             {"id": "sky", "type": "sky", "polygon": [[0.4, 0.1], [0.95, 0.1], [0.95, 0.4], [0.4, 0.45]]}],
+             {"id": "sky", "type": "sky", "polygon": [[0.4, 0.1], [0.95, 0.1], [0.95, 0.4], [0.4, 0.45]], "show": ["snow"]},
+             {"id": "sofa", "type": "object", "polygon": [[0.42, 0.66], [0.75, 0.66], [0.78, 0.92], [0.4, 0.92]]}],
  "cutouts": [{"id": "cat", "file": "cat.png", "name": "a black cat"}],
  "events": [{"at": "1:45", "do": "peek", "who": "cat", "behind": "sofa", "for": 15, "say": "A cat looks over the sofa"}],
  "screen": [{"text": "Happy Halloween"}],
@@ -30,13 +31,16 @@ One plugin with two skills: `make-holiday-video` (the front door, which also run
  "countdown": null}
 ```
 - The engine owns the format, its checker and the list of region types and effects. An unknown word is an error that names the allowed ones.
+- A region of type `object` draws nothing. It is something solid to hide behind, so `behind` always names a region.
+- Region types, surprises and their settings: `skills/make-holiday-video/references/engine.md`. A whole example with its `timeline.md`: `skills/make-holiday-video/scripts/examples/halloween/`.
 - `say` is the plain sentence for guests. From it the engine writes **`timeline.md`**, the only source of facts for the quiz.
 - `cards` holds the QR codes. The party pack writes them; the engine draws them.
 - `profile.json` (people, pets, jokes, taste, past videos) belongs to the front door. It lives with the user's own files, never in the plugin.
 
 **Commands**, the same for every room, run from a working folder outside the plugin:
 `check` (is it valid, does anything clash) · `still TIME...` · `preview` · `render` (continues where it stopped, in passes under two hours) · `deliver` (checks the finished file and says exactly what to do next).
-Each ends with one clear word for success, and a failure says what to do about it.
+They are run as `python3 <plugin>/skills/make-holiday-video/scripts/holiday.py check`. `check` writes `timeline.md`: a table `| Time | Seconds | Who | What happens | Again at |`, then what is there all the time, the screen messages and the QR card times.
+Each ends with one clear word on its own last line: `CHECK_OK`, `STILL_OK`, `PREVIEW_OK`, `RENDER_OK` (or `RENDER_PAUSED`: run it again), `DELIVER_OK`. A failure ends with `..._PROBLEM`, and each line starting `FIX` says what to do about it. Lines starting `NOTE` don't stop anything.
 
 ## Who owns what
 | Part | Folders | Notes |
