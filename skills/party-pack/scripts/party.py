@@ -22,10 +22,14 @@ def save(path, data):
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+class Fix(Exception):
+    """One or more things to change, each a sentence."""
+
+
 def checked(work):
     quiz = Q.load(work)
     if problems := Q.check(quiz):
-        sys.exit("PROBLEMS, fix quiz.json and run again:\n- " + "\n- ".join(problems))
+        raise Fix(*problems)
     pages.build(quiz)          # both privacy checks run here, before anything is written
     sheets.build(quiz)
     return quiz
@@ -66,11 +70,11 @@ def kit(work, out, url):
         quiz["url"] = url
     link = quiz["url"]
     if url != "" and not link:
-        sys.exit("No link yet. Publish the page from `party.py page`, then pass --url LINK (or --no-link for paper only).")
+        raise Fix("No link yet. Publish the page from `party.py page`, then pass --url LINK (or --no-link for paper only).")
     if link:
         cards.check_url(link)
     if problems := Q.check(quiz):
-        sys.exit("PROBLEMS, fix quiz.json and run again:\n- " + "\n- ".join(problems))
+        raise Fix(*problems)
     page = pages.build(quiz)
     guests, host = sheets.build(quiz)
     sign = sheets.sign(quiz) if link else None
@@ -84,7 +88,7 @@ def kit(work, out, url):
         for name, target in (("qr-quiz", link), ("qr-poll", link + "#poll")):
             cards.qr_png(target, out / f"{name}.png")
             if cards.decode(out / f"{name}.png") != [target]:
-                sys.exit(f"The code {name} did not read back to {target}. Do not use it.")
+                raise Fix(f"The code {name} did not read back to {target}. Do not use it.")
         check_sign(out / "sign.pdf", link)
     else:
         for old in ("sign.pdf", "qr-quiz.png", "qr-poll.png"):
@@ -104,7 +108,7 @@ def check_sign(path, link):
     import pypdfium2
     image = pypdfium2.PdfDocument(str(path))[0].render(scale=2).to_pil()
     if cards.decode(image) != [link]:
-        sys.exit(f"The code on {path.name} did not read back to {link}. Do not print it.")
+        raise Fix(f"The code on {path.name} did not read back to {link}. Do not print it.")
 
 
 def main():
@@ -121,23 +125,24 @@ def main():
     try:
         if a.command == "kit":
             kit(a.work, a.out, "" if a.no_link else a.url)
-            print("KIT_OK")
         else:
             quiz = checked(a.work)
             if a.command == "page":
                 a.out.mkdir(parents=True, exist_ok=True)
                 (a.out / "index.html").write_text(pages.build(quiz), encoding="utf-8")
                 print("Wrote", a.out / "index.html")
-                print("PAGE_OK")
             else:
                 print(f"{len(quiz['find'])} things to find, {len(quiz['recall'])} questions, all backed by the timeline")
-                print("CHECK_OK")
-    except privacy.Leak as e:
-        sys.exit(str(e))
-    except (cards.NoRoom, ValueError, RuntimeError, FileNotFoundError) as e:
-        sys.exit(f"STOPPED: {e}")
-    except ImportError as e:
-        sys.exit(f"STOPPED: {e}. Run: pip install -r {Path(__file__).resolve().parent.parent / 'requirements.txt'}")
+    except Exception as e:      # every failure ends the same way as the video maker's commands
+        if isinstance(e, ImportError):
+            fixes = [f"{e}. Run: pip install -r {Path(__file__).resolve().parent.parent / 'requirements.txt'}"]
+        else:
+            fixes = e.args if isinstance(e, Fix) else [str(e) or type(e).__name__]
+        for line in fixes:
+            print("FIX  ", line)
+        print(f"{a.command.upper()}_PROBLEM")
+        sys.exit(1)
+    print(f"{a.command.upper()}_OK")
 
 
 if __name__ == "__main__":

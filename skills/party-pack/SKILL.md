@@ -21,7 +21,7 @@ Talk in plain words. Nobody needs to hear "skill", "artifact", "render" or "JSON
 6. Run the video maker's `check` again, then make the preview.
 7. At delivery, send `guest-sheets.pdf`, `host-answers.pdf` and `sign.pdf`. Say: keep the answers away from players.
 
-Every command ends in `CHECK_OK`, `PAGE_OK` or `KIT_OK`. Anything else says what to change; change it and run again.
+Every command ends in `CHECK_OK`, `PAGE_OK` or `KIT_OK`. A failure ends in `..._PROBLEM`, and each line starting `FIX` says what to change; change it and run again.
 
 ## For a video that already exists
 

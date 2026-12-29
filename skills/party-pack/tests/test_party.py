@@ -264,7 +264,15 @@ def test_kit_without_a_link_still_makes_paper_games(work, tmp_path_factory):
 def test_failure_says_what_to_do(work, tmp_path_factory):
     load(work, lambda d: item(d, "r-count").update(answer="3"))
     r = run("check", work)
-    assert r.returncode == 1 and "2 times" in r.stdout + r.stderr and "CHECK_OK" not in r.stdout
+    assert r.returncode == 1
+    lines = r.stdout.strip().splitlines()
+    assert lines[-1] == "CHECK_PROBLEM" and any(l.startswith("FIX ") and "2 times" in l for l in lines)
+
+
+@pytest.mark.parametrize("args,word", [(("kit",), "KIT_PROBLEM"), (("page",), "PAGE_PROBLEM")])
+def test_every_failure_ends_the_same_way(tmp_path, args, word):
+    r = run(*args, tmp_path, "--out", tmp_path / "out")
+    assert r.returncode == 1 and r.stdout.strip().splitlines()[-1] == word and "FIX " in r.stdout
 
 
 def test_link_with_an_id_passes_but_a_named_link_does_not(work):
