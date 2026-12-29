@@ -1,7 +1,7 @@
 """Pictures for placing things: a grid, the regions as the program sees them, and first guesses."""
 import json, os
 import cv2, numpy as np
-from .effects import blobs
+from .effects import blobs, burning
 from .picture import Room, bounds, write
 
 COLS = [(80, 200, 255), (255, 170, 60), (120, 255, 120), (230, 110, 255), (90, 120, 255), (255, 255, 90)]
@@ -44,21 +44,43 @@ def regions(s, w):
 def suggest(room):
     """First guesses at regions, as they would be written in scene.json. Always to be looked at, never trusted."""
     im = room.base; H, W = im.shape[:2]; f = im.astype(np.float32); o = []; fr = lambda x0, y0, x1, y1: [round(float(v), 3) for p in (room.frac(x0, y0), room.frac(x1, y1)) for v in p]
-    k = 4; a = cv2.resize(im, (W // k, H // k), interpolation=cv2.INTER_AREA).astype(np.float32); hot = ((a[..., 2] > 205) & (a[..., 2] - a[..., 0] > 85) & (a[..., 1] > 70)).astype(np.uint8); raw = hot; hot = cv2.morphologyEx(hot, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)); n, lab, st, _ = cv2.connectedComponentsWithStats(hot)
-    for i in sorted(range(1, n), key=lambda i: -st[i][4])[:3]:
+    room.scene['ids']['?'] = {'id': '?', 'type': 'object', 'box': [0, 0, 1, 1]}; room._m.pop('?', None);
+    k = 4; a = cv2.resize(im, (W // k, H // k), interpolation=cv2.INTER_AREA).astype(np.float32)
+    core = ((a[..., 2] > 200) & (a[..., 1] > 110) & ((a[..., 2] - a[..., 0] > 40) | (a.min(2) > 225))).astype(np.uint8); warm = ((a[..., 2] > 150) & (a[..., 2] - a[..., 0] > 55)).astype(np.uint8); z = max(3, H // k // 45) | 1; n, lab, st, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(core, cv2.MORPH_CLOSE, np.ones((z, z), np.uint8))); fires = []
+    for i in sorted(range(1, n), key=lambda i: -st[i][4]):      # flames: hot in the middle, orange at the rim, and ragged. A lampshade or a lit window has a smooth outline
         x, y, w, h, ar = st[i]
-        if ar > .0016 * hot.size and raw[lab == i].mean() > .7 and h > .3 * w and y + h > H / k * .4: px, py = w * .35, h * .45; o.append({'id': 'fire' + (str(len(o) + 1) if o else ''), 'type': 'fire', 'box': fr(max(0, x - px) * k, max(0, y - py) * k, min(W, (x + w + px) * k), min(H, (y + h + h * .1) * k))})
-    L = cv2.cvtColor(np.clip(a, 0, 255).astype(np.uint8), cv2.COLOR_BGR2LAB).astype(np.float32); e = np.abs(cv2.Laplacian(cv2.GaussianBlur(L[..., 0], (0, 0), 1.5), -1)); cool = (L[..., 2] < 134) & (e < 2.2); cool[int(H / k * .7):] = False; cool = cv2.morphologyEx(cool.astype(np.uint8), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)); n, lab, st, _ = cv2.connectedComponentsWithStats(cool); c = [i for i in range(1, n) if st[i][4] > .012 * cool.size and st[i][1] < H / k * .45]
-    wall = max((st[i][4] for i in c), default=0)
+        if ar < .0004 * core.size or h < .45 * w or y + h < H / k * .3 or max(w, h) > .5 * H / k: continue
+        me = (lab == i).astype(np.uint8); c = max(cv2.findContours(me, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea); ragged = cv2.contourArea(c) / max(1., cv2.contourArea(cv2.convexHull(c))); rim = (cv2.dilate(me, np.ones((z, z), np.uint8)) - me) > 0; spread = float(a[..., 0][me > 0].std())
+        if warm[rim].mean() > .2 and (ragged < .86 and spread > 14 or spread > 25 and ar > .002 * core.size): fires.append([x, y, x + w, y + h])
+    can = burning(room, '?'); fires = [q for q in fires if not any(q[0] * k - 4 < x < q[2] * k + 4 and q[1] * k - 4 < y < q[3] * k for x, y, _ in can) or q[3] - q[1] > .09 * H / k]; done = False      # a candle and its wax are not a hearth
+    while not done:      # tongues of the same fire
+        done = True
+        for i in range(len(fires)):
+            for j in range(i):
+                p, q = fires[i], fires[j]; g_ = .6 * max(p[3] - p[1], q[3] - q[1])
+                if done and p[0] - g_ < q[2] and q[0] - g_ < p[2] and p[1] - g_ < q[3] and q[1] - g_ < p[3]: fires[j] = [min(p[0], q[0]), min(p[1], q[1]), max(p[2], q[2]), max(p[3], q[3])]; fires.pop(i); done = False
+            if not done: break
+    for x0, y0, x1, y1 in sorted((q for q in fires if q[3] - q[1] > .05 * H / k), key=lambda q: -(q[2] - q[0]) * (q[3] - q[1]))[:4]:
+        w, h = x1 - x0, y1 - y0; o.append({'id': 'fire' + (str(len(o) + 1) if o else ''), 'type': 'fire', 'box': fr(max(0, x0 - w * .15) * k, max(0, y0 - h * .4) * k, min(W, (x1 + w * .15) * k), min(H, (y1 + h * .1) * k))})
+    near = lambda x, y: any(q[0] * k - .8 * (q[2] - q[0]) * k < x < q[2] * k + .8 * (q[2] - q[0]) * k and q[1] * k - (q[3] - q[1]) * k < y < q[3] * k + .8 * (q[3] - q[1]) * k for q in fires)
+    L = cv2.cvtColor(np.clip(a, 0, 255).astype(np.uint8), cv2.COLOR_BGR2LAB).astype(np.float32); e = np.abs(cv2.Laplacian(cv2.GaussianBlur(L[..., 0], (0, 0), 1.5), -1)); cool = (L[..., 2] < 134) & (e < 2.2); cool[int(H / k * .7):] = False; cool = cv2.morphologyEx(cool.astype(np.uint8), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)); n, lab, st, _ = cv2.connectedComponentsWithStats(cool); st = [[*map(int, q), L[lab == i].mean(0)] for i, q in enumerate(st) if i and q[4] > .002 * cool.size and q[1] < H / k * .45]; i = 0
+    while i < len(st):      # the panes of one window
+        p = st[i]; j = next((j for j in range(i) if max(p[0], st[j][0]) - min(p[0] + p[2], st[j][0] + st[j][2]) < .025 * W / k and max(p[1], st[j][1]) - min(p[1] + p[3], st[j][1] + st[j][3]) < .025 * W / k and np.abs(p[5] - st[j][5]).max() < 34 and min(p[5][0], st[j][5][0]) > 70), None)
+        if j is None: i += 1; continue
+        q = st[j]; x, y = min(p[0], q[0]), min(p[1], q[1]); st[j] = [x, y, max(p[0] + p[2], q[0] + q[2]) - x, max(p[1] + p[3], q[1] + q[3]) - y, p[4] + q[4], (p[5] * p[4] + q[5] * q[4]) / (p[4] + q[4])]; st.pop(i); i = 0
+    c = [i for i in range(len(st)) if st[i][4] > .012 * cool.size]
     for i in sorted(c, key=lambda i: -st[i][4])[:4]:
-        x, y, w, h, ar = st[i]
+        x, y, w, h, ar, _ = st[i]
         if ar > .45 * w * h and ar < .5 * cool.size: o.append({'id': f'sky{sum(q["type"] == "sky" for q in o) + 1}', 'type': 'sky', 'box': fr(x * k, y * k, (x + w) * k, (y + h) * k), 'show': ['snow'], 'notes': 'only if this is a window or open sky'})
-    room.scene['ids']['?'] = {'id': '?', 'type': 'object', 'box': [0, 0, 1, 1]}; room._m.pop('?', None); b = blobs(room, '?', 22 * H / 1080, 55); P = np.array([[q[0], q[1]] for q in b]) if b else np.zeros((0, 2)); m = np.zeros((H // 8, W // 8), np.uint8)
+    b = [q for q in blobs(room, '?', 22 * H / 1080, 55) if not near(q[0], q[1])]; can = [q for q in can if not near(q[0], q[1])]; P = np.array([[q[0], q[1]] for q in b]) if b else np.zeros((0, 2)); m = np.zeros((H // 8, W // 8), np.uint8)
     for x, y in P: cv2.circle(m, (int(x / 8), int(y / 8)), max(3, W // 8 // 34), 255, -1)
     n, lab, st, _ = cv2.connectedComponentsWithStats(m)
     for i in range(1, n):
         q = [p for p, (x, y) in zip(b, P) if lab[min(H // 8 - 1, int(y / 8)), min(W // 8 - 1, int(x / 8))] == i]
-        if len(q) >= 9: x, y, w, h, _ = st[i]; box_ = sum(p[5].mean() for p in q) / len(q) > .84; o.append({'id': f'{"windows" if box_ else "lights"}{i}', 'type': 'skyline' if box_ else 'lights', 'box': fr(x * 8, y * 8, (x + w) * 8, (y + h) * 8), 'notes': f'{len(q)} small bright spots'})
+        if len(q) >= 9 and st[i][2] * st[i][3] < .28 * m.size and np.median([p[3].max() for p in q]) > 150: x, y, w, h, _ = st[i]; box_ = sum(p[5].mean() for p in q) / len(q) > .84; o.append({'id': f'{"windows" if box_ else "lights"}{i}', 'type': 'skyline' if box_ else 'lights', 'box': fr(x * 8, y * 8, (x + w) * 8, (y + h) * 8), 'notes': f'{len(q)} small bright spots'})
+    for g_ in o:
+        if g_['type'] == 'skyline': can = [q for q in can if not (g_['box'][0] <= room.frac(q[0], q[1])[0] <= g_['box'][2] and g_['box'][1] <= room.frac(q[0], q[1])[1] <= g_['box'][3])]      # lit windows far away are upright and bright too
+    if 0 < len(can) <= 24: o.append({'id': 'candles', 'type': 'candles', 'points': [[round(float(v), 4) for v in room.frac(q[0], q[1])] for q in can], 'notes': f'{len(can)} small upright flames'})
     g = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY); z = cv2.resize(g, (W // 2, H // 2), interpolation=cv2.INTER_AREA); ed = cv2.dilate(cv2.Canny(z, 14, 46), np.ones((3, 3), np.uint8)); got = []
     for c in cv2.findContours(255 - ed, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)[0]:
         ar = cv2.contourArea(c); p = cv2.approxPolyDP(c, .03 * cv2.arcLength(c, True), True)
@@ -66,11 +88,13 @@ def suggest(room):
             q = p.reshape(-1, 2) * 2.; x0, y0 = q.min(0); x1, y1 = q.max(0); inside = im[int(y0 + (y1 - y0) * .2):int(y1 - (y1 - y0) * .2), int(x0 + (x1 - x0) * .2):int(x1 - (x1 - x0) * .2)]
             if inside.std() < 14 and 1 < (x1 - x0) / (y1 - y0) < 3.2: q = q[np.argsort(q[:, 1])]; t, d = q[:2][np.argsort(q[:2, 0])], q[2:][np.argsort(q[2:, 0])]; got.append((ar, [t[0], t[1], d[1], d[0]]))
     for ar, q in sorted(got, key=lambda v: -v[0])[:3]: o.append({'id': f'flat{sum(v["type"] == "screen" for v in o) + 1}', 'type': 'screen', 'corners': [[round(float(v), 3) for v in room.frac(*p)] for p in q], 'notes': 'a plain four-sided thing: only if it is a TV, sign or board'})
-    def area(g): p = np.array(g.get('corners') or [g['box'][:2], g['box'][2:]]); return [*p.min(0), *p.max(0)]
+    def area(g): p = np.array(g.get('corners') or g.get('points') or [g['box'][:2], g['box'][2:]]); return [*p.min(0), *p.max(0)]
     def same(a, b): a, b = area(a), area(b); i = max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1])); return i > .7 * ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i)
     keep = []
     for g in reversed(o):      # the later guess of two for the same thing is the better one
         if not any(same(g, q) for q in keep): keep.append(g)
     def holds(a, b): a, b = area(a), area(b); return a[0] < (b[0] + b[2]) / 2 < a[2] and a[1] < (b[1] + b[3]) / 2 < a[3] and (a[2] - a[0]) * (a[3] - a[1]) > 2 * (b[2] - b[0]) * (b[3] - b[1])
     wall = [g for g in keep if g['type'] == 'sky' and any(q is not g and q['type'] in ('sky', 'screen') and holds(g, q) for q in keep)]      # a sky with a window or a TV in it is a wall
+    def inside(a, b): a, b = area(a), area(b); return all(b[i] - .012 < a[i] for i in (0, 1)) and all(a[i] < b[i] + .012 for i in (2, 3))
+    wall = [g for g in wall if not any(q['type'] == 'screen' and inside(q, g) and area(q)[2] - area(q)[0] > .7 * (area(g)[2] - area(g)[0]) for q in keep)] + [g for g in keep if g['type'] == 'sky' and any(q['type'] == 'screen' and inside(g, q) for q in keep)]      # and a sky inside a TV is the dark TV
     return [g for g in keep[::-1] if not any(g is w for w in wall)]

@@ -1,5 +1,7 @@
+import json, os, shutil
 import cv2, numpy as np, pytest
 from engine import inspect_, scene as S, signs
+from engine.picture import Room
 from engine.show import Show
 diff = lambda a, b: float(np.abs(a.astype(int) - b).mean())
 
@@ -127,3 +129,62 @@ def test_burning_candles_side_by_side(scene):
 def test_moving_takes_any_kind_of_number():
     from engine.picture import warp
     y, x = np.mgrid[:20, :20]; a = np.random.default_rng(1).integers(0, 255, (20, 20, 3)).astype(np.uint8); assert (warp(a, x * np.float64(1), y * np.float64(1)) == a).all()
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+@pytest.fixture
+def real(tmp_path):
+    """A photo-like room (rendered for this project): a stone hearth, burning candles and shiny brass on the mantel, an evening sky."""
+    from engine import scene as S; shutil.copy(os.path.join(HERE, 'data', 'photo-like-room.jpg'), tmp_path / 'room.jpg')
+    def f(**k):
+        d = dict(picture='room.jpg', size=[960, 540], loop='1:00', regions=[], events=[], **{}); d.update(k); json.dump(d, open(tmp_path / 'scene.json', 'w')); s, r = S.check(S.load(str(tmp_path)), str(tmp_path)); assert not r.problems, r.problems; return s
+    return f
+
+
+def test_suggest_in_a_photo(real):
+    from engine.look import suggest
+    s = real(); g = suggest(Room(s, [1920, 1080])); by = lambda k: [q for q in g if q['type'] == k]
+    assert len(by('fire')) == 1; x0, y0, x1, y1 = by('fire')[0]['box']; assert x0 < .17 and x1 > .25 and .5 < y0 < .62 and .74 < y1 < .85      # the burning fire, once
+    assert len(by('candles')) == 1 and len(by('candles')[0]['points']) == 4 and not by('lights'); assert len(by('sky')) == 1 and .5 < by('sky')[0]['box'][0] < .56      # not stones as lights, not the dark TV as sky
+
+
+def test_only_flames_are_candles(real):
+    from engine.effects import Candles, burning
+    s = real(regions=[{'id': 'm', 'type': 'candles', 'box': [.05, .34, .36, .45]}, {'id': 'brass', 'type': 'candles', 'box': [.17, .38, .31, .45]}])
+    for size in ([960, 540], [1920, 1080], [3840, 2160]):
+        R = Room(s, size); assert len(burning(R, 'm')) == 4, size; assert not burning(R, 'brass'), size
+    assert Candles(R, s['regions'][1], 60.).n == 0 and any('no flame' in m for m in Show(s, [1280, 720]).notes)
+
+
+def test_only_flame_moves_in_a_burning_fire(real):
+    s = real(regions=[{'id': 'f', 'type': 'fire', 'box': [.13, .55, .29, .775], 'glow': 0}]); w = Show(s, [1920, 1080]); F = w.fires[0]; assert F.alive; X = [int(v) for v in (.165 * 1920, .735 * 1080, .27 * 1920, .757 * 1080)]; top = [int(v) for v in (.17 * 1920, .62 * 1080, .25 * 1920, .69 * 1080)]; F.k = 0.; F.sp = []
+    a = [w.room.base.copy() for _ in range(6)]
+    for i, q in enumerate(a): F.draw(q, 3 + i * .31)
+    part = lambda q, b: q[b[1]:b[3], b[0]:b[2]].astype(np.float32); move = lambda b: np.mean([np.abs(part(a[i], b) - part(a[i + 1], b)).mean() for i in range(5)])
+    assert move(top) > 4 and move(X) < .25 * move(top)      # tall flames dance, embers stay
+
+
+def test_fireworks_show_on_an_evening_sky(real):
+    from engine.weather import Fireworks
+    s = real(regions=[{'id': 'sky', 'type': 'sky', 'box': [.53, .215, .805, .52], 'show': []}], events=[{'at': '0:10', 'do': 'fireworks', 'where': 'sky', 'for': 30, 'say': 'x'}]); w = Show(s, [1920, 1080])
+    F = Fireworks(w.room, s['ids']['sky'], s['events'][0], s['loop']); x0, y0, x1, y1 = F.b; k = []
+    for b in F.bursts[1:6]:
+        im = w.room.base.copy(); F.draw(im, b['t'] + .9); q = im[y0:y1, x0:x1].max(2).astype(float); k.append(np.percentile(q, 99.5) - np.median(q[F.m > 200]))
+    assert np.median(k) > 90, k; assert (F.m > 200).any(); im = w.room.base.copy(); F.draw(im, 9.); assert (im == w.room.base).all(); F.draw(im, 40.); assert (im == w.room.base).all()      # the evening comes back
+
+
+def test_haze_under_the_paws_is_not_the_floor(real, tmp_path):
+    from engine import cutouts as C
+    a = np.zeros((400, 300, 4), np.uint8); a[..., :3] = 170; cv2.ellipse(a, (150, 180), (90, 150), 0, 0, 360, (150, 170, 190, 255), -1); cv2.ellipse(a, (150, 350), (140, 30), 0, 0, 360, (120, 120, 120, 40), -1); cv2.ellipse(a, (150, 180), (90, 150), 0, 0, 360, (150, 170, 190, 255), -1); cv2.imwrite(str(tmp_path / 'pet.png'), a)
+    im, _ = C.art({'folder': str(tmp_path)}, {'file': 'pet.png'}); assert abs(im.shape[0] - 300) < 8 and im[-1, :, 3].max() > 128 and im[-3:, :40, 3].max() == 0
+    s = real(cutouts=[{'id': 'p', 'file': 'pet.png'}], events=[{'at': '0:10', 'do': 'sit', 'who': 'p', 'place': [.6, .95], 'size': .3, 'for': 20, 'say': 'x'}]); w = Show(s, [1920, 1080]); p = w.sprites[0]; im = w.room.base.copy(); p.draw(im, 20.); x, y = int(.6 * 1920), int(.95 * 1080); k = lambda r: float((im[r].astype(float).mean() + 1) / (w.room.base[r].mean() + 1))
+    assert k(np.s_[y + 1:y + 4, x - 12:x + 12]) < .72 < k(np.s_[y + 45:y + 50, x - 12:x + 12])      # dark right under it, soft further away
+
+
+def test_a_framed_photo_gets_no_second_frame(real, tmp_path):
+    from engine.signs import framed
+    r = np.random.default_rng(2); a = cv2.resize(r.integers(30, 220, (9, 16, 3)).astype(np.uint8), (640, 360), interpolation=cv2.INTER_CUBIC); b = cv2.copyMakeBorder(a, 24, 24, 24, 24, cv2.BORDER_CONSTANT, value=(20, 40, 70)); assert not framed(a) and framed(b)
+    cv2.imwrite(str(tmp_path / 'a.png'), a); cv2.imwrite(str(tmp_path / 'b.png'), b); s = real(regions=[{'id': 'tv', 'type': 'screen', 'box': [.3, .3, .7, .7]}], screen=[{'photo': 'a.png'}, {'photo': 'a.png', 'frame': False}, {'photo': 'b.png'}]); q = Show(s, [1280, 720]).screens[0]; cream = [int((np.abs(q.face(q.key(m))[0] - [216, 232, 240]).max(-1) < 12).sum()) for m in s['screen']]
+    assert cream[0] > 1500 and cream[1] < 60 and cream[2] < 60, cream

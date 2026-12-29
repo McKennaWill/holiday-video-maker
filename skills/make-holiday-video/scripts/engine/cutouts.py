@@ -15,7 +15,8 @@ def art(scene, c):
     else:
         im = read(k, 'cutout')
         if im.shape[2] < 4 or im[..., 3].min() > 250: raise SceneError(f'The cutout "{c["file"]}" has no see-through background, so a square would show. Run: holiday.py cutout {c["file"]}')
-        x0, y0, x1, y1 = bounds((im[..., 3] > 12).astype(np.uint8)); H, W = im.shape[:2]; im = im[y0:y1, x0:x1]; box = (x0 / W, y0 / H, (x1 - x0) / W, (y1 - y0) / H); _art[k] = im, box
+        x0, y0, x1, y1 = bounds((im[..., 3] > 12).astype(np.uint8)); H, W = im.shape[:2]; solid = np.flatnonzero((im[..., 3] > 128).sum(1) > max(1, .012 * (x1 - x0))); y1 = min(y1, int(solid[-1]) + 1) if len(solid) else y1      # it stands on its paws, not on the faint haze a cut leaves under them
+        im = im[y0:y1, x0:x1].copy(); n = max(2, (y1 - y0) // 8); g = np.linspace(0, 1, n)[:, None] ** .5; q = im[-n:, :, 3].astype(np.float32); im[-n:, :, 3] = (q * (1 - g) + np.clip((q - 70) / 150, 0, 1) * 255 * g).astype(np.uint8); box = (x0 / W, y0 / H, (x1 - x0) / W, (y1 - y0) / H); _art[k] = im, box
     f = lambda p: [(p[0] - box[0]) / box[2], (p[1] - box[1]) / box[3]] + ([p[2] / box[3]] if len(p) > 2 else [])
     return im, {k: [f(p) for p in c[k]] for k in ('eyes', 'ears', 'arm', 'tail') if c.get(k)}
 
@@ -136,23 +137,34 @@ class Sprite:
             full = s.room.full(s.e['where']); k = np.zeros_like(clear); k[r] = full[b:d, a:c] / 255.; clear *= k
         s.shadow(im, t, al, x0, y0, clear, vis); warm = 1.
         for f in s.fires:      # firelight reaches whoever is near it
-            bx = f.box; q = np.hypot(x0 + w / 2 - (bx[0] + bx[2]) / 2, y0 + h / 2 - (bx[1] + bx[3]) / 2) / (H * .55); warm = warm + np.float32([.02, .07, .13]) * f.level(t) * np.exp(-q * q)
+            bx = f.box; q = np.hypot(x0 + w / 2 - (bx[0] + bx[2]) / 2, y0 + h / 2 - (bx[1] + bx[3]) / 2) / (H * .55); near = float(np.exp(-q * q)); face = np.clip(.5 + (1 if bx[0] + bx[2] > 2 * x0 + w else -1) * min(1., abs(x0 + w / 2 - (bx[0] + bx[2]) / 2) / s.w) * (s.xx[:1] - w / 2) / s.w, 0, 1)[..., None]; warm = warm + near * (np.float32([.02, .07, .13]) * f.level(t) + (face - .5) * np.float32([.22, .46, .66]))      # brighter on the side that faces it
         hh, ww = s.room.ambient.shape[:2]; gx = cv2.resize(s.room.ambient, None, fx=1, fy=1); y1, y2, x1, x2 = (int(np.clip(v, 0, m - 1)) for v, m in ((b / H * hh, hh), (d / H * hh, hh), (a / W * ww, ww), (c / W * ww, ww))); g = gx[y1:y2 + 1, x1:x2 + 1].mean(2); g = np.clip(g / max(.02, g.mean()), .72, 1.3) ** .7; g = cv2.resize(g, (w, h), interpolation=cv2.INTER_LINEAR)
+        if s.do in ('sit', 'lie', 'wave', 'walk') or s.stay: g = g * (1 - .34 * np.exp(-np.clip(s.pad + s.h - s.yy, 0, None) / (.055 * s.h)))      # little light reaches the fur next to the floor
         m = clear * vis; k = (al * clear)[..., None]; q = im[b:d, a:c]; col = col * (g * m)[..., None] * (s.tint * warm).astype(np.float32); im[b:d, a:c] = np.clip(q * (1 - k[r]) + col[r] + .5, 0, 255).astype(np.uint8)
 
     def shadow(s, im, t, al, x0, y0, clear, vis):
         k = s.e.get('shadow', 1.) * vis; h, w = al.shape; z = 4; H, W = im.shape[:2]
         if k <= 0 or s.do == 'giant': return
         if s.do in ('sit', 'lie', 'wave', 'walk') or s.stay:      # a dark, soft patch under it, darkest where it touches
-            x, y = s.where(t)[:2]; col = al[s.pad + int(s.h * .8):s.pad + int(s.h)].max(0); on = np.flatnonzero(col > .4); rx = max(4., (on[-1] - on[0]) / 2 if len(on) else s.w / 2); cx = x0 + (on[0] + on[-1]) / 2 if len(on) else x; y = s.room.pt(s.e['place'])[1] if 'place' in s.e else y; ry = rx * .2; a, b, c, d = clip(cx - rx * 1.7, y - ry * 2.2, cx + rx * 1.7, y + ry * 2.8, W, H)
+            x, y = s.where(t)[:2]; col = al[s.pad + int(s.h * .8):s.pad + int(s.h)].max(0); on = np.flatnonzero(col > .4); rx = max(4., (on[-1] - on[0]) / 2 if len(on) else s.w / 2); cx = x0 + (on[0] + on[-1]) / 2 if len(on) else x; y = s.room.pt(s.e['place'])[1] if 'place' in s.e else y; ry = rx * .2; y = y - ry * .75; cx += sum(np.sign(cx - (f.box[0] + f.box[2]) / 2) * rx * .3 * np.exp(-((cx - (f.box[0] + f.box[2]) / 2) / (H * .55)) ** 2) for f in s.fires); a, b, c, d = clip(cx - rx * 1.7, y - ry * 2.2, cx + rx * 1.7, y + ry * 2.8, W, H)
             if a >= c or b >= d: return
             yy, xx = np.ogrid[b:d, a:c]; q = np.hypot((xx - cx) / rx, (yy - y) / ry); v = .5 * np.exp(-(q / 1.05) ** 2 * 1.4) + .22 * np.exp(-(q / .6) ** 2)
             if s.hide is not None: v = v * (1 - s.hide[b:d, a:c] / 255.)
-            im[b:d, a:c] = (im[b:d, a:c] * (1 - np.clip(v * k, 0, .8))[..., None]).astype(np.uint8); return
+            im[b:d, a:c] = (im[b:d, a:c] * (1 - np.clip(v * k, 0, .8))[..., None]).astype(np.uint8); s.touch(im, al, x0, y0, k); return
         if s.do == 'fly' and s.region is not None: return
         m = cv2.resize(al * 1., (w // z, h // z), interpolation=cv2.INTER_AREA); m = cv2.copyMakeBorder(m, 8, 8, 8, 8, cv2.BORDER_CONSTANT); m = cv2.GaussianBlur(m, (0, 0), max(1., s.h * (.03 if s.do == 'peek' else .06) / z)); m = cv2.resize(m, ((w // z + 16) * z, (h // z + 16) * z)); X, Y = x0 - 8 * z + int(s.h * .035), y0 - 8 * z + int(s.h * .03); a, b, c, d = clip(X, Y, X + m.shape[1], Y + m.shape[0], W, H)
         if a >= c or b >= d: return
         v = m[b - Y:d - Y, a - X:c - X] * (.30 if s.do == 'peek' else .16) * k
+        if s.hide is not None: v = v * (1 - s.hide[b:d, a:c] / 255.)
+        im[b:d, a:c] = (im[b:d, a:c] * (1 - v)[..., None]).astype(np.uint8)
+
+    def touch(s, im, al, x0, y0, k):
+        """The thin dark line where paws press on the floor. Without it a cutout seems to float."""
+        h, w = al.shape; H, W = im.shape[:2]; on = al > .5; low = np.where(on.any(0), h - 1 - np.argmax(on[::-1], 0), -9999); floor = low.max(); near = np.clip(1 - (floor - low) / (.05 * s.h), 0, 1).astype(np.float32)
+        if floor < 0: return
+        r = max(1.2, s.h * .012); near = cv2.GaussianBlur(near[None], (0, 0), r)[0]; low = cv2.GaussianBlur(np.where(low < 0, floor, low).astype(np.float32)[None], (0, 0), r)[0]; e = int(4 * r); a, b, c, d = clip(x0, y0 + floor - int(.05 * s.h) - e, x0 + w, y0 + floor + e, W, H)
+        if a >= c or b >= d: return
+        q = (np.arange(b, d)[:, None] - y0 - low[None, a - x0:c - x0] - r * .3) / r; v = .62 * k * near[None, a - x0:c - x0] * np.exp(-np.maximum(q, q * .4) ** 2)
         if s.hide is not None: v = v * (1 - s.hide[b:d, a:c] / 255.)
         im[b:d, a:c] = (im[b:d, a:c] * (1 - v)[..., None]).astype(np.uint8)
 

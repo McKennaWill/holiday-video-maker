@@ -45,9 +45,13 @@ class Fire:
         s.T, s.film = T, film; (x0, y0, x1, y1), m = room.roi(g['id']); s.id = g['id']; s.k = g.get('strength', 1.); w, h = x1 - x0, y1 - y0; s.off = rng('fire', g['id']).uniform(0, FIRE_N); s.cycles = max(1, round(T / 46)); s.mean = np.asarray(film[::4, FIRE_H // 3:]).mean((1, 2)); s.mean = s.mean / s.mean.mean() - 1
         p = room.base[y0:y1, x0:x1]; f = p.astype(np.float32); hot = np.clip((f[..., 2] - 120) / 90, 0, 1) * np.clip((f[..., 2] - f[..., 0] - 40) / 60, 0, 1) * (m / 255.); s.alive = g.get('style', 'alive' if (hot > .5).mean() > .03 else 'draw') == 'alive'
         cx, by = (x0 + x1) / 2, y1
+        if s.alive:      # only flame moves: what is yellow or white hot, and what burns close around it. Embers, glowing logs and lit stones stay where they are
+            core = ((f[..., 2] > 205) & (f[..., 1] > .66 * f[..., 2]) & ((f[..., 2] - f[..., 0] > 12) | (f.min(2) > 215)) & (m > 128)).astype(np.uint8); z = max(1, h // 160); core = cv2.morphologyEx(core, cv2.MORPH_OPEN, np.ones((z, z), np.uint8)); n, lab, st, _ = cv2.connectedComponentsWithStats(core); top = max((st[i][4] for i in range(1, n)), default=0)
+            keep = [i for i in range(1, n) if st[i][4] > .03 * top and (st[i][3] > .75 * st[i][2] or st[i][3] > .3 * h)]; core = np.isin(lab, keep).astype(np.uint8) if keep else core * 0; white = np.clip((f[..., 1] - 150) / 60, 0, 1) * (core > 0)
+            r = max(3, int(h * .05)); hot = np.maximum(hot, white) * cv2.GaussianBlur(cv2.dilate(core, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))).astype(np.float32), (0, 0), r / 3)
         if s.alive and (hot > .4).any():      # split the picture into its flames and the hearth without them
             hx0, hy0, hx1, hy1 = bounds((hot > .4).astype(np.uint8)); cx = x0 + (hx0 + hx1) / 2; by = y0 + hy1; s.fw = (hx1 - hx0) * 1.12; s.fh = (hy1 - hy0) * 1.25; z = max(1., h / 360); q = cv2.resize(p, (int(w / z), int(h / z)), interpolation=cv2.INTER_AREA); n = (cv2.resize(hot, q.shape[1::-1], interpolation=cv2.INTER_AREA) > .16).astype(np.uint8); n = cv2.dilate(n, np.ones((5, 5), np.uint8))
-            back = cv2.GaussianBlur(cv2.inpaint(q, n, 4, cv2.INPAINT_TELEA), (0, 0), 3).astype(np.float32); qf = q.astype(np.float32); a = cv2.GaussianBlur(n.astype(np.float32), (0, 0), 2); s.L = np.maximum(qf - back * .55, 0) * a[..., None]; s.z = z; up = cv2.resize(s.L, (w, h), interpolation=cv2.INTER_LINEAR); s.still = np.clip(f - up, 0, 255).astype(np.uint8)
+            back = cv2.GaussianBlur(cv2.inpaint(q, n, 4, cv2.INPAINT_TELEA), (0, 0), 3).astype(np.float32); qf = q.astype(np.float32); a = cv2.GaussianBlur(n.astype(np.float32), (0, 0), 2); s.L = np.maximum(qf - back, 0) * a[..., None]; s.z = z; up = cv2.resize(a, (w, h), interpolation=cv2.INTER_LINEAR)[..., None]; s.still = np.clip(f * (1 - up) + cv2.resize(back, (w, h), interpolation=cv2.INTER_LINEAR) * up, 0, 255).astype(np.uint8)
             H, W = s.L.shape[:2]; s.yy, s.xx = np.mgrid[:H, :W].astype(np.float32); s.up = np.clip((hy1 / z - s.yy) / max(8, (hy1 - hy0) / z), 0, 1.3); r = rng('swirl', g['id'])
             t = np.zeros((128, 128), np.float32)      # drifting swirls, joined at every edge
             for q in range(26): kx, ky = r.integers(-4, 5), r.integers(-4, 5); t += np.cos(2 * np.pi * (kx * np.arange(128)[None] + ky * np.arange(128)[:, None]) / 128 + r.uniform(0, 6.28)).astype(np.float32) / (1 + np.hypot(kx, ky))
@@ -68,7 +72,7 @@ class Fire:
             C = 1.7; n = max(1, round(s.T / C)); o = 0.; w, h = s.xx.shape[1], s.xx.shape[0]; ro = max(1, round(s.T / 7)) * 128 * t / s.T; sx = warp(s.noise, (s.xx * .55 + 11) % 127, (s.yy * .4 + ro) % 127); sy = warp(s.noise, (s.xx * .4 + 60) % 127, (s.yy * .5 + ro * 2 + 31) % 127)
             for k in (0, .5):      # two copies rise in turn, each faint when it jumps back
                 f = (t / s.T * n + k) % 1; a = 1 - abs(2 * f - 1); rise = (f - .5) * .26 * h * np.minimum(1, s.up * 1.2); o = o + a * warp(s.L, s.xx + sx * (.8 + 3.2 * s.up) * h / 180, s.yy + rise + sy * 1.6 * s.up * h / 180)
-            L = cv2.resize(np.clip(o * (.80 + .13 * lv), 0, 255).astype(np.uint8), (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR); q = cv2.add(s.still, L); m = s.m
+            v = np.clip(o.max(2) / 215, 0, 1); o = o * np.dstack([v ** .8, v ** .3, np.ones_like(v)]); L = cv2.resize(np.clip(o * (1.03 + .13 * lv), 0, 255).astype(np.uint8), (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR); q = cv2.add(s.still, L); m = s.m
             if m.min() < 255: r = im[y0:y1, x0:x1]; a = cv2.merge([m] * 3); q = cv2.add(cv2.multiply(q, a, scale=1 / 255.), cv2.multiply(r, 255 - a, scale=1 / 255.))
             im[y0:y1, x0:x1] = q
         f = cv2.resize(s.flames(t), s.sz, interpolation=cv2.INTER_CUBIC); L = cv2.applyColorMap(f, FLAME)
@@ -93,6 +97,19 @@ def blobs(room, i, big, want):
         q = lab[y:y + h, x:x + w] == k
         if v[y:y + h, x:x + w][q].max() < 110: continue
         o.append((x0 + ce[k][0], y0 + ce[k][1], max(w, h) / 2, a[y:y + h, x:x + w][q].mean(0), (x0 + x, y0 + y, w, h), q))
+    return o
+
+
+def burning(room, i):
+    """Candle flames in a region: small, upright, white or yellow hot, and much brighter than what is beside them. Shiny metal and lit walls are not. Gives (x, y, height)."""
+    (x0, y0, x1, y1), m = room.roi(i); a = room.base[y0:y1, x0:x1].astype(np.float32); U = room.H / 1080; a[m < 128] = 0; heat = np.minimum(a[..., 2], a[..., 1] * 1.22); o = []
+    for lim in (250, 240, 228, 214):
+        n, lab, st, ce = cv2.connectedComponentsWithStats((heat >= lim).astype(np.uint8))
+        for k in range(1, n):
+            x, y, w, h, ar = st[k]
+            if not 5 * U < h < 75 * U or not 1.15 * w < h < 6 * w or not .5 * w * h < ar < .88 * w * h or any(abs(x0 + ce[k][0] - q[0]) < 12 * U and abs(y0 + ce[k][1] - q[1]) < 55 * U for q in o): continue
+            e = max(2, int(w * .8)); j = y + h // 2; L = heat[max(0, j - 1):j + 2, max(0, x - e - 1):max(1, x - e + 1)]; R = heat[max(0, j - 1):j + 2, x + w + e - 1:x + w + e + 1]; T = heat[max(0, y - e - 1):max(1, y - e + 1), x + w // 2]
+            if max(L.mean() if L.size else 0, R.mean() if R.size else 0, T.mean() if T.size else 0) < lim - 32: o.append((x0 + ce[k][0], y0 + ce[k][1], float(h)))
     return o
 
 
@@ -136,9 +153,10 @@ class Candles:
     """Candle flames that sway a little, each with its own light."""
     def __init__(s, room, g, T):
         s.T = T; U = room.H / 1080; am = g.get('amount', 1.); s.k, s.gl = g.get('strength', 1.), g.get('glow', 1.); s.c = []
-        P = [room.pt(p) for p in g['points']] if 'points' in g else [(q[0], q[1]) for q in blobs(room, g['id'], 34 * U * am, 60)][:60]; s.n = len(P)
+        P = [room.pt(p) for p in g['points']] if 'points' in g else [q[:2] for q in burning(room, g['id'])][:60]; s.n = len(P)
         for i, (x, y) in enumerate(P):
             h = 30 * U * am; xi, yi = int(x), int(y); st = g.get('style')
+            if not st and 'points' not in g: st = 'alive'
             if not st: a, b, c, d = clip(x - 5 * U, y - 9 * U, x + 5 * U, y + 9 * U, room.W, room.H); st = 'alive' if a < c and b < d and np.percentile(room.base[b:d, a:c].max(2), 80) > 205 else 'draw'
             q = dict(st=st, key=f'{g["id"]}{i}', glow=Glow(room, x, y - h * .3, h * 3.6, h * 3.2, (.36, .85, 1.4)), x=x, y=y, h=h)
             if st == 'glow': r = int(h * 1.5); yy, xx = np.mgrid[-r:r + 1, -r:r + 1]; q['core'] = (np.exp(-(np.hypot(xx, yy) / (h * .62)) ** 2)[..., None] * np.float32([40, 128, 235])).astype(np.float32) * np.clip(room.base[max(0, yi - r):yi + r + 1, max(0, xi - r):xi + r + 1].max(2) / 200. - .35, 0, 1)[..., None] if r < xi < room.W - r and r < yi < room.H - r else None; q['r'] = r
