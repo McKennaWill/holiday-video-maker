@@ -44,6 +44,12 @@ def test_countdown_tells_the_right_time(scene):
     s2 = scene('new-year', regions=[g for g in s['regions'] if g['id'] != 'tv'], screen=[]); a = Show(s2); assert diff(a.frame(100.)[:90, 330:630], a.frame(101.)[:90, 330:630]) > .5      # no screen: a board at the top
 
 
+def test_everyone_can_count_along(scene, rooms):
+    s = scene('new-year'); w = Show(s); x = Show(dict(s, countdown=dict(s['countdown'], big=False))); same = lambda t: diff(w.frame(t), x.frame(t)); assert same(109.) == 0 and same(140.) == 0      # only the last ten seconds and the greeting
+    assert same(115.5) > 3 and same(123.) > 3 and diff(w.frame(115.5), w.frame(116.5)) > 3
+    assert not S.check(dict(S.load(str(rooms / 'new-year')), events=[{'at': '2:00', 'do': d, 'for': 20, 'say': 'x'} | ({'where': 'sky'} if d == 'fireworks' else {}) for d in ('fireworks', 'confetti')]), files=False)[1].problems
+
+
 def test_words_that_do_not_fit_or_cannot_be_written():
     assert signs.fit('Donaudampfschifffahrtsgesellschaft', 'bold', 40, 20) is None; assert signs.font('spooky', 30, 'Zoë ł')
     with pytest.raises(S.SceneError, match='Leave out'): signs.font('bold', 30, 'Hi \U0001fae9')

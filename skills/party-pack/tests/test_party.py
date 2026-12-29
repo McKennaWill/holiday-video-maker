@@ -199,7 +199,7 @@ def test_cards_miss_every_surprise():
 def test_cards_stay_clear_of_a_countdown():
     scene = copy.deepcopy(SCENE) | {"countdown": {"zero_at": "8:00", "clock": "12:00 AM"}}
     for s, e in spans(cards.plan(scene, URL)):
-        assert e <= 8 * 60 - 180
+        assert e <= 8 * 60 - 180 or s >= 8 * 60 + 60
 
 
 def test_cards_say_so_when_there_is_no_room():

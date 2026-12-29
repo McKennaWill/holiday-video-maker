@@ -183,6 +183,7 @@ def plan(a):
                 c = used[key]
             if do == 'peek' and c.get('size') and wide: e['size'] = round(min(.34, c['size'] * 1.3), 3)      # only the head shows, so it needs to be larger
             e['who'] = c['id']; words['who'] = c.get('name', c['id'])
+            if do == 'wave' and not c.get('arm'): e['do'] = 'sit'; idea = idea | {'say': '{who} comes to say hello'}      # a photo has no arm to wave
         if do == 'peek':
             n = mark['hide']; mark['hide'] += 1; e['behind'] = b = hide[n % len(hide)]; x0, y0, x1, _ = size[b];
             if y0 < .14: e['side'] = 'right' if x0 + x1 < 1 else 'left'      # its top is at the edge of the picture: look around it instead
@@ -202,7 +203,9 @@ def plan(a):
         if do == 'dance': e['where'] = lights[0]
         words['where'] = re.sub(r'[-_ ]*\d+$', '', e.get('where', '')).replace('-', ' ')
         who = words.get('who', ''); text = idea['say']
-        if text.startswith('A giant {who}'): words['who'] = re.sub(r'^(a|an|the) ', '', who)
+        if text.startswith('A giant {who}'):
+            if re.match(r'(a|an) ', who): words['who'] = re.sub(r'^(a|an) ', '', who)
+            else: text = text.replace('A giant {who} appears', '{who}, as big as a giant, appears')
         if 'side' in e: text = re.sub(r'(looks over the top of|peeks over|peeks out from behind) the', 'looks around the side of the', text)
         if do == 'fly' and sky: text = text.replace(' across', ' past outside the {where}' if 'window' in words['where'] else ' across the {where}')
         say = text.format(**{'who': '', 'behind': '', **words}); e['say'] = say[:1].upper() + say[1:]
@@ -217,20 +220,20 @@ def plan(a):
     if a.quiz and not zero: gaps[0] = gaps[-2] = QR_ROOM
     if zero:       # stop well before midnight, then celebrate
         before = [e for e in todo if e['do'] not in ('fireworks', 'confetti')]; room = (zero - 30 - first - sum(e['for'] for e in before)) / (len(before) - 1); gaps = [room] * len(before)
-        if a.quiz: gaps = [(room * (len(before) - 1) - QR_ROOM) / (len(before) - 2)] * len(before); gaps[0] = QR_ROOM
+        if a.quiz: gaps = [(room * (len(before) - 1) - QR_ROOM) / (len(before) - 2)] * len(before); gaps[0] = QR_ROOM      # the code to vote comes after midnight
         todo = before
     t, events = first, []
     for e, gap in zip(todo, gaps):
         events.append({'at': stamp(t), 'do': e.pop('do'), **e}); t += e['for'] + gap
     if zero:
-        t = zero + 6
-        for i in range(6):
-            do = 'fireworks' if sky and i % 2 == 0 else 'confetti'; e = {'at': stamp(t), 'do': do, 'for': 24, 'say': 'Fireworks light up the sky' if do == 'fireworks' else 'Confetti falls'}
-            if do == 'fireworks': e |= {'where': sky[0], 'quiet': True}
-            events.append(e); t += 48
+        fire = {'do': 'fireworks', 'for': 24, 'say': 'Fireworks light up the sky', 'where': sky[0] if sky else '', 'quiet': True}; paper = {'do': 'confetti', 'for': 24, 'say': 'Confetti falls'}
+        if sky: events.append({'at': stamp(zero), **fire, 'big': True, 'for': 28})      # both at the stroke of midnight
+        events.append({'at': stamp(zero), **paper}); t = zero + 52
+        for i in range(5):
+            events.append({'at': stamp(t), **(fire if sky and i % 2 == 0 else paper)}); t += 24 + (QR_ROOM if a.quiz and i == 1 else 24)
         s['countdown'] = {'zero_at': stamp(zero), 'clock': '12:00 AM'}
     s |= {'loop': stamp(loop), 'repeat_to': stamp(loop if zero else 1800), 'events': events, 'cutouts': list(used.values()), 'font': d['font'], 'sound': s.get('sound') or {'bed': d['bed'], 'songs': []}}
-    if screen and not s.get('screen'): s['screen'] = [{'text': m} for m in d['messages']]
+    if screen and not s.get('screen'): s['screen'] = [{'text': m} for m in (zero and d.get('before') or d['messages'])]
     s.setdefault('title', d['name']); s.setdefault('occasion', d['id']); s.setdefault('picture', 'room.png'); write(work, s)
     print(f'{len(events)} surprises in {stamp(loop)}, ' + ('played once.' if zero else f'repeated to {stamp(1800)}.'))
     if pets and turn == 0: print('NOTE  No surprise here uses a pet. Give one to ' + pets[0].get('name', pets[0]['id']) + '.')

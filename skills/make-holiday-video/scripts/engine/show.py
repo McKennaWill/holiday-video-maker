@@ -4,7 +4,7 @@ import cv2, numpy as np
 from .cutouts import Sprite
 from .effects import Candles, Fire, Lamp, Lights, Skyline, Steam, flame_film
 from .picture import Room, clip
-from .signs import Board, Cards, Screen, StartCard
+from .signs import Board, Cards, Finale, Screen, StartCard
 from .weather import Falling, Fireworks, ShootingStars, Snow, Stars
 
 
@@ -41,6 +41,7 @@ class Show:
         s.cards = Cards(R, scene); top = []
         if scene['countdown']:
             if not any(q.cd for q in scr): top.append(Board(R, scene))
+            if scene['countdown']['big']: top.append(Finale(R, scene))
             if scene['countdown']['start_card']: top.append(StartCard(R, scene))
         s.layers = sky + sk + far + back + light + [Lamp(R, g, T) for g in of('lamp')] + can + s.fires + scr + [Steam(R, g, T) for g in of('steam')] + here + near + top + [s.cards]
 

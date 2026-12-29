@@ -80,6 +80,13 @@ class Show(unittest.TestCase):
 
     def test_countdown(s): d = s.make('new-year', '--countdown'); s.assertFalse([n for n in s.check(d) if 'competes' in n or 'Quiet for more' in n]); s.assertEqual(d['countdown']['zero_at'], '10:00'); s.assertEqual(d['repeat_to'], d['loop'])
 
+    def test_midnight_is_a_real_moment(s):
+        d = s.make('new-year', '--countdown', '--quiz'); at = lambda t: {e['do'] for e in d['events'] if e['at'] == t}; s.assertEqual(at('10:00'), {'fireworks', 'confetti'}); s.assertTrue(any(e.get('big') for e in d['events'])); s.assertNotIn('Happy New Year', [m['text'] for m in d['screen']])
+        t = [(start_s(e['at']), start_s(e['at']) + e['for']) for e in d['events']]; wide = [a[1] for a, b in zip(t, t[1:]) if b[0] - a[1] >= 52]; s.assertEqual(len(wide), 2); s.assertLess(wide[0], 420); s.assertGreater(wide[1], 660); s.check(d)
+
+    def test_words_fit_a_pet_from_a_photo(s):
+        d = s.make('new-year', pets=('pickle',)); say = [e['say'] for e in d['events'] if e.get('who') == 'pickle']; s.assertFalse([x for x in say if 'waves' in x or 'A giant' in x], say); s.assertTrue(any('as big as a giant' in x for x in say))
+
     def test_one_more_character(s):
         s.make('birthday'); code, out = run('character', 'owl', s.w, '--wearing', 'glasses'); s.assertEqual(code, 0, out); d = json.loads((s.w / 'scene.json').read_text()); s.assertTrue((s.w / 'owl-with-glasses.png').exists())
         d['events'][0].update(who='owl-with-glasses'); s.check(d); code, out = run('character', 'unicorn', s.w); s.assertEqual(code, 1); s.assertIn('owl', out); s.assertEqual(run('character', 'balloon', s.w, '--wearing', 'hat')[0], 1)

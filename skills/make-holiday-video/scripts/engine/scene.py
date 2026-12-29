@@ -55,7 +55,7 @@ REGION_KEYS = ['id', 'type', 'box', 'polygon', 'polygons', 'corners', 'points', 
 CUTOUT_KEYS = ['id', 'file', 'name', 'kind', 'size', 'faces', 'eyes', 'ears', 'arm', 'tail', 'stay', 'notes']
 EVENT_KEYS = ['at', 'do', 'for', 'say', 'who', 'notes']
 CARD_KEYS = ['url', 'title', 'line', 'at', 'hold', 'place', 'size', 'notes']
-COUNTDOWN_KEYS = ['zero_at', 'clock', 'label', 'after', 'start_card', 'notes', 'where']
+COUNTDOWN_KEYS = ['zero_at', 'clock', 'label', 'after', 'start_card', 'notes', 'where', 'big']
 SCREEN_KEYS = ['text', 'photo', 'caption', 'for', 'notes']
 SOUND_KEYS = ['bed', 'songs', 'bed_volume', 'song_volume', 'booms', 'notes']
 
@@ -298,7 +298,7 @@ def check(raw, folder='.', files=True):
     # one at a time
     order = sorted((e for e in ev if e.get('start') is not None), key=lambda e: e['start'])
     for a, b in zip(order, order[1:]):
-        if b['start'] < a['end'] - 1e-6:
+        if b['start'] < a['end'] - 1e-6 and {a['do'], b['do']} != {'fireworks', 'confetti'}:      # those two belong together at midnight
             r.bad(f'Two surprises overlap: "{a["do"]}" at {clock(a["start"])} lasts until {clock(a["end"])}, but "{b["do"]}" starts at {clock(b["start"])}. Guests can only watch one. Move the second to {clock(math.ceil(a["end"]) + 10)} or later.')
 
     # the screen
@@ -366,7 +366,7 @@ def check(raw, folder='.', files=True):
             if z is None: r.bad('"countdown": "zero_at" says where in the video the big moment is, such as "10:00".'); z = 60.
             if z % 60: r.note(f'The big moment is at {clock(z)} in the file. A whole minute is much easier to line up with a real clock.')
             if z >= T: r.bad(f'"countdown": the big moment at {clock(z)} is past the end of the video. Make "loop" longer than that, for example {clock(z + 300)}.')
-            c['zero'] = z; c.setdefault('clock', '12:00 AM'); c.setdefault('label', 'MIDNIGHT IN'); c.setdefault('start_card', True)
+            c['zero'] = z; c.setdefault('clock', '12:00 AM'); c.setdefault('label', 'MIDNIGHT IN'); c.setdefault('start_card', True); c.setdefault('big', True)
             if parse_clock(c['clock']) is None: r.bad('"countdown": "clock" is the real time of the big moment, such as "12:00 AM".'); c['clock'] = '12:00 AM'
             a = c.get('after', ['Happy New Year!']); c['after'] = [a] if isinstance(a, str) else a
             if 'where' in c and c['where'] not in of('screen'): r.bad('"countdown": "where" must name a screen region.')
@@ -397,7 +397,7 @@ def sentence(e, cuts):
     if e.get('say'): return e['say'].strip()
     who = cuts.get(e.get('who'), {}).get('name', e.get('who', 'something')); who = who[:1].upper() + who[1:]; b = f' the {e["behind"]}' if e.get('behind') else ''
     return {'peek': f'{who} peeks out from behind{b}', 'sit': f'{who} sits down in the room', 'lie': f'{who} takes a nap', 'wave': f'{who} waves', 'walk': f'{who} walks past',
-            'fly': f'{who} flies past', 'giant': f'A giant {who[:1].lower() + who[1:]} looks in', 'fireworks': 'Fireworks go off', 'shooting-star': 'A shooting star crosses the sky',
+            'fly': f'{who} flies past', 'giant': f'{who} looks in, as big as a giant', 'fireworks': 'Fireworks go off', 'shooting-star': 'A shooting star crosses the sky',
             'confetti': 'Confetti falls', 'leaves': 'Leaves blow through', 'petals': 'Petals float down', 'hearts': 'Hearts float down', 'dance': 'The string lights dance',
             'message': f'The screen says: {e.get("text", "")}'}[e['do']]
 
