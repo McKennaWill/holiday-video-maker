@@ -120,7 +120,7 @@ def split(p, limit=LIMIT):
 def smaller(s, src, dst, limit):
     """One round made again at a size that fits: fewer dots when there is little room. Gives back the scene as it now is."""
     n = s['repeats']; T = s['loop'] * n; room = limit * .95 * 8; tone = int(np.clip(room * .3 / T, 48000, 128000)) // 1000 * 1000; bits = (room - tone * T) / s['loop']
-    if bits < 150000: raise SceneError(f'{limit / 2 ** 20:.0f} MB is too little for {clock(T)} of video. Allow at least {(tone * T + 160000 * s["loop"]) / .95 / 8 / 2 ** 20 + 1:.0f} MB, or use the file in parts.')
+    if bits < 150000: raise SceneError(f'{limit / 1e6:.0f} MB is too little for {clock(T)} of video. Allow at least {(tone * T + 160000 * s["loop"]) / .95 / 8 / 1e6 + 1:.0f} MB, or use the file in parts.')
     W, H = s['size']; most = 2160 if bits > 7e6 else 1080 if bits > 1.2e6 else 720; k = min(1., most / H); w, h = int(round(W * k / 2)) * 2, int(round(H * k / 2)) * 2; bits = int(min(bits, 14e6)); log = dst + '.log'
     v = ['-map', '0:v', '-vf', f'scale={w}:{h}:flags=area', '-c:v', 'libx264', '-preset', 'veryfast', '-b:v', bits, '-maxrate', bits * 2, '-bufsize', bits * 4, '-pix_fmt', 'yuv420p', '-g', int(s['fps'] * 10), '-passlogfile', log]
     media.run('-v', 'error', '-i', src, *v, '-pass', 1, '-an', '-f', 'null', '-')      # looks once, then writes: that is how it hits the size

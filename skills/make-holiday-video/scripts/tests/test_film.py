@@ -38,7 +38,7 @@ def test_pictures_once_played_three_times(film, tmp_path):
 def test_smaller_copy_and_a_chosen_folder(film, tmp_path):
     d, run = film; t = str(tmp_path / 'My videos'); r = run('deliver', '--to', t); assert r.stdout.endswith('DELIVER_OK\n') and os.listdir(t) == ['Halloween-at-Maple-House.mp4'], r.stdout + r.stderr
     r = run('deliver', '--to', t); assert sorted(os.listdir(t)) == ['Halloween-at-Maple-House-2.mp4', 'Halloween-at-Maple-House.mp4']      # nothing of theirs is covered up
-    r = run('deliver', '--smaller', '--limit', '2.2'); f = os.path.join(d, 'finished', 'Halloween-at-Maple-House-small.mp4'); assert r.stdout.endswith('DELIVER_OK\n') and os.path.getsize(f) < 2.2 * 2 ** 20 and media.frames(f) == 135 * 24, r.stdout + r.stderr
+    r = run('deliver', '--smaller', '--limit', '2.2'); f = os.path.join(d, 'finished', 'Halloween-at-Maple-House-small.mp4'); assert r.stdout.endswith('DELIVER_OK\n') and os.path.getsize(f) < 2.2e6 and media.frames(f) == 135 * 24, r.stdout + r.stderr
     r = run('deliver', '--smaller', '--limit', '1'); assert 'too little' in r.stdout and r.stdout.endswith('DELIVER_PROBLEM\n')
 
 

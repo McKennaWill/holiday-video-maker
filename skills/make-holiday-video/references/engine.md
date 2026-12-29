@@ -49,7 +49,7 @@ Places are fractions of the picture from the top left, `[across, down]`, 0 to 1.
 3. Write the regions, then `look --regions` to see them on the picture. Look at every one.
 4. `still` at a moment in each surprise. Look at the whole sheet first, at the size a TV has across a room, then at one with `--full`.
 
-**What stands in front stays in front.** For a sky, thin branches, window bars and buildings are found by their color, and nothing is drawn over them. Where that fails, name what is in front: `"front": ["sofa", [0.58, 0.1, 0.59, 0.5]]` takes region ids, boxes and polygons, in any region. `"auto_front": false` turns the color search off.
+**What stands in front stays in front.** For a sky, thin branches, window bars and buildings are found by their color, and nothing is drawn over them. The moon and the sun count as sky. Where that fails, name what is in front: `"front": ["sofa", [0.58, 0.1, 0.59, 0.5]]` takes region ids, boxes and polygons, in any region. `"auto_front": false` turns the color search off.
 
 ## Regions
 Every region has an `id`, a `type` and a shape: `box`, `polygon`, or `polygons` for several pieces.
@@ -142,7 +142,18 @@ Put `fireworks` with `"big": true` exactly at `zero_at`. Look at a still of ever
 A picture of another shape is cropped to fit. A smaller one is enlarged and gets a `NOTE`.
 
 ## Times and sizes
-@@TIMES@@
+Measured on a cloud machine with 4 processors and 15 GB of memory, with nothing else running:
+
+| What | Time | File |
+|---|---|---|
+| 4K, 10 minutes drawn and played 3 times (30:00): `render` | 12 minutes | |
+| The same: `deliver` | under half a minute | 302 MB |
+| The same: `deliver --smaller --limit 30` | 5 minutes | about 30 MB, 720p, softer |
+| 1080p, 3 minutes drawn and played twice (6:00): `render` | a bit over a minute | 52 MB |
+| `preview` of 4 surprises | 12 seconds | |
+| `still`, one moment | 1 to 3 seconds | |
+
+One 4K worker needs about 1.2 GB of memory. The program picks how many run at once. The first fire on a new computer takes 10 seconds extra.
 
 `check` and `render` give an estimate for the computer they run on. Pass that on, not these numbers.
 

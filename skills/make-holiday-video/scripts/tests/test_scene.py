@@ -72,3 +72,7 @@ def test_the_reference_page_names_every_word():
     t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'references', 'engine.md'), encoding='utf-8').read()
     words = [*S.REGIONS, *S.SHOWS, *S.DO, *S.BEDS, *S.FONTS, *S.SCREEN_STYLES, *S.SIZES, *S.KINDS, *S.TOP, *S.REGION_KEYS, *S.CUTOUT_KEYS, *S.CARD_KEYS, *S.COUNTDOWN_KEYS, *S.SCREEN_KEYS, *S.SOUND_KEYS, *[w for a, b in S.DO.values() for w in a + b]]
     assert not [w for w in dict.fromkeys(words) if f'`{w}`' not in t and f'"{w}"' not in t and f'`{w}:' not in t]
+
+
+def test_no_placeholder_is_left_in_the_reference_page():
+    t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'references', 'engine.md'), encoding='utf-8').read(); assert '@@' not in t and 'TODO' not in t

@@ -6,7 +6,7 @@ from .scene import CARD_FADE, SceneError, clock
 from .show import Show, cache
 
 PIECE = 20                 # seconds in a piece
-LIMIT = 380 * 2 ** 20      # the largest file a chat can hand over
+LIMIT = 380 * 10 ** 6      # the largest file a chat can hand over
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -164,7 +164,7 @@ def estimate(s, left, n, w=None):
                 for i in range(8): e.stdin.write(w.frame(a + i / fps).tobytes())
             finish(e); return (time.time() - t) / len(ts) / 8
     a, b = cost([T * .013, T * .37]), cost(busy[:: max(1, len(busy) // 4)][:4]); one = (a * (1 - share) + (b or a) * share) * .75      # the first picture of each stretch costs more than the rest
-    return one * left / n * (1 + .12 * (n - 1))      # processors share memory, so each is slower beside others
+    return one * left / n * (1 + .26 * (n - 1))      # processors share memory, so each is slower beside others. Measured: 12 minutes for ten in 4K, four at a time
 
 
 def render(s, minutes=100, n=None, crf=19, scene_path='scene.json'):

@@ -78,7 +78,7 @@ def worker(a):
 
 
 def do_deliver(a):
-    s, r = good(a); from . import deliver; F, size, twice, s = deliver.deliver(s, a.plain, int(a.limit * 2 ** 20), a.to, a.smaller); mb = size / 2 ** 20; T = S.clock(s['loop'] * s['repeats'])
+    s, r = good(a); from . import deliver; F, size, twice, s = deliver.deliver(s, a.plain, int(a.limit * 1e6), a.to, a.smaller); mb = size / 1e6; T = S.clock(s['loop'] * s['repeats'])
     for f in F: out(f'SEND  {f}')
     out(f'\n{T} long, {s["size"][0]}x{s["size"][1]}, {mb:.0f} MB.')
     if len(F) > 1: out(f'It is over {a.limit:g} MB, too large to send as one file, so it is in {len(F) - 2} parts. For one smaller file that is less sharp: deliver --smaller\nNEXT  Save every file above in one folder, then double-click JOIN-on-Windows.bat, or JOIN-on-Mac.command on a Mac (if the Mac refuses: type "sh ", with a space, in Terminal, drag the file in, and press Return).')
