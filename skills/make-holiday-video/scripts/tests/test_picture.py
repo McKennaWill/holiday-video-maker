@@ -189,3 +189,49 @@ def test_a_framed_photo_gets_no_second_frame(real, tmp_path):
     r = np.random.default_rng(2); a = cv2.resize(r.integers(30, 220, (9, 16, 3)).astype(np.uint8), (640, 360), interpolation=cv2.INTER_CUBIC); b = cv2.copyMakeBorder(a, 24, 24, 24, 24, cv2.BORDER_CONSTANT, value=(20, 40, 70)); assert not framed(a) and framed(b)
     cv2.imwrite(str(tmp_path / 'a.png'), a); cv2.imwrite(str(tmp_path / 'b.png'), b); s = real(regions=[{'id': 'tv', 'type': 'screen', 'box': [.3, .3, .7, .7]}], screen=[{'photo': 'a.png'}, {'photo': 'a.png', 'frame': False}, {'photo': 'b.png'}]); q = Show(s, [1280, 720]).screens[0]; cream = [int((np.abs(q.face(q.key(m))[0] - [216, 232, 240]).max(-1) < 12).sum()) for m in s['screen']]
     assert cream[0] > 1500 and cream[1] < 60 and cream[2] < 60, cream
+
+
+def cluttered(real):
+    """The photo-like room with orange clothes on the wall, a shelf of candles, firelit stones, and a second, smaller fire on the right."""
+    R = Room(real(), [1920, 1080]); a = R.base; r = np.random.default_rng(5); fire = a[640:815, 310:530].copy()
+    for x, y, w, h in ((742, 520, 60, 150), (810, 540, 55, 170), (744, 700, 120, 60)):      # cloth with folds: bright orange, never flame-bright
+        c = np.zeros((h, w, 3), np.float32) + (45, 125, 226); c *= (.9 + .12 * np.sin(np.arange(w) / 5))[None, :, None]; a[y:y + h, x:x + w] = np.clip(c + r.normal(0, 9, (h, w, 1)), 0, 255)
+        a[y:y + h // 3, x:x + w // 4] = (60, 40, 30)
+    for i in range(7):      # a shelf of candles between the hearth and the clothes
+        x, y = 600 + i * 22, 745 + (i % 3) * 9; cv2.rectangle(a, (x - 6, y + 9), (x + 6, y + 50), (120, 185, 225), -1); cv2.ellipse(a, (x, y), (4, 9), 0, 0, 360, (170, 235, 255), -1, cv2.LINE_AA)
+    for i in range(16):      # stones that catch the firelight
+        x, y = int(r.integers(20, 700)), int(r.integers(830, 1000)); cv2.ellipse(a, (x, y), (int(r.integers(18, 40)), int(r.integers(14, 30))), float(r.integers(0, 90)), 0, 360, (90, 150, 215), -1, cv2.LINE_AA); cv2.circle(a, (x, y), 6, (130, 190, 240), -1, cv2.LINE_AA)
+    a[880:880 + 140, 1500:1500 + 176] = np.maximum(a[880:1020, 1500:1676], cv2.resize(fire, (176, 140), interpolation=cv2.INTER_AREA)); return R
+
+
+def test_suggest_keeps_fires_apart_from_orange_things(real):
+    from engine.look import suggest
+    R = cluttered(real); F = [q['box'] for q in suggest(R) if q['type'] == 'fire']; assert len(F) == 2, F
+    F.sort(); a, b = F; assert .08 < a[0] < .17 and .25 < a[2] < .33 and .5 < a[1] < .62 and a[3] < .86, a; assert .74 < b[0] < .81 and .84 < b[2] < .92 and .7 < b[1] < .87, b
+
+
+def test_joining_never_runs_away():
+    from engine.look import join
+    assert join([[0, 0, 10, 20], [12, 0, 22, 20], [24, 0, 34, 20], [200, 0, 210, 20]], 400, 300) == [[0, 0, 34, 20], [200, 0, 210, 20]]
+    r = np.random.default_rng(1)
+    for n in range(60):      # any number of pieces, in any order
+        P = [[int(x), int(y), int(x + w), int(y + h)] for x, y, w, h in zip(r.integers(0, 380, n), r.integers(0, 220, n), r.integers(3, 30, n), r.integers(5, 40, n))]; o = join(P, 480, 270)
+        assert all(any(q[0] <= p[0] and q[1] <= p[1] and q[2] >= p[2] and q[3] >= p[3] for q in o) for p in P) and all(q[2] - q[0] <= .3 * 480 and q[3] - q[1] <= .45 * 270 for q in o)
+
+
+@pytest.mark.parametrize('level', [.2, .27, .35, .5, .65])
+def test_every_evening_gets_equally_dark_for_fireworks(real, level):
+    from engine.weather import Fireworks
+    s = real(regions=[{'id': 'sky', 'type': 'sky', 'box': [.53, .215, .805, .52], 'show': [], 'auto_front': False}], events=[{'at': '0:10', 'do': 'fireworks', 'where': 'sky', 'for': 30, 'say': 'x'}]); R = Room(s, [1280, 720]); x0, y0, x1, y1 = R.roi('sky')[0]; c = np.array([1.35, 1., .65]); R.base[y0 - 4:y1 + 4, x0 - 4:x1 + 4] = np.clip(255 * level * c, 0, 255); F = Fireworks(R, s['ids']['sky'], s['events'][0], s['loop']); F.bursts = []
+    def dark(t): im = R.base.copy(); F.draw(im, t); return float(im[y0 + 8:y1 - 8, x0 + 8:x1 - 8].mean()) / 255
+    was = dark(5.); assert abs(dark(25.) - .15) < .012; k = [dark(10 + i / 10) for i in range(41)]; assert all(p >= q - 1e-6 for p, q in zip(k, k[1:])) and max(p - q for p, q in zip(k, k[1:])) < .05      # it falls smoothly
+    assert abs(dark(10.) - was) < .003 and abs(dark(40.) - was) < .003 and dark(38.5) > .16
+
+
+def test_only_the_flame_sways_not_what_hangs_beside_it(scene):
+    from engine.effects import Candles
+    s, R = lit(scene, 1); g = s['regions'][0]; x, y = R.pt((.58, .62)).astype(int)
+    for d in (-9, 9): cv2.line(R.base, (int(x) + d, int(y) - 22), (int(x) + d, int(y) + 14), (200, 215, 225), 1)      # chains
+    c = Candles(R, dict(g, glow=0), s['loop']); assert c.c[0]['st'] == 'alive'; F = []
+    for t in np.arange(0, 9, .5): a = R.base.copy(); c.draw(a, t); F.append(np.abs(a.astype(int) - R.base).max(2))
+    F = np.max(F, 0); beside = np.r_[F[y - 22:y + 14, x - 11:x - 7].ravel(), F[y - 22:y + 14, x + 8:x + 12].ravel()]; assert beside.max() < 12 and F[y - 10:y + 6, x - 5:x + 6].max() > 25

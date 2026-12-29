@@ -41,6 +41,21 @@ def regions(s, w):
     return im
 
 
+def join(pieces, W, H):
+    """The tongues of one fire as one box. Boxes are [left, top, right, bottom]. Nearest pairs first; the gap is measured against the smaller tongue itself, never against what was joined before, and no fire grows past a share of the picture."""
+    P = [list(map(int, p)) for p in pieces]; of = list(range(len(P))); box = {i: p for i, p in enumerate(P)}; pairs = []
+    for i, p in enumerate(P):
+        for j, q in enumerate(P[:i]):
+            gap = max(p[0] - q[2], q[0] - p[2], p[1] - q[3], q[1] - p[3], 0)
+            if gap <= .6 * min(p[3] - p[1], q[3] - q[1]): pairs.append((gap, j, i))
+    for _, i, j in sorted(pairs):
+        a, b = of[i], of[j]
+        if a == b: continue
+        p, q = box[a], box[b]; u = [min(p[0], q[0]), min(p[1], q[1]), max(p[2], q[2]), max(p[3], q[3])]
+        if u[2] - u[0] <= .3 * W and u[3] - u[1] <= .45 * H: box[a] = u; del box[b]; of = [a if o == b else o for o in of]
+    return list(box.values())
+
+
 def suggest(room):
     """First guesses at regions, as they would be written in scene.json. Always to be looked at, never trusted."""
     im = room.base; H, W = im.shape[:2]; f = im.astype(np.float32); o = []; fr = lambda x0, y0, x1, y1: [round(float(v), 3) for p in (room.frac(x0, y0), room.frac(x1, y1)) for v in p]
@@ -50,16 +65,11 @@ def suggest(room):
     for i in sorted(range(1, n), key=lambda i: -st[i][4]):      # flames: hot in the middle, orange at the rim, and ragged. A lampshade or a lit window has a smooth outline
         x, y, w, h, ar = st[i]
         if ar < .0004 * core.size or h < .45 * w or y + h < H / k * .3 or max(w, h) > .5 * H / k: continue
-        me = (lab == i).astype(np.uint8); c = max(cv2.findContours(me, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea); ragged = cv2.contourArea(c) / max(1., cv2.contourArea(cv2.convexHull(c))); rim = (cv2.dilate(me, np.ones((z, z), np.uint8)) - me) > 0; spread = float(a[..., 0][me > 0].std())
-        if warm[rim].mean() > .2 and (ragged < .86 and spread > 14 or spread > 25 and ar > .002 * core.size): fires.append([x, y, x + w, y + h])
-    can = burning(room, '?'); fires = [q for q in fires if not any(q[0] * k - 4 < x < q[2] * k + 4 and q[1] * k - 4 < y < q[3] * k for x, y, _ in can) or q[3] - q[1] > .09 * H / k]; done = False      # a candle and its wax are not a hearth
-    while not done:      # tongues of the same fire
-        done = True
-        for i in range(len(fires)):
-            for j in range(i):
-                p, q = fires[i], fires[j]; g_ = .6 * max(p[3] - p[1], q[3] - q[1])
-                if done and p[0] - g_ < q[2] and q[0] - g_ < p[2] and p[1] - g_ < q[3] and q[1] - g_ < p[3]: fires[j] = [min(p[0], q[0]), min(p[1], q[1]), max(p[2], q[2]), max(p[3], q[3])]; fires.pop(i); done = False
-            if not done: break
+        me = (lab == i).astype(np.uint8); c = max(cv2.findContours(me, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea); ragged = cv2.contourArea(c) / max(1., cv2.contourArea(cv2.convexHull(c))); rim = (cv2.dilate(me, np.ones((z, z), np.uint8)) - me) > 0; spread = float(a[..., 0][me > 0].std()); heat = np.minimum(a[..., 2], a[..., 1] * 1.22)[me > 0]
+        if (heat > 214).mean() < .17: continue      # orange cloth and lit stone are warm, but nowhere as bright as flame
+        if warm[rim].mean() > (.2 if spread < 25 else .1) and (ragged < .86 and spread > 14 or spread > 25 and ar > .002 * core.size): ys, xs = np.nonzero(me); q = heat > 214; fires.append([int(np.percentile(xs[q], 1)) - 1, int(np.percentile(ys[q], 1)) - 1, int(np.percentile(xs[q], 99)) + 2, int(np.percentile(ys[q], 99)) + 2])      # as large as its bright part, not the lit stone it touches
+    can = burning(room, '?'); fires = [q for q in fires if not any(q[0] * k - 4 < x < q[2] * k + 4 and q[1] * k - 4 < y < q[3] * k for x, y, _ in can) or q[3] - q[1] > .09 * H / k]      # a candle and its wax are not a hearth
+    fires = join(fires, W / k, H / k)
     for x0, y0, x1, y1 in sorted((q for q in fires if q[3] - q[1] > .05 * H / k), key=lambda q: -(q[2] - q[0]) * (q[3] - q[1]))[:4]:
         w, h = x1 - x0, y1 - y0; o.append({'id': 'fire' + (str(len(o) + 1) if o else ''), 'type': 'fire', 'box': fr(max(0, x0 - w * .15) * k, max(0, y0 - h * .4) * k, min(W, (x1 + w * .15) * k), min(H, (y1 + h * .1) * k))})
     near = lambda x, y: any(q[0] * k - .8 * (q[2] - q[0]) * k < x < q[2] * k + .8 * (q[2] - q[0]) * k and q[1] * k - (q[3] - q[1]) * k < y < q[3] * k + .8 * (q[3] - q[1]) * k for q in fires)
