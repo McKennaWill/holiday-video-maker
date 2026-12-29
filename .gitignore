@@ -12,3 +12,5 @@ __pycache__/
 /work/
 /dist/
 *.plugin
+# the one picture in the README, drawn by this program
+!docs/example.jpg
