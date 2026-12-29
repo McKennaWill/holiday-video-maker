@@ -152,6 +152,19 @@ def character(a):
 def stamp(t): return f'{int(t) // 60}:{int(t) % 60:02d}'
 
 
+def cut_off(path):
+    """Where the photo ended before the animal did: 'top' (no place hides that), 'low' for the bottom or a side (it can still look over something), or ''."""
+    import numpy as np
+    from PIL import Image
+    try: a = np.asarray(Image.open(path).convert('RGBA'))[..., 3] > 128
+    except OSError: return ''
+    ys, xs = np.nonzero(a)
+    if not len(ys): return ''
+    a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; h, w = a.shape; k, j = max(2, h // 25), max(2, w // 25)
+    cut = lambda e, near, least=.22: e.sum() > least * len(e) and e.sum() > .8 * near.sum()
+    return 'top' if cut(a[0], a[k - 1]) else 'low' if cut(a[-1], a[-k], .3) or cut(a[:, 0], a[:, j - 1]) or cut(a[:, -1], a[:, -j]) else ''
+
+
 def extent(g):
     """left, top, right, bottom of a region."""
     if 'box' in g: return g['box']
@@ -165,17 +178,19 @@ def plan(a):
     s = json.loads(path.read_text(encoding='utf-8')); regions = s.get('regions', []); spots = s.get('notes') if isinstance(s.get('notes'), dict) else {}
     if s.get('events') and not a.again: raise Fix('This scene already has surprises. Add --again to plan it over; your changes to them will be lost.')
     of = lambda *k: [g['id'] for g in regions if g['type'] in k]; hide, sky, lights, screen = of('object'), of('sky'), of('lights'), of('screen')
-    pets = [c for c in s.get('cutouts', []) if c.get('kind', 'pet') == 'pet' and not c.get('stay')]; used = {c['id']: c for c in s.get('cutouts', [])}
+    pets = [c for c in s.get('cutouts', []) if c.get('kind', 'pet') == 'pet' and not c.get('stay')]; used = {c['id']: c for c in s.get('cutouts', [])}; ends = {c['id']: cut_off(work / c.get('file', '')) for c in pets}; half = {i for i, x in ends.items() if x}; cropped = [c for c in pets if ends[c['id']] == 'top']; pets = [c for c in pets if c not in cropped]
     seats, walk, air = spots.get('seats') or [], spots.get('walk'), spots.get('air') or [[-.1, .3], [1.1, .22]]
     size = {g['id']: extent(g) for g in regions if g['type'] == 'object'}; wide = [h for h in hide if size[h][2] - size[h][0] >= .17]; hide = wide or hide      # a head needs something wider than itself
-    todo, turn, left, mark = [], 0, [], {'seat': 0, 'hide': 0, 'way': 0}
+    todo, turn, left, mark = [], 0, [], {'seat': 0, 'hide': 0, 'way': 0}; times = {}
     for g in regions:
         if g['type'] == 'sky' and not g.get('show'): g['show'] = d['sky']
     for idea in d['surprises']:
         do = idea['do']; e = {'do': do}; words = {}
         if do == 'peek' and not hide or do in ('sit', 'wave') and not seats or do == 'walk' and not walk or do in ('fireworks', 'shooting-star', 'giant') and not sky or do == 'dance' and not lights or do == 'message' and not screen: left.append(idea['say'].format(who=idea.get('or', idea.get('who', '')), behind='', where='')); continue
         if 'who' in idea:
-            if idea['who'] == 'pet' and pets: c = pets[turn % len(pets)]; turn += 1
+            able = [c for c in pets if do == 'peek' or c['id'] not in half]
+            if idea['who'] == 'pet' and pets and not able: able, do = pets, 'peek' if hide else do; e['do'] = do; idea = idea | {'say': '{who} peeks over the {behind}'}
+            if idea['who'] == 'pet' and pets: c = min(able, key=lambda c: (times.get(c['id'], 0), do == 'peek' and c['id'] not in half, pets.index(c))); times[c['id']] = times.get(c['id'], 0) + 1; turn += 1
             else:
                 name = idea['or'] if idea['who'] == 'pet' else idea['who']; key = name.replace(' ', '-')
                 if key not in used:
@@ -195,9 +210,9 @@ def plan(a):
             ends = walk if do == 'walk' else air
             if do == 'fly' and sky:      # outside: seen only through the glass, from one edge of it to the other
                 e['where'] = sky[0]; x0, y0, x1, y1 = extent(next(g for g in regions if g['id'] == sky[0])); h = y1 - y0; e['size'] = z = round(min(c.get('size', .16), h * .45), 3)
-                ends = [[round(x, 3), round(y0 + min(h * .7, z + h * k), 3)] for x, k in ((max(-.5, x0 - z * .6), .2), (min(1.5, x1 + z * .6), .08))]
+                ends = [[round(x, 3), round(y0 + z * .8 + h * k, 3)] for x, k in ((max(-.5, x0 - z * .6), .1), (min(1.5, x1 + z * .6), 0))]      # the middle of the body, as high as it can bob, clear of hills and roofs
             e['from'], e['to'] = ends if mark['way'] % 2 == 0 else ends[::-1]; mark['way'] += 1
-        if do == 'giant': e['where'] = sky[0]; e['size'] = .5
+        if do == 'giant': e['where'] = sky[0]; _, y0, _, y1 = extent(next(g for g in regions if g['id'] == sky[0])); e['size'] = round(min(.5, 1.12 * (y1 - y0)), 3)      # the face, not only the chest
         if do in ('fireworks', 'shooting-star'): e['where'] = sky[0]
         if do == 'fireworks': e['quiet'] = True
         if do == 'dance': e['where'] = lights[0]
@@ -237,6 +252,7 @@ def plan(a):
     s.setdefault('title', d['name']); s.setdefault('occasion', d['id']); s.setdefault('picture', 'room.png'); write(work, s)
     print(f'{len(events)} surprises in {stamp(loop)}, ' + ('played once.' if zero else f'repeated to {stamp(1800)}.'))
     if pets and turn == 0: print('NOTE  No surprise here uses a pet. Give one to ' + pets[0].get('name', pets[0]['id']) + '.')
+    for c in cropped: print(f"NOTE  {c.get('name', c['id'])} is left out: the photo cuts off the top of the head. Ask for a photo with the ears and the whole face in it.")
     if left: print('NOTE  Left out, because this picture has no place marked for them: ' + '; '.join(x.strip() for x in left))
     print('Next: add the person\'s own jokes and traditions, then run the video maker\'s check.')
 

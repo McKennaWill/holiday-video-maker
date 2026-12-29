@@ -44,9 +44,11 @@ def regions(s, w):
 def suggest(room):
     """First guesses at regions, as they would be written in scene.json. Always to be looked at, never trusted."""
     im = room.base; H, W = im.shape[:2]; f = im.astype(np.float32); o = []; fr = lambda x0, y0, x1, y1: [round(float(v), 3) for p in (room.frac(x0, y0), room.frac(x1, y1)) for v in p]
-    k = 4; a = cv2.resize(im, (W // k, H // k), interpolation=cv2.INTER_AREA).astype(np.float32); hot = ((a[..., 2] > 205) & (a[..., 2] - a[..., 0] > 85) & (a[..., 1] > 70)).astype(np.uint8); raw = hot; hot = cv2.morphologyEx(hot, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)); n, lab, st, _ = cv2.connectedComponentsWithStats(hot)
+    k = 4; a = cv2.resize(im, (W // k, H // k), interpolation=cv2.INTER_AREA).astype(np.float32); hot = ((a[..., 2] > 205) & (a[..., 2] - a[..., 0] > 85) & (a[..., 1] > 70)).astype(np.uint8); white = (a.min(2) > 120) & (a[..., 2] > 225) & (a[..., 2] - a[..., 0] > 8) & (cv2.dilate(hot, np.ones((25, 25), np.uint8)) > 0); hot = hot | white.astype(np.uint8); raw = hot; hot = cv2.morphologyEx(hot, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)); n, lab, st, _ = cv2.connectedComponentsWithStats(hot)
     for i in sorted(range(1, n), key=lambda i: -st[i][4])[:3]:
         x, y, w, h, ar = st[i]
+        hull = cv2.convexHull(cv2.findContours((lab == i).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0][0])
+        if ar > .0016 * hot.size and ar > .93 * cv2.contourArea(hull): continue      # flames are ragged; a lamp shade, a candle's glow and a shine on the floor are not
         if ar > .0016 * hot.size and raw[lab == i].mean() > .7 and h > .3 * w and y + h > H / k * .4: px, py = w * .35, h * .45; o.append({'id': 'fire' + (str(len(o) + 1) if o else ''), 'type': 'fire', 'box': fr(max(0, x - px) * k, max(0, y - py) * k, min(W, (x + w + px) * k), min(H, (y + h + h * .1) * k))})
     L = cv2.cvtColor(np.clip(a, 0, 255).astype(np.uint8), cv2.COLOR_BGR2LAB).astype(np.float32); e = np.abs(cv2.Laplacian(cv2.GaussianBlur(L[..., 0], (0, 0), 1.5), -1)); cool = (L[..., 2] < 134) & (e < 2.2); cool[int(H / k * .7):] = False; cool = cv2.morphologyEx(cool.astype(np.uint8), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)); n, lab, st, _ = cv2.connectedComponentsWithStats(cool); c = [i for i in range(1, n) if st[i][4] > .012 * cool.size and st[i][1] < H / k * .45]
     wall = max((st[i][4] for i in c), default=0)
