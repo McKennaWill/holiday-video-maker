@@ -1,7 +1,7 @@
 """Surprises made from cutouts: they breathe, blink, twitch an ear, and stay behind what stands in front of them."""
 import os
 import cv2, numpy as np
-from .picture import bounds, clip, flicker, paste, read, rng, sm
+from .picture import bounds, clip, flicker, paste, read, rng, sm, warp
 from .scene import SceneError
 
 SIZE = {'peek': .2, 'sit': .2, 'lie': .14, 'wave': .22, 'walk': .2, 'fly': .16, 'giant': .8}      # height as a share of the picture's, when nobody says
@@ -123,8 +123,8 @@ class Sprite:
     def layer(s, t):
         """The cutout as it looks now: colour times transparency, transparency, and its corner on the frame."""
         x, y, deg, vis = s.where(t); X, Y = s.xx, s.yy; H, W = X.shape; fx, fy = s.pad + s.w / 2, s.pad + s.h; xi, yi = int(np.floor(x - fx)), int(np.floor(y - fy)); dx, dy = x - fx - xi, y - fy - yi; mx, my = s.warp(t)
-        if deg or dx or dy: a = np.radians(deg); c, d = np.cos(a), np.sin(a); ux, uy = X - fx - dx, Y - fy - dy; sx, sy = fx + ux * c + uy * d, fy - ux * d + uy * c; mx, my = cv2.remap(mx.astype(np.float32), sx.astype(np.float32), sy.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE), cv2.remap(my.astype(np.float32), sx.astype(np.float32), sy.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-        o = cv2.remap(s.p, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT); return o[..., :3], o[..., 3] / 255 * vis, xi, yi, vis
+        if deg or dx or dy: a = np.radians(deg); c, d = np.cos(a), np.sin(a); ux, uy = X - fx - dx, Y - fy - dy; sx, sy = fx + ux * c + uy * d, fy - ux * d + uy * c; mx, my = warp(mx.astype(np.float32), sx.astype(np.float32), sy.astype(np.float32), cv2.BORDER_REPLICATE), warp(my.astype(np.float32), sx.astype(np.float32), sy.astype(np.float32), cv2.BORDER_REPLICATE)
+        o = warp(s.p, mx.astype(np.float32), my.astype(np.float32)); return o[..., :3], o[..., 3] / 255 * vis, xi, yi, vis
 
     def draw(s, im, t):
         if not s.on(t): return

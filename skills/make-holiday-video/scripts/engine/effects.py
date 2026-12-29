@@ -1,7 +1,7 @@
 """What makes the picture feel alive. Each effect has draw(im, t), changes im in place, and is a pure function of t that repeats after T seconds."""
 import os
 import cv2, numpy as np
-from .picture import bounds, clip, flicker, paste, rng, screen, seed, sm
+from .picture import bounds, clip, flicker, paste, rng, screen, seed, sm, warp
 
 FIRE_N, FIRE_W, FIRE_H = 1200, 192, 224      # frames of flame made once and shared by every room
 
@@ -13,9 +13,9 @@ def flame_film(folder):
     os.makedirs(folder, exist_ok=True); r = rng('flames'); H, W = FIRE_H, FIRE_W; yy, xx = np.mgrid[:H, :W].astype(np.float32); up = (H - 1 - yy) / H; h = np.zeros((H, W), np.float32); X = 45; o = np.zeros((FIRE_N + X, H, W), np.uint8); n = 7; fx = W / 2 + np.linspace(-.35, .35, n) * W; ph = r.uniform(0, 6.28, (n, 3)); fr = r.uniform(.08, .75, (n, 3)); reach = r.uniform(.75, 1.1, n) * (1 - .35 * np.abs(np.linspace(-1, 1, n)))
     def swirl(k):      # a tile of smooth swirls that joins at every edge
         f = np.fft.fft2(r.normal(size=(256, 256))); q = np.hypot(np.fft.fftfreq(256)[:, None], np.fft.fftfreq(256)[None]) * 256; z = np.real(np.fft.ifft2(f * np.exp(-((q - k) / (k * .45)) ** 2))); return (z / z.std()).astype(np.float32)
-    A, B, C = swirl(5), swirl(11), swirl(23); at = lambda n, dx, dy: cv2.remap(n, (xx + dx) % 255, (yy + dy) % 255, cv2.INTER_LINEAR); rise = 3.1 + 3.4 * up ** .7; edge = np.clip(np.minimum(xx, W - 1 - xx) / 14, 0, 1); wild = .25 + 1.5 * up ** .8
+    A, B, C = swirl(5), swirl(11), swirl(23); at = lambda n, dx, dy: warp(n, (xx + dx) % 255, (yy + dy) % 255); rise = 3.1 + 3.4 * up ** .7; edge = np.clip(np.minimum(xx, W - 1 - xx) / 14, 0, 1); wild = .25 + 1.5 * up ** .8
     for i in range(-60, FIRE_N + X):
-        t = i / 30.; g = cv2.GaussianBlur(h, (0, 0), 7); gx = np.gradient(g, axis=1); ux = (at(A, 3 * t, 95 * t) * 1.15 + at(B, 70, 135 * t) * 1.05 + at(C, 20, 170 * t) * .5) * wild + np.clip(gx * 60, -2., 2.); uy = rise * (.72 + .55 * np.clip(g, 0, 1)) + at(B, 150, 120 * t + 60) * .9 * wild; h = cv2.remap(h, xx - ux, yy + uy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+        t = i / 30.; g = cv2.GaussianBlur(h, (0, 0), 7); gx = np.gradient(g, axis=1); ux = (at(A, 3 * t, 95 * t) * 1.15 + at(B, 70, 135 * t) * 1.05 + at(C, 20, 170 * t) * .5) * wild + np.clip(gx * 60, -2., 2.); uy = rise * (.72 + .55 * np.clip(g, 0, 1)) + at(B, 150, 120 * t + 60) * .9 * wild; h = warp(h, xx - ux, yy + uy)
         s = np.clip(.66 + .22 * np.sin(6.28 * fr * t + ph).sum(1), .08, 1.1) * reach; src = np.zeros_like(h)
         for j in range(n): src = np.maximum(src, s[j] * np.exp(-((xx - fx[j] - 6 * np.sin(1.3 * t + ph[j, 0])) / (11 + 9 * s[j])) ** 2 - (np.maximum(0, H - 9 - yy) / 5) ** 2))
         h = np.maximum(h - .0105 - .003 * h - .03 * np.clip(at(C, 40, 160 * t), 0, 2) * (.1 + up) * .5, src * 1.3) * edge; h = np.clip(h, 0, 1.12).astype(np.float32)
@@ -65,9 +65,9 @@ class Fire:
     def draw(s, im, t):
         lv = s.level(t); x0, y0, x1, y1 = s.box; s.glow.draw(im, s.gl * s.k * ((.20 * lv) if s.alive else (.42 + .22 * lv)))
         if s.alive:
-            C = 1.7; n = max(1, round(s.T / C)); o = 0.; w, h = s.xx.shape[1], s.xx.shape[0]; ro = max(1, round(s.T / 7)) * 128 * t / s.T; sx = cv2.remap(s.noise, (s.xx * .55 + 11) % 127, (s.yy * .4 + ro) % 127, cv2.INTER_LINEAR); sy = cv2.remap(s.noise, (s.xx * .4 + 60) % 127, (s.yy * .5 + ro * 2 + 31) % 127, cv2.INTER_LINEAR)
+            C = 1.7; n = max(1, round(s.T / C)); o = 0.; w, h = s.xx.shape[1], s.xx.shape[0]; ro = max(1, round(s.T / 7)) * 128 * t / s.T; sx = warp(s.noise, (s.xx * .55 + 11) % 127, (s.yy * .4 + ro) % 127); sy = warp(s.noise, (s.xx * .4 + 60) % 127, (s.yy * .5 + ro * 2 + 31) % 127)
             for k in (0, .5):      # two copies rise in turn, each faint when it jumps back
-                f = (t / s.T * n + k) % 1; a = 1 - abs(2 * f - 1); rise = (f - .5) * .26 * h * np.minimum(1, s.up * 1.2); o = o + a * cv2.remap(s.L, s.xx + sx * (.8 + 3.2 * s.up) * h / 180, s.yy + rise + sy * 1.6 * s.up * h / 180, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+                f = (t / s.T * n + k) % 1; a = 1 - abs(2 * f - 1); rise = (f - .5) * .26 * h * np.minimum(1, s.up * 1.2); o = o + a * warp(s.L, s.xx + sx * (.8 + 3.2 * s.up) * h / 180, s.yy + rise + sy * 1.6 * s.up * h / 180)
             L = cv2.resize(np.clip(o * (.80 + .13 * lv), 0, 255).astype(np.uint8), (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR); q = cv2.add(s.still, L); m = s.m
             if m.min() < 255: r = im[y0:y1, x0:x1]; a = cv2.merge([m] * 3); q = cv2.add(cv2.multiply(q, a, scale=1 / 255.), cv2.multiply(r, 255 - a, scale=1 / 255.))
             im[y0:y1, x0:x1] = q
@@ -150,7 +150,7 @@ class Candles:
             f = flicker(t, s.T, q['key'], 1.5); g = flicker(t, s.T, q['key'] + 'sway', .8); h = q['h']; q['glow'].draw(im, s.gl * ((.13 * f) if q['st'] == 'alive' else (.34 + .13 * f)))
             if q['st'] == 'glow':
                 if q['core'] is not None: screen(im, q['core'] * (.42 + .3 * f) * s.k, int(q['x']) - q['r'], int(q['y']) - q['r'])
-            elif q['st'] == 'alive': a, b, c, d = q['b']; xx, yy, up = q['m']; im[b:d, a:c] = cv2.remap(q['p'], xx + up * up * g * h * .16, yy + up * f * h * .07, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            elif q['st'] == 'alive': a, b, c, d = q['b']; xx, yy, up = q['m']; v = warp(q['p'], xx + up * up * g * h * .16, yy + up * f * h * .07, cv2.BORDER_REPLICATE); r = im[b:d, a:c]; im[b:d, a:c] = cv2.subtract(cv2.add(r, cv2.subtract(v, q['p'])), cv2.subtract(q['p'], v))      # only what moved, so a neighbour's light stays
             else:
                 Z = 2; w, H = int(h * 1.2) * Z, int(h * 1.6) * Z; L = np.zeros((H, w, 3), np.uint8); v = np.linspace(0, 1, 18)
                 for k, c in ((1., (24, 96, 220)), (.78, (60, 178, 255)), (.5, (170, 238, 255))):
@@ -190,5 +190,5 @@ class Steam:
         s.h, s.w = 144, max(32, int(144 * (x1 - x0) / (y1 - y0))); yy, xx = np.mgrid[:s.h, :s.w].astype(np.float32); s.v = 1 - yy / s.h; s.x = (xx / s.w - .5); s.yy = yy; s.m = cv2.resize(m, (s.w, s.h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255; s.up = max(1, round(T / 9)); s.up2 = max(1, round(T / 6.4)); s.id = g['id']
         s.lit = np.float32(room.near((x0 + x1) / 2, (y0 + y1) / 2)); s.c = np.clip(150 + 90 * s.lit / max(.05, s.lit.max()), 0, 245)
     def draw(s, im, t):
-        N = 128; v = s.v; sway = .10 * v * flicker(t, s.T, s.id, .5); x = s.x - sway; wide = .09 + .30 * v; P = lambda n, u, sc: cv2.remap(n, (x / wide * 13 + 64) % (N - 1), (s.yy * sc + u * N * t / s.T) % (N - 1), cv2.INTER_LINEAR)
+        N = 128; v = s.v; sway = .10 * v * flicker(t, s.T, s.id, .5); x = s.x - sway; wide = .09 + .30 * v; P = lambda n, u, sc: warp(n, (x / wide * 13 + 64) % (N - 1), (s.yy * sc + u * N * t / s.T) % (N - 1))
         a = np.clip(.38 + .5 * P(s.n, s.up, .5) * .8 + .4 * P(s.n2, s.up2, .7) * .8, 0, 1.2) * np.exp(-(x / wide) ** 2 * 2.2) * sm(v / .12) * (1 - v) ** 1.1 * s.m * .36 * s.k; x0, y0, x1, y1 = s.b; a = cv2.resize(a.astype(np.float32), (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR); paste(im, s.c, np.clip(a, 0, 1), x0, y0)

@@ -101,3 +101,29 @@ def test_stills_without_times_catch_the_shooting_star(scene, monkeypatch):
     from engine import cli, render
     s = scene('halloween', cutouts=[], events=[{'at': '1:58', 'do': 'shooting-star', 'where': 'sky', 'for': 12, 'say': 'x'}]); got = []; monkeypatch.setattr(cli, 'good', lambda a: (s, None)); monkeypatch.setattr(render, 'stills', lambda s, t, f: got.extend(t))
     import types; cli.still(types.SimpleNamespace(times=[], every=None, full=False)); w = Show(s); assert np.abs(w.frame(got[0]).astype(int) - Show(dict(s, events=[])).frame(got[0])).max() > 60
+
+
+def lit(scene, n=2):
+    """The halloween room with n burning candles close together, painted into the picture."""
+    s = scene('halloween', cutouts=[], events=[], screen=[], cards=[], regions=[{'id': 'c', 'type': 'candles', 'points': [[.58 + .018 * i, .62] for i in range(n)]}]); R = Show(s).room; a = R.base
+    for i in range(n):
+        x, y = R.pt((.58 + .018 * i, .62)).astype(int); cv2.rectangle(a, (x - 4, y + 8), (x + 4, y + 40), (190, 215, 225), -1); cv2.ellipse(a, (int(x), int(y)), (4, 9), 0, 0, 360, (150, 225, 255), -1, cv2.LINE_AA)
+    return s, R
+
+
+def test_burning_candles_side_by_side(scene):
+    from engine.effects import Candles
+    from engine.picture import flicker
+    s, R = lit(scene); g = s['regions'][0]; both = Candles(R, g, s['loop']); assert [q['st'] for q in both.c] == ['alive'] * 2; moved = 0
+    for t in np.arange(0, 9, .7):
+        a = R.base.copy(); both.draw(a, t); b = R.base.copy()
+        for q in both.c: q['glow'].draw(b, both.gl * .13 * float(flicker(t, s['loop'], q['key'], 1.5)))
+        far = np.ones(a.shape[:2], bool)      # away from the flames themselves only the glow may show, never a square of the plain picture
+        for q in both.c: x, y, h = int(q['x']), int(q['y']), int(q['h']); far[y - int(1.3 * h):y + int(.8 * h) + 1, x - h // 2:x + h // 2] = False
+        assert np.abs(a.astype(int) - b)[far].max() < 7; moved = max(moved, np.abs(a.astype(int) - b)[~far].max())
+    assert moved > 25
+
+
+def test_moving_takes_any_kind_of_number():
+    from engine.picture import warp
+    y, x = np.mgrid[:20, :20]; a = np.random.default_rng(1).integers(0, 255, (20, 20, 3)).astype(np.uint8); assert (warp(a, x * np.float64(1), y * np.float64(1)) == a).all()

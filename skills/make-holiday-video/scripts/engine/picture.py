@@ -103,6 +103,11 @@ class Room:
         h, w = s.ambient.shape[:2]; i, j = int(np.clip(y / s.H * h, 0, h - 1)), int(np.clip(x / s.W * w, 0, w - 1)); return s.ambient[max(0, i - 2):i + 3, max(0, j - 2):j + 3].mean((0, 1))
 
 
+def warp(im, x, y, border=cv2.BORDER_CONSTANT):
+    """Moves the dots of a picture. OpenCV only takes float32 maps, and one 64-bit number in a sum makes a map float64, so every move goes through here."""
+    return cv2.remap(im, np.asarray(x, np.float32), np.asarray(y, np.float32), cv2.INTER_LINEAR, borderMode=border)
+
+
 def bounds(m):
     ys, xs = np.flatnonzero(m.any(1)), np.flatnonzero(m.any(0))
     return (int(xs[0]), int(ys[0]), int(xs[-1]) + 1, int(ys[-1]) + 1) if len(ys) else (0, 0, 2, 2)
