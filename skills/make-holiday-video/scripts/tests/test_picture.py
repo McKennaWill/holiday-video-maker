@@ -299,3 +299,30 @@ def test_a_board_steps_aside_for_the_big_numbers(scene):
     s = scene('new-year'); s = scene('new-year', regions=[g for g in s['regions'] if g['id'] != 'tv'], screen=[]); w = Show(s); z = s['countdown']['zero']; q = next(q for q in w.layers if type(q).__name__ == 'Board')
     def k(t): im = w.room.base.copy(); q.draw(im, t); return diff(im, w.room.base)
     assert k(z - 12) > k(z - 10.7) > 0 and not any(k(z + t) for t in (-10.1, -5, -.1, 0, 4)) and k(z + 9) > 0
+
+
+def hearth():
+    """A painted room with what real photos have: a firebox in pale lit stone, thin tongues of flame, candles above, a small fire far away on a green field."""
+    r=np.random.default_rng(5); H,W=1080,1920; im=np.zeros((H,W,3),np.float32); im[:]=(38,52,70); im[int(.6*H):int(.72*H),int(.45*W):int(.75*W)]=(48,92,62)
+    for y in range(int(.62*H),int(.87*H),44):      # stones, joined by light
+        for x in range(0,int(.27*W),70): c=np.float32((91,146,222))*r.uniform(.84,1.09); cv2.rectangle(im,(x,y),(x+66,y+41),[float(v) for v in c],-1)
+    x0,y0,x1,y1=[int(v) for v in (.06*W,.65*H,.14*W,.77*H)]; g=np.linspace(.5,1.7,y1-y0)[:,None,None]; im[y0:y1,x0:x1]=np.float32((14,31,84))*g
+    for x,h,w in ((140,46,7),(158,74,9),(172,52,6),(191,82,10),(207,60,7),(222,70,9),(238,40,6)):
+        for q in range(h): u=q/h; xx=x+5*np.sin(u*5+x); b=w*(1-u)**.7+1.2; y=y1-10-q; im[y,int(xx-b*1.9):int(xx+b*1.9)]=np.maximum(im[y,int(xx-b*1.9):int(xx+b*1.9)],(42,95,200)); im[y,int(xx-b):int(xx+b)]=(187-60*u,225-40*u,255)
+    for x in (90,250,400): cv2.rectangle(im,(x-9,560),(x+9,620),(150,185,205),-1); cv2.ellipse(im,(x,543),(6,14),0,0,360,(190,235,255),-1)
+    for x,h in ((1086,20),(1092,26),(1100,18)): cv2.ellipse(im,(x,720-h//2),(6,h//2),0,0,360,(185,225,252),-1); cv2.ellipse(im,(x,722),(6,5),0,0,360,(40,100,215),-1)
+    im=cv2.GaussianBlur(im,(0,0),1.1)+r.normal(0,3,(H,W,1)); return np.clip(im,0,255).astype(np.uint8)
+
+
+@pytest.mark.parametrize('light', [.93, 1., 1.05])
+def test_suggest_a_firebox_in_lit_stone_and_a_far_fire(real, tmp_path, light):
+    from engine.look import suggest
+    cv2.imwrite(str(tmp_path / 'h.png'), np.clip(hearth() * light, 0, 255).astype(np.uint8)); n = []; g = suggest(Room(real(picture='h.png'), [1920, 1080]), n); f = [q['box'] for q in g if q['type'] == 'fire']; c = [q['points'] for q in g if q['type'] == 'candles']
+    assert len(f) == 1; x0, y0, x1, y1 = f[0]; assert .03 < x0 < .075 and .13 < x1 < .18 and .6 < y0 < .7 and .75 < y1 < .82, f      # the opening, not the stone around it
+    assert len(c) == 1 and len(c[0]) == 3 and all(p[1] < .55 for p in c[0]), c; assert light < 1 or len(n) == 1 and '0.570, 0.65' in n[0], n
+
+
+def test_suggest_a_lampshade_before_an_orange_curtain_is_no_fire(real, tmp_path):
+    from engine.look import suggest
+    a = cv2.resize(cv2.imread(str(tmp_path / 'room.webp')), (1920, 1080)); cv2.rectangle(a, (1220, 330), (1420, 560), (40, 110, 215), -1); cv2.fillPoly(a, [np.array([[1270, 390], [1350, 390], [1375, 470], [1245, 470]])], (223, 237, 249)); cv2.imwrite(str(tmp_path / 's.png'), a); n = []
+    f = [q['box'] for q in suggest(Room(real(picture='s.png'), [1920, 1080]), n) if q['type'] == 'fire']; assert len(f) == 1 and f[0][2] < .3 and not n, (f, n)

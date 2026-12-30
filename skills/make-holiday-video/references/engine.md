@@ -44,7 +44,7 @@ Over the limit, it first stores one round of pictures and plays it several times
 Places are fractions of the picture from the top left, `[across, down]`, 0 to 1. Boxes are `[left, top, right, bottom]`. Times are `"m:ss"`. `notes` may be added anywhere and is ignored.
 
 ## Placing things on a new picture
-1. `suggest` prints first guesses and draws them on `stills/suggested.jpg`. It finds burning fires, burning candles, skies, lit windows and TVs, and is still often wrong. An empty dark fireplace is usually taken for a screen.
+1. `suggest` prints first guesses and draws them on `stills/suggested.jpg`. It finds burning fires, burning candles, skies, lit windows and TVs, and is still often wrong. An empty dark fireplace is usually taken for a screen. A `NOTE` that there may be a small fire somewhere means: look there, and draw its box by hand if it is one. A window with an orange dusk is often missed.
 2. `look` draws the picture with a grid of fractions. `look 0.4,0.1,0.75,0.55` enlarges that part, so you can read a place to about 0.002. Zoom in for every edge something hides behind.
 3. Write the regions, then `look --regions` to see them on the picture. Look at every one.
 4. `still` at a moment in each surprise. Look at the whole sheet first, at the size a TV has across a room, then at one with `--full`.

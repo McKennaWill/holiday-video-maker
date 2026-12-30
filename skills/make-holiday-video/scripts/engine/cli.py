@@ -103,7 +103,7 @@ def look(a):
 
 
 def suggest(a):
-    import json; s, r = open_scene(a); from . import look as L; from .picture import Room, write; R = Room(s, [1920, 1920 * s['size'][1] // s['size'][0] // 2 * 2]); g = L.suggest(R); out('[' + ',\n '.join(json.dumps(x) for x in g) + ']'); im = R.base.copy(); import cv2, numpy as np
+    import json; s, r = open_scene(a); from . import look as L; from .picture import Room, write; R = Room(s, [1920, 1920 * s['size'][1] // s['size'][0] // 2 * 2]); notes = []; g = L.suggest(R, notes); [out('NOTE ' + n) for n in notes]; out('[' + ',\n '.join(json.dumps(x) for x in g) + ']'); im = R.base.copy(); import cv2, numpy as np
     for i, x in enumerate(g):
         for q in x.get('points', []): cv2.circle(im, tuple(int(v) for v in R.pt(q)), 11, L.COLS[i % 6], 2, cv2.LINE_AA)
         P = R.shape(x)[0] if R.shape(x) else np.array([R.pt(x['points'][0]) - [0, 40]]); cv2.polylines(im, [np.round(P).astype(np.int32)], True, L.COLS[i % 6], 3, cv2.LINE_AA); L.label(im, f'{x["id"]} ({x["type"]})', P[0][0], P[0][1] + 22, L.COLS[i % 6], .7)
