@@ -127,7 +127,9 @@ class Screen:
     def draw(s, im, t):
         q = s.now(t)
         if not q: return
-        a, b, z = q; C, A = s.face(a)
+        a, b, z = q
+        if z > 0 and a != b and not (a[0] in ('photo', 'bare') and b[0] in ('photo', 'bare')): e = ('text', ' ', ''); a, b, z = (a, e, 2 * z) if z < .5 else (e, b, 2 * z - 1)      # the old words leave before the new ones come
+        C, A = s.face(a)
         if z > 0 and a != b: D, B = s.face(b); K = A * (1 - z) + B * z; C = (C * A * (1 - z) + D * B * z) / np.maximum(K, 1e-4); A = K
         x0, y0, x1, y1 = s.box; r = im[y0:y1, x0:x1]; A = A * min(1., s.k) * (1. if any(e['start'] <= t < e['end'] for e in s.msgs) else beside_greeting(s.cd, t)); im[y0:y1, x0:x1] = np.clip(r * (1 - A) + C * A + .5, 0, 255).astype(np.uint8)
 
