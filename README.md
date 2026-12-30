@@ -63,10 +63,13 @@ There are ideas ready for more than twenty holidays and family days, from Hanukk
 - People in your photos are never changed or moved. Only pets, toys and drawings are.
 
 ## For whoever shares this
-- **The file is the easiest thing to send**, and the only one that works if this page is private. Make it with `python3 tools/pack.py`; it appears in `dist/`.
-- The link works for everyone if this repository is public. If it is private, each person needs a GitHub account with access.
+- **The file** works for anyone who can't use the link. Make it with `python3 tools/pack.py`; it appears in `dist/`.
+- The link works for everyone: `https://github.com/McKennaWill/holiday-video-maker`.
 - Tests, none of which are needed to use it:
   - `python3 -m unittest discover -s tools`
   - `python3 -m unittest discover -s skills/make-holiday-video/ideas`
   - `python3 -m pytest skills/make-holiday-video/scripts/tests` and `python3 -m pytest skills/party-pack/tests`, with each part's requirements and `pytest` installed
 - How the parts fit together: `docs/plan.md`.
+
+## License
+Free to use, change and share, under the [MIT License](LICENSE). The fonts and the tool that cuts out pets come from other people under their own free licenses, listed at the end of `skills/make-holiday-video/references/engine.md`.
