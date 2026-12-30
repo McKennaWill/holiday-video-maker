@@ -99,7 +99,7 @@ Every one has `at`, `do`, `for` (seconds) and `say`: the plain sentence that gue
 | `sit`, `lie`, `wave` | `who`, `place` | `behind`, `shadow` |
 | `walk` | `who`, `from`, `to` | `behind`, `shadow` |
 | `fly` | `who`, `from`, `to` | `behind`, `where` (only inside that region, such as the sky) |
-| `giant` | `who` | `where` (looks in through that window), `side`, `place`, `behind` |
+| `giant` | `who` | `where` (looks in through that window; a wide one, such as a fish, is made to fit between its sides), `side`, `place`, `behind` |
 | `fireworks` | `where` (a sky or skyline) | `big`, `quiet` (no sound), `colors` |
 | `shooting-star` | `where` | |
 | `confetti`, `leaves`, `petals`, `hearts` | | `where`, `behind`, `colors` |
@@ -130,7 +130,7 @@ The list is called `cards`. The party pack fills it in.
 ```
 `zero_at` is the big moment in the video; `clock` is the real time then. The screen region counts down (`where` picks one of several). The video plays once and is not repeated.
 For the first 14 seconds a card says "Pause now. Press play when your phone says 11:50:05 PM". It always names the right time for the second it is paused at, so a slow start can't make midnight late. `"start_card": false` leaves it out.
-Put `fireworks` with `"big": true` exactly at `zero_at`. Look at a still of every whole minute, of 0:10 before, and of the moment itself. Tell the person: turn off the screen saver, and start in good time.
+The last ten seconds are also counted down in big numbers in the middle of the picture, then the first `after` message is shown there (`"big": false` leaves both out). The board or screen that shows the same words waits until the greeting is gone. Put `fireworks` with `"big": true` exactly at `zero_at`. `confetti` may fall at the same time. Look at a still of every whole minute, of 0:10 before, and of the moment itself. Tell the person: turn off the screen saver, and start in good time.
 
 ## Sound
 ```json

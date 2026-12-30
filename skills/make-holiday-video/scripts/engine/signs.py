@@ -129,7 +129,7 @@ class Screen:
         if not q: return
         a, b, z = q; C, A = s.face(a)
         if z > 0 and a != b: D, B = s.face(b); K = A * (1 - z) + B * z; C = (C * A * (1 - z) + D * B * z) / np.maximum(K, 1e-4); A = K
-        x0, y0, x1, y1 = s.box; r = im[y0:y1, x0:x1]; A = A * min(1., s.k); im[y0:y1, x0:x1] = np.clip(r * (1 - A) + C * A + .5, 0, 255).astype(np.uint8)
+        x0, y0, x1, y1 = s.box; r = im[y0:y1, x0:x1]; A = A * min(1., s.k) * (1. if any(e['start'] <= t < e['end'] for e in s.msgs) else beside_greeting(s.cd, t)); im[y0:y1, x0:x1] = np.clip(r * (1 - A) + C * A + .5, 0, 255).astype(np.uint8)
 
 
 class Board:
@@ -137,6 +137,9 @@ class Board:
     def __init__(s, room, scene): s.room, s.c, s.font, s.m, s.sounds = room, scene['countdown'], scene['font'], {}, []
     def draw(s, im, t):
         c = s.c; left = math.ceil(c['zero'] - t - 1e-6); H, W = im.shape[:2]
+        f = beside_greeting(c, t); n = c['zero'] - t
+        if c['big'] and 0 < n < 11.2: f = float(sm((n - 10.2) / 1.))      # the big numbers stand right below it
+        if f <= 0: return
         k = (c['label'], clock(left)) if left > 60 else ('', clock(left) if left > 10 else str(left)) if left > 0 else ((c['after'] or [''])[int((t - c['zero']) // 8) % max(1, len(c['after']))], None)
         if k not in s.m:
             if len(s.m) > 30: s.m.clear()
@@ -145,7 +148,7 @@ class Board:
             elif k[0]: write_in(d, k[0], s.font, (g * 2, g, w - g * 2, h * .36), INK); write_in(d, k[1], 'bold', (g * 2, h * .36, w - g * 2, h - g), LAMP)
             else: write_in(d, k[1], 'bold', (g * 2, g, w - g * 2, h - g), LAMP)
             s.m[k] = np.array(o).astype(np.float32)
-        lay(im, s.m[k], (W - s.m[k].shape[1]) // 2, int(H * .02), 1.)
+        lay(im, s.m[k], (W - s.m[k].shape[1]) // 2, int(H * .02), f)
 
 
 def lay(im, o, x, y, k):
@@ -170,6 +173,29 @@ class StartCard:
             w, h = int(W * .46), int(H * .30); o = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(o); d.rounded_rectangle((2, 2, w - 3, h - 3), h // 12, fill=(14, 10, 12, 235), outline=LAMP + (255,), width=max(2, h // 90)); g = w * .06
             write_in(d, 'PAUSE NOW', s.font, (g, h * .06, w - g, h * .27), INK); write_in(d, 'PRESS PLAY WHEN YOUR PHONE SAYS', 'friendly', (g, h * .29, w - g, h * .44), INK); write_in(d, say_clock(s.first + i), 'bold', (g, h * .46, w - g, h * .92), LAMP); s.m[i] = np.array(o).astype(np.float32)
         o = s.m[i]; lay(im, o, int(W * s.at[0]), int(H * s.at[1]), float(sm((s.LONG - t) / 1.2)))
+
+
+def beside_greeting(c, t):
+    """How visible the board is: it waits while its own words are across the whole picture, then comes back softly."""
+    return float(sm((t - c['zero'] - Finale.HELLO + 1.4) / 1.2)) if c and c['big'] and c['after'] and 0 <= t - c['zero'] < Finale.HELLO else 1.
+
+
+class Finale:
+    """The last ten seconds and the greeting, large across the picture: the screen in the room is too small for everyone to count along."""
+    HELLO = 9.
+    def __init__(s, room, scene): s.room, s.c, s.font, s.m, s.sounds = room, scene['countdown'], scene['font'], {}, []
+    def words(s, text, digit):
+        H, W = s.room.H, s.room.W; w, h = int(W * (.36 if digit else .84)), int(H * (.52 if digit else .30)); o = Image.new('L', (w, h), 0); write_in(ImageDraw.Draw(o), text, 'bold' if digit else s.font, (w * .06, h * .06, w * .94, h * .94), 255)
+        a = np.array(o).astype(np.float32); z = max(1., H / 90); dark = np.clip(cv2.GaussianBlur(a, (0, 0), z) * 1.5, 0, 255) * .72      # a soft shadow keeps it readable on any picture
+        full = a + dark * (1 - a / 255); return np.dstack([np.full_like(a, v) * a / np.maximum(full, 1) for v in LAMP] + [full])
+    def draw(s, im, t):
+        left = s.c['zero'] - t; H, W = im.shape[:2]
+        if .18 < left <= 10.18:      # it fades in just before its second, so on the second it is there
+            v = left - .18; k = str(math.ceil(v - 1e-6)); u = math.ceil(v - 1e-6) - v; f = float(sm(u / .18) * sm((1 - u) / .22)); y = .10
+        elif -s.HELLO < left <= 0 and s.c['after']: k = s.c['after'][0]; f = float(sm(-left / .5) * sm((s.HELLO + left) / 1.4)); y = .20
+        else: return
+        if k not in s.m: s.m[k] = s.words(k, left > 0)
+        lay(im, s.m[k], (W - s.m[k].shape[1]) // 2, int(H * y), f)
 
 
 SIZE = .37

@@ -41,6 +41,11 @@ def regions(s, w):
     return im
 
 
+def dark_around(room, p):
+    """How bright it is around a small bright spot, as a share of the spot itself."""
+    x, y, w, h = map(int, p[4]); e = max(3, int(max(w, h) * .6)); return float(np.percentile(room.base[max(0, y - e):y + h + e, max(0, x - e):x + w + e].max(2), 30) / max(1., p[3].max()))
+
+
 def join(pieces, W, H):
     """The tongues of one fire as one box. Boxes are [left, top, right, bottom]. Nearest pairs first; the gap is measured against the smaller tongue itself, never against what was joined before, and no fire grows past a share of the picture."""
     P = [list(map(int, p)) for p in pieces]; of = list(range(len(P))); box = {i: p for i, p in enumerate(P)}; pairs = []
@@ -87,7 +92,10 @@ def suggest(room):
     n, lab, st, _ = cv2.connectedComponentsWithStats(m)
     for i in range(1, n):
         q = [p for p, (x, y) in zip(b, P) if lab[min(H // 8 - 1, int(y / 8)), min(W // 8 - 1, int(x / 8))] == i]
-        if len(q) >= 9 and st[i][2] * st[i][3] < .28 * m.size and np.median([p[3].max() for p in q]) > 150: x, y, w, h, _ = st[i]; box_ = sum(p[5].mean() for p in q) / len(q) > .84; o.append({'id': f'{"windows" if box_ else "lights"}{i}', 'type': 'skyline' if box_ else 'lights', 'box': fr(x * 8, y * 8, (x + w) * 8, (y + h) * 8), 'notes': f'{len(q)} small bright spots'})
+        if len(q) >= 9 and st[i][2] * st[i][3] < .28 * m.size and np.median([p[3].max() for p in q]) > 150:
+            x, y, w, h, _ = st[i]; box_ = sum(p[5].mean() for p in q) / len(q) > .84
+            if not box_ and np.median([dark_around(room, p) for p in q]) > .6: continue      # pale book spines and patterns: a light stands out from the dark around it
+            o.append({'id': f'{"windows" if box_ else "lights"}{i}', 'type': 'skyline' if box_ else 'lights', 'box': fr(x * 8, y * 8, (x + w) * 8, (y + h) * 8), 'notes': f'{len(q)} small bright spots'})
     for g_ in o:
         if g_['type'] == 'skyline': can = [q for q in can if not (g_['box'][0] <= room.frac(q[0], q[1])[0] <= g_['box'][2] and g_['box'][1] <= room.frac(q[0], q[1])[1] <= g_['box'][3])]      # lit windows far away are upright and bright too
     if 0 < len(can) <= 24: o.append({'id': 'candles', 'type': 'candles', 'points': [[round(float(v), 4) for v in room.frac(q[0], q[1])] for q in can], 'notes': f'{len(can)} small upright flames'})

@@ -1,5 +1,5 @@
 """The ideas are complete, a room and a show can be made for every occasion, and bad pictures are explained kindly."""
-import contextlib, io, json, os, shutil, sys, tempfile, unittest
+import contextlib, io, json, os, re, shutil, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -47,11 +47,16 @@ class Ideas(unittest.TestCase):
 class Show(unittest.TestCase):
     def setUp(s): s.w = Path(tempfile.mkdtemp()); s.addCleanup(shutil.rmtree, s.w)
 
+    def pet(s, i, cut=False):
+        im = Image.new('RGBA', (100, 100)); q = ImageDraw.Draw(im); q.ellipse((10, 5, 90, 95), 'brown'); q.rectangle((45, 90, 55, 99), 'brown')      # a round pet with a leg
+        if cut: im = im.crop((0, 0, 100, 60))
+        im.save(s.w / f'{i}.png')
+
     def make(s, o, *more, pets=(), room=()):
         real = draw.room
         with mock.patch.object(draw, 'room', lambda *a, **k: real(*a, size=SMALL)): code, out = run('draw', o, s.w, *room)
         s.assertEqual(code, 0, out); p = s.w / 'scene.json'; d = json.loads(p.read_text())
-        for i in pets: Image.new('RGBA', (90, 90), 'brown').save(s.w / f'{i}.png'); d['cutouts'].append({'id': i, 'file': f'{i}.png', 'name': i.title(), 'size': .2})
+        for i in pets: s.pet(i); d['cutouts'].append({'id': i, 'file': f'{i}.png', 'name': i.title(), 'size': .2})
         p.write_text(json.dumps(d)); code, out = run('plan', o, s.w, *more); s.assertEqual(code, 0, out); return json.loads(p.read_text())
 
     def check(s, d):
@@ -80,6 +85,23 @@ class Show(unittest.TestCase):
 
     def test_countdown(s): d = s.make('new-year', '--countdown'); s.assertFalse([n for n in s.check(d) if 'competes' in n or 'Quiet for more' in n]); s.assertEqual(d['countdown']['zero_at'], '10:00'); s.assertEqual(d['repeat_to'], d['loop'])
 
+    def test_a_day_we_do_not_know_is_not_mistaken_for_another(s):
+        near = lambda x: re.search(r'Did you mean ([\w-]+)', run('ideas', x)[1]); s.assertIsNone(near('Pancake Day'))
+        for x, y in (("New Year's Eve", 'new-year'), ("Mother's Day", 'parents-day'), ('Eid', 'ramadan-eid'), ("St Patrick's Day", 'st-patricks'), ('Chinese New Year', 'lunar-new-year')): s.assertEqual(near(x)[1], y)
+
+    def test_midnight_is_a_real_moment(s):
+        d = s.make('new-year', '--countdown', '--quiz'); at = lambda t: {e['do'] for e in d['events'] if e['at'] == t}; s.assertEqual(at('10:00'), {'fireworks', 'confetti'}); s.assertTrue(any(e.get('big') for e in d['events'])); s.assertNotIn('Happy New Year', [m['text'] for m in d['screen']])
+        t = [(start_s(e['at']), start_s(e['at']) + e['for']) for e in d['events']]; wide = [a[1] for a, b in zip(t, t[1:]) if b[0] - a[1] >= 52]; s.assertEqual(len(wide), 2); s.assertLess(wide[0], 420); s.assertGreater(wide[1], 660); s.check(d)
+
+    def test_words_fit_a_pet_from_a_photo(s):
+        d = s.make('new-year', pets=('pickle',)); say = [e['say'] for e in d['events'] if e.get('who') == 'pickle']; s.assertFalse([x for x in say if 'waves' in x or 'A giant' in x], say); s.assertTrue(any('as big as a giant' in x for x in say)); s.assertNotIn(('walk', 'pickle'), [(e['do'], e.get('who')) for e in d['events']])
+
+    def test_a_pet_cut_off_at_the_chest_only_peeks(s):
+        s.make('christmas', pets=('biscuit',)); p = s.w / 'scene.json'; d = json.loads(p.read_text()); s.pet('pickle'); s.pet('biscuit', cut=True)
+        s.assertEqual(start.cut_off(s.w / 'biscuit.png'), 'low'); s.assertEqual(start.cut_off(s.w / 'pickle.png'), ''); d['cutouts'] = [{'id': i, 'file': f'{i}.png', 'name': i.title(), 'size': .2} for i in ('pickle', 'biscuit')]; p.write_text(json.dumps(d)); code, out = run('plan', 'christmas', s.w, '--again'); s.assertEqual(code, 0, out)
+        ev = json.loads(p.read_text())['events']; do = {e['do'] for e in ev if e.get('who') == 'biscuit'}; s.assertEqual(do, {'peek'}); s.assertTrue({e['do'] for e in ev if e.get('who') == 'pickle'})
+        Image.open(s.w / 'biscuit.png').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(s.w / 'biscuit.png'); s.assertEqual(start.cut_off(s.w / 'biscuit.png'), 'top'); code, out = run('plan', 'christmas', s.w, '--again'); s.assertEqual(code, 0, out); s.assertIn('Biscuit is left out', out); s.assertNotIn('biscuit', [e.get('who') for e in json.loads(p.read_text())['events']])
+
     def test_one_more_character(s):
         s.make('birthday'); code, out = run('character', 'owl', s.w, '--wearing', 'glasses'); s.assertEqual(code, 0, out); d = json.loads((s.w / 'scene.json').read_text()); s.assertTrue((s.w / 'owl-with-glasses.png').exists())
         d['events'][0].update(who='owl-with-glasses'); s.check(d); code, out = run('character', 'unicorn', s.w); s.assertEqual(code, 1); s.assertIn('owl', out); s.assertEqual(run('character', 'balloon', s.w, '--wearing', 'hat')[0], 1)
@@ -96,7 +118,7 @@ class Show(unittest.TestCase):
                 sky = next(g for g in d['regions'] if g['type'] == 'sky'); x0, y0, x1, y1 = start.extent(sky); flights = [e for e in d['events'] if e['do'] == 'fly']; s.assertTrue(flights)
                 for e in flights:
                     s.assertEqual(e['where'], sky['id']); a, b = sorted((e['from'][0], e['to'][0])); s.assertLess(a, x0); s.assertGreater(b, x1); s.assertIn(sky['id'], e['say'])
-                    for p in (e['from'], e['to']): s.assertGreater(p[1] - e['size'], y0 - .001); s.assertLess(p[1], y1)
+                    for p in (e['from'], e['to']): s.assertGreater(p[1] - e['size'] * .8, y0 - .001); s.assertLess(p[1] + e['size'] * .8, y1)
 
     def test_full_disks_are_noticed(s):
         real = shutil.disk_usage; low = lambda gb, where: lambda p: real(p)._replace(free=int(gb * 1e9) if str(p) == str(where) else 10 ** 11); out = s.w / 'out'; out.mkdir(); w = s.w.resolve() / 'work'

@@ -43,7 +43,8 @@ def cut(path, out=None, box=None, keep=(), drop=()):
     x0, y0, x1, y1 = bounds((A > .03).astype(np.uint8)); o = np.dstack([C[y0:y1, x0:x1], (A[y0:y1, x0:x1] * 255).astype(np.uint8)]); k = min(1., 1600 / max(o.shape[:2]))
     if k < 1: a = o[..., 3:] / 255.; q = cv2.resize(np.dstack([o[..., :3] * a, a * 255]), None, fx=k, fy=k, interpolation=cv2.INTER_AREA); o = np.dstack([q[..., :3] / np.maximum(q[..., 3:] / 255, 1e-3), q[..., 3]]).clip(0, 255).astype(np.uint8)
     out = out or os.path.splitext(path)[0] + '-cutout.png'; write(out, o); fl = flat_edges(o)
-    if fl: notes.append(f'It is cut straight off at the {" and ".join(fl)}, because the photo ends there. Use it only for a peek, or behind something that hides that edge.')
+    if 'top' in fl: notes.append('The top of the head is cut off, because the photo ends there. Nothing can hide that: ask for a photo with the whole head in it.')
+    elif fl: notes.append(f'It is cut straight off at the {" and ".join(fl)}, because the photo ends there. Use it only for a peek, or behind something that hides that edge.')
     if max(o.shape[:2]) < 500: notes.append(f'It is only {o.shape[1]}x{o.shape[0]} pixels. Keep it small in the room, or use a larger photo.')
     if (A > .5).mean() > .85: notes.append('Almost the whole photo was kept. Check it, and draw a --box if the background is still there.')
     h, w = o.shape[:2]; a = o[..., 3:] / 255.; ch = np.kron(np.indices((h // 24 + 1, w // 24 + 1)).sum(0) % 2, np.ones((24, 24)))[:h, :w, None] * 60 + 150; look = np.hstack([(o[..., :3] * a + b * (1 - a)).astype(np.uint8) for b in (ch, np.full((h, w, 1), 24.), np.full((h, w, 3), (60, 200, 60.)))]); k = min(1., 1600 / look.shape[1]); v = os.path.splitext(out)[0] + '-look.jpg'; write(v, cv2.resize(look, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)); return out, v, notes

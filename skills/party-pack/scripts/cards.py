@@ -6,6 +6,7 @@ FADES = 3               # seconds of fading that come with the hold
 BEFORE, AFTER = 4, 5    # quiet seconds kept around a surprise
 EDGE = 8                # keep away from the loop's join
 COUNTDOWN_CLEAR = 180   # no card in the last three minutes before midnight
+AFTER_ZERO = 60         # nor in the first minute after it
 HOLDS = (40, 30, 25, 20, 15)
 
 
@@ -44,7 +45,7 @@ def busy(scene, loop):
         if not isinstance(count, dict) or not re.fullmatch(r"(\d+:)?\d+:\d\d", str(count.get("zero_at"))):
             raise NoRoom('I cannot tell when the countdown reaches zero. Give it as "countdown": {"zero_at": "m:ss"}.')
         spans.append((0, 30))      # the "press play at" card
-        spans.append((secs(count["zero_at"]) - COUNTDOWN_CLEAR, loop))
+        spans.append((secs(count["zero_at"]) - COUNTDOWN_CLEAR, secs(count["zero_at"]) + AFTER_ZERO))
     return spans
 
 

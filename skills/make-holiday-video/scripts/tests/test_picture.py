@@ -1,3 +1,4 @@
+import pytest
 import json, os, shutil
 import cv2, numpy as np, pytest
 from engine import inspect_, scene as S, signs
@@ -44,6 +45,12 @@ def test_countdown_tells_the_right_time(scene):
     s = scene('new-year'); w = Show(s); q = w.screens[0]; assert q.now(50.)[0] == ('clock', 'MIDNIGHT IN', '1:10') and q.now(60.)[0][2] == '1:00' or q.now(60.)[0][0] == 'text'
     assert q.now(110.)[0] == ('clock', '', '10') and q.now(119.99)[0] == ('clock', '', '1') and q.now(120.)[0] == ('text', 'Happy New Year!', '')
     s2 = scene('new-year', regions=[g for g in s['regions'] if g['id'] != 'tv'], screen=[]); a = Show(s2); assert diff(a.frame(100.)[:90, 330:630], a.frame(101.)[:90, 330:630]) > .5      # no screen: a board at the top
+
+
+def test_everyone_can_count_along(scene, rooms):
+    s = scene('new-year'); w = Show(s); x = Show(dict(s, countdown=dict(s['countdown'], big=False))); same = lambda t: diff(w.frame(t), x.frame(t)); assert same(109.) == 0 and same(140.) == 0      # only the last ten seconds and the greeting
+    assert same(117.) > 3 and same(115.5) > 3 and same(123.) > 3 and diff(w.frame(115.5), w.frame(116.5)) > 3
+    assert not S.check(dict(S.load(str(rooms / 'new-year')), events=[{'at': '2:00', 'do': d, 'for': 20, 'say': 'x'} | ({'where': 'sky'} if d == 'fireworks' else {}) for d in ('fireworks', 'confetti')]), files=False)[1].problems
 
 
 def test_words_that_do_not_fit_or_cannot_be_written():
@@ -105,6 +112,30 @@ def test_stills_without_times_catch_the_shooting_star(scene, monkeypatch):
     import types; cli.still(types.SimpleNamespace(times=[], every=None, full=False)); w = Show(s); assert np.abs(w.frame(got[0]).astype(int) - Show(dict(s, events=[])).frame(got[0])).max() > 60
 
 
+def photo_hearth(d, flames):
+    """A hearth as in a photo: brown walls lit by the fire, and flames so bright that their middle is white."""
+    im = np.full((540, 960, 3), (20, 45, 70), np.uint8); cv2.rectangle(im, (300, 150), (660, 450), (12, 60, 120), -1)
+    if flames:
+        for r, c in ((1., (60, 140, 250)), (.86, (170, 215, 255)), (.7, (250, 253, 255))): cv2.fillPoly(im, [np.int32([[480 - 110 * r, 430], [400 + 20 / r, 330], [480, 430 - 230 * r], [560 - 20 / r, 330], [480 + 110 * r, 430]])], c)
+    cv2.imwrite(str(d / 'p.png'), cv2.GaussianBlur(im, (0, 0), 2)); s, r = S.check({'picture': 'p.png', 'size': [960, 540], 'loop': '1:00', 'regions': [{'id': 'fire', 'type': 'fire', 'box': [.3125, .278, .6875, .833], 'glow': 0}], 'events': []}, str(d)); assert not r.problems, r.problems; return s
+
+
+def test_a_photographed_fire_moves_without_smearing_the_hearth(tmp_path):
+    from engine.effects import flame_mask
+    s = photo_hearth(tmp_path, True); w = Show(s); m = np.zeros((540, 960), np.float32); m[150:450, 300:660] = flame_mask(w.room.base[150:450, 300:660].astype(np.float32)); assert m[400, 480] > .9 and m[200, 330] < .05      # the white middle is flame, the lit wall is not
+    f = [w.frame(t).astype(int) for t in (3, 3.4, 20)]; assert diff(f[0][250:430, 420:540], f[1][250:430, 420:540]) > 2; wall = cv2.dilate(m, np.ones((61, 61))) == 0; wall[:150] = wall[450:] = False; wall[:, :304] = wall[:, 656:] = False; assert wall.sum() > 5000
+    for g in f: assert np.abs(g - w.room.base)[wall].mean() < 6; assert g[395:420, 460:500].mean() > 200      # as bright as it was, no holes
+
+
+def test_an_empty_hearth_gets_drawn_flames(tmp_path):
+    w = Show(photo_hearth(tmp_path, False)); assert (w.frame(3)[330:445, 400:560, 2].astype(int) - w.room.base[330:445, 400:560, 2]).max() > 80
+
+
+def test_a_lit_candle_in_a_photo_flickers(tmp_path):
+    im = np.full((540, 960, 3), 40, np.uint8); cv2.rectangle(im, (470, 300), (490, 400), (200, 220, 230), -1); cv2.ellipse(im, (480, 285), (7, 15), 0, 0, 360, (120, 220, 255), -1); cv2.imwrite(str(tmp_path / 'p.png'), cv2.GaussianBlur(im, (0, 0), 1.2))
+    s, r = S.check({'picture': 'p.png', 'size': [960, 540], 'loop': '1:00', 'regions': [{'id': 'c', 'type': 'candles', 'points': [[.5, .528]]}], 'events': []}, str(tmp_path)); assert not r.problems, r.problems; w = Show(s); assert np.abs(w.frame(2).astype(int) - w.frame(2.6)).max() > 8
+
+
 def lit(scene, n=2):
     """The halloween room with n burning candles close together, painted into the picture."""
     s = scene('halloween', cutouts=[], events=[], screen=[], cards=[], regions=[{'id': 'c', 'type': 'candles', 'points': [[.58 + .018 * i, .62] for i in range(n)]}]); R = Show(s).room; a = R.base
@@ -138,7 +169,7 @@ TOOLS = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 def real(tmp_path):
     """A photo-like room (rendered for this project): a stone hearth, burning candles and shiny brass on the mantel, an evening sky."""
     if not os.path.exists(os.path.join(TOOLS, 'pack.py')): pytest.skip('the test picture is only in the repository, not in the packed plugin')
-    shutil.copy(os.path.join(TOOLS, 'test-data', 'photo-like-room.webp'), tmp_path / 'room.webp')
+    for n, q in (('photo-like-room', 'room'), ('photo-like-bookcase', 'bookcase')): shutil.copy(os.path.join(TOOLS, 'test-data', n + '.webp'), tmp_path / (q + '.webp'))
     def f(**k):
         d = dict(picture='room.webp', size=[960, 540], loop='1:00', regions=[], events=[], **{}); d.update(k); json.dump(d, open(tmp_path / 'scene.json', 'w')); s, r = S.check(S.load(str(tmp_path)), str(tmp_path)); assert not r.problems, r.problems; return s
     return f
@@ -235,3 +266,36 @@ def test_only_the_flame_sways_not_what_hangs_beside_it(scene):
     c = Candles(R, dict(g, glow=0), s['loop']); assert c.c[0]['st'] == 'alive'; F = []
     for t in np.arange(0, 9, .5): a = R.base.copy(); c.draw(a, t); F.append(np.abs(a.astype(int) - R.base).max(2))
     F = np.max(F, 0); beside = np.r_[F[y - 22:y + 14, x - 11:x - 7].ravel(), F[y - 22:y + 14, x + 8:x + 12].ravel()]; assert beside.max() < 12 and F[y - 10:y + 6, x - 5:x + 6].max() > 25
+
+
+def test_suggest_a_lamp_by_a_bookcase_is_no_fire(real):
+    from engine.look import suggest
+    g = suggest(Room(real(picture='bookcase.webp'), [1920, 1080])); by = lambda k: [q for q in g if q['type'] == k]
+    assert len(by('fire')) == 1 and by('fire')[0]['box'][2] < .3 and not by('lights') and len(by('sky')) == 1; assert len(by('candles')[0]['points']) == 7      # four small ones on the mantel, three large ones near the camera
+
+
+@pytest.mark.parametrize('light', [1., 1.06, 1.12, 1.2])
+def test_firelight_never_shows_the_edge_of_its_box(real, tmp_path, light):
+    s = real(); cv2.imwrite(str(tmp_path / 'b.png'), np.clip(cv2.imread(str(tmp_path / 'room.webp')) * light, 0, 255).astype(np.uint8)); s = real(picture='b.png', regions=[{'id': 'f', 'type': 'fire', 'box': [.16, .59, .275, .765], 'glow': 0}])
+    w = Show(s, [1920, 1080]); F = w.fires[0]; x0, y0, x1, y1 = F.box; assert F.alive      # a well lit hearth stone reaches into the box
+    for t in (3, 11.5, 40):
+        d = w.room.base.copy(); F.draw(d, t); d = np.abs(d.astype(int) - w.room.base).max(2); step = [float(np.percentile(q, 90)) for q in (d[y1 - 3, x0:x1], d[y0 + 2, x0:x1], d[y0:y1, x0 + 2], d[y0:y1, x1 - 3])]; assert max(step) < 10, step
+
+
+def test_the_big_greeting_has_no_double(scene):
+    s = scene('new-year'); c = s['countdown']; assert c['big'] and c['after']; w = Show(s); z = c['zero']; from engine.signs import Finale
+    q = next((q for q in w.screens if q.cd), None) or next(q for q in w.layers if type(q).__name__ == 'Board'); k = lambda t: (lambda im: (q.draw(im, t), diff(im, w.room.base))[1])(w.room.base.copy())
+    assert k(z - 5) > 0 and k(z + .1) == k(z + 5) == 0 and 0 < k(z + Finale.HELLO - .9) < k(z + Finale.HELLO + 1)      # the board waits, then comes back softly
+
+
+def test_a_wide_giant_fits_the_window(real, tmp_path):
+    a = np.zeros((300, 700, 4), np.uint8); cv2.ellipse(a, (350, 150), (345, 145), 0, 0, 360, (40, 140, 240, 255), -1); cv2.imwrite(str(tmp_path / 'fish.png'), a)
+    for e in ({}, {'size': .5}, {'place': [.56, .5]}):
+        s = real(cutouts=[{'id': 'p', 'file': 'fish.png', 'kind': 'toy'}], regions=[{'id': 'sky', 'type': 'sky', 'box': [.53, .22, .8, .52], 'show': [], 'auto_front': False}], events=[dict({'at': '0:10', 'do': 'giant', 'who': 'p', 'where': 'sky', 'for': 20, 'say': 'x'}, **e)]); w = Show(s, [1280, 720]); p = w.sprites[0]; x0, _, x1, _ = p.region[0]
+        for t in (15, 18, 25): b = p.seen(t)[0]; assert b[0] > x0 + 2 and b[2] < x1 - 2, (e, b, x0, x1) and b[3] < p.region[0][3] - 2
+
+
+def test_a_board_steps_aside_for_the_big_numbers(scene):
+    s = scene('new-year'); s = scene('new-year', regions=[g for g in s['regions'] if g['id'] != 'tv'], screen=[]); w = Show(s); z = s['countdown']['zero']; q = next(q for q in w.layers if type(q).__name__ == 'Board')
+    def k(t): im = w.room.base.copy(); q.draw(im, t); return diff(im, w.room.base)
+    assert k(z - 12) > k(z - 10.7) > 0 and not any(k(z + t) for t in (-10.1, -5, -.1, 0, 4)) and k(z + 9) > 0
