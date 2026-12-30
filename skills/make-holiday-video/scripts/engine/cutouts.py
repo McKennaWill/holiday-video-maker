@@ -34,6 +34,7 @@ class Sprite:
         s.room, s.e, s.fires, s.T = room, e, fires, scene['loop']; c = scene['cuts'][e['who']]; s.c = c; im, s.mark = art(scene, c); d = s.do = e['do']; s.sounds = []; H, W = room.H, room.W; s.stay = e.get('stay', False)
         size = e.get('size', c.get('size', SIZE[d]) if d != 'giant' else None); s.region = room.roi(e['where']) if e.get('where') else None
         if size is None: size = 1.05 * (s.region[0][3] - s.region[0][1]) / room.ky if s.region else SIZE['giant']
+        if d == 'giant' and s.region and e.get('side', 'bottom') in ('top', 'bottom'): size = min(size, .9 * (s.region[0][2] - s.region[0][0]) * im.shape[0] / im.shape[1] / room.ky)      # a wide one, such as a fish, fits between the sides of the window
         s.h = max(8, size * room.ky); s.w = s.h * im.shape[1] / im.shape[0]
         flip = e.get('flip', False); way = c.get('faces')
         if d in ('walk', 'fly') and 'flip' not in e and way in ('left', 'right'): flip = (e['to'][0] > e['from'][0]) != (way == 'right')
@@ -69,6 +70,8 @@ class Sprite:
             s.edge = float(np.median(xs)); s.ay = y; s.hide = np.maximum.accumulate(m, 1) if s.side == 'left' else np.maximum.accumulate(m[:, ::-1], 1)[:, ::-1]
     def place_giant(s, e):
         s.box = s.region[0] if s.region else (0, 0, s.room.W, s.room.H); x0, y0, x1, y1 = s.box; s.ax = s.room.pt(e['place'])[0] if 'place' in e else (x0 + x1) / 2; s.ay = s.room.pt(e['place'])[1] if 'place' in e else y1
+        whole = s.region and s.w > 1.2 * s.h and 'bottom' not in s.edges; s.rise = 1 + .35 * max(0., (y1 - y0) / s.h - 1) if whole else .82      # a whole wide one swims up into the sky, others stand behind the sill
+        if s.region and s.side in ('top', 'bottom'): s.ax = float(np.clip(s.ax, min(x0 + s.w * .54, (x0 + x1) / 2), max(x1 - s.w * .54, (x0 + x1) / 2)))
 
     def where(s, t):
         """Feet (middle of the bottom edge) in pixels, turn in degrees, how visible, stretch."""
@@ -79,7 +82,7 @@ class Sprite:
             if L >= 11 and d == 'peek': up *= 1 - .62 * float(sm((q - mid + 1.1) / .8) * sm((mid + 1.3 - q) / .9))
             bob = .012 * h * np.sin(q * 1.3) * up; turn = (e.get('tilt', 0) + 4 * np.sin(q * .62 + .5)) * up
             if d == 'giant':
-                x0, y0, x1, y1 = s.box; sh = .82
+                x0, y0, x1, y1 = s.box; sh = s.rise
                 if s.side in ('left', 'right'): z = -1 if s.side == 'left' else 1; x = (x0 if z < 0 else x1) + z * (w * .5 - w * .78 * up); return x, min(s.ay, y1) + h * .06 + bob, turn, 1.
                 if s.side == 'top': return s.ax, y0 + h * sh * up + bob, turn, 1.
                 return s.ax, y1 + h - h * sh * up + bob, turn, 1.
