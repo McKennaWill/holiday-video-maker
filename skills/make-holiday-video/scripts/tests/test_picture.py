@@ -326,3 +326,24 @@ def test_suggest_a_lampshade_before_an_orange_curtain_is_no_fire(real, tmp_path)
     from engine.look import suggest
     a = cv2.resize(cv2.imread(str(tmp_path / 'room.webp')), (1920, 1080)); cv2.rectangle(a, (1220, 330), (1420, 560), (40, 110, 215), -1); cv2.fillPoly(a, [np.array([[1270, 390], [1350, 390], [1375, 470], [1245, 470]])], (223, 237, 249)); cv2.imwrite(str(tmp_path / 's.png'), a); n = []
     f = [q['box'] for q in suggest(Room(real(picture='s.png'), [1920, 1080]), n) if q['type'] == 'fire']; assert len(f) == 1 and f[0][2] < .3 and not n, (f, n)
+
+
+@pytest.mark.parametrize('box', [[.16, .59, .275, .765], [.13, .55, .29, .775], [.12, .5, .3, .8]])
+def test_small_flames_beside_the_big_one_move_too(real, tmp_path, box):
+    a = cv2.resize(cv2.imread(str(tmp_path / 'room.webp')), (1920, 1080)).astype(np.float32); few = [(507, 742, 26, 7), (521, 742, 20, 6), (498, 700, 24, 6)]
+    for x, foot, h, w in few:
+        for q in range(h):
+            b = w * (1 - q / h) ** .8 + .8; p = a[foot - q]; p[int(x - b * 1.6):int(x + b * 1.6)] = np.maximum(p[int(x - b * 1.6):int(x + b * 1.6)], (60, 120, 215)); p[int(x - b):int(x + b)] = (195, 222, 252)
+    cv2.imwrite(str(tmp_path / 's.png'), np.uint8(np.clip(cv2.GaussianBlur(a, (0, 0), .8), 0, 255))); w = Show(real(picture='s.png', regions=[{'id': 'f', 'type': 'fire', 'box': box, 'glow': 0}]), [1920, 1080]); F = w.fires[0]; F.k = 0.; F.sp = []; I = [w.room.base.copy() for _ in range(6)]
+    for i, q in enumerate(I): F.draw(q, 3 + i * .31)
+    move = lambda x0, y0, x1, y1: float(np.mean([np.abs(I[i][y0:y1, x0:x1].astype(np.float32) - I[i + 1][y0:y1, x0:x1]).mean() for i in range(5)])); m = [move(x - w_, y - h, x + w_, y - 2) for x, y, h, w_ in few]
+    assert min(m) > 8, m; assert move(316, 793, 518, 817) < 4 and move(316, 822, 518, 838) < .5 and move(538, 600, 575, 780) < .5      # embers, hearth stone, and the wall of stones close beside them
+
+
+@pytest.mark.parametrize('style', ['glow', 'chalk', 'paper'])
+def test_one_message_leaves_before_the_next_comes(scene, style):
+    s = scene('halloween'); g = next(g for g in s['regions'] if g['type'] == 'screen'); s = scene('halloween', regions=[dict(q, style=style) if q['id'] == g['id'] else q for q in S.load(s['folder'])['regions']], screen=[{'text': 'IIII', 'for': 10}, {'text': 'OOOO', 'for': 10}]); w = Show(s); q = w.screens[0]
+    def at(t): im = np.zeros_like(w.room.base); q.draw(im, t); return im.astype(np.float32)
+    t = np.arange(8.9, 10.1, .02); z = [q.now(v)[2] for v in t]; none = at(t[int(np.argmin(np.abs(np.array(z) - .5)))]); a, b = at(5.), at(15.); A, C = np.abs(a - none).max(2) > 40, np.abs(b - none).max(2) > 40; only_a, only_b = A & ~C, C & ~A; assert only_a.sum() > 20 and only_b.sum() > 20
+    d = lambda im, k: float(np.abs(im - none).max(2)[k].mean()); share = lambda im, k, own, other: (d(im, k) - d(other, k)) / (d(own, k) - d(other, k))      # how much of a word is there, beyond the glow of the other
+    for v in t: im = at(v); assert min(share(im, only_a, a, b), share(im, only_b, b, a)) < .06, v

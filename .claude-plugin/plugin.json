@@ -1,6 +1,6 @@
 {
   "name": "holiday-video-maker",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Say \"make a Halloween video\" and get a long, looping holiday video for your TV, with a flickering fire, your own pets and a surprise every minute. Quiz, vote and QR codes for guests if you like.",
   "author": {"name": "Holiday Video Maker"},
   "keywords": ["holiday", "video", "party", "family", "tv", "quiz"]

@@ -47,16 +47,27 @@ def flame_mask(f):
     cv2.drawContours(full, [c for c in cs if cv2.contourArea(c) >= max(4, .03 * big)], -1, 1, -1); return np.maximum(m * (cv2.dilate(full, np.ones((5, 5), np.uint8)) > 0), cv2.GaussianBlur((full * ((on > 0) | (Y > 190))).astype(np.float32), (0, 0), 1) * full)
 
 
+def small_flames(f, every, tall, big):
+    """The short flames beside the big ones: upright, as hot as the big flame, and standing above its foot. Embers lie lower, logs and lit stones are wide."""
+    h = every.shape[0]; heat = np.minimum(f[..., 2], f[..., 1] * 1.22); hot = float(np.median(heat[tall > 0])); foot = big[1] + big[3]; o = np.zeros_like(every)
+    rest = every & (1 - cv2.morphologyEx(every, cv2.MORPH_OPEN, np.ones((1, max(5, int(big[3] * .45))), np.uint8))); rest[tall > 0] = 0; n, lab, st, _ = cv2.connectedComponentsWithStats(rest, connectivity=4)
+    for i in range(1, n):
+        x, y, a, b, ar = st[i]; me = lab == i
+        if b > max(4, .07 * big[3]) and b > .9 * a and ar > .3 * a * b and y + .6 * b < foot - .08 * big[3] and np.percentile(heat[me], 75) > hot - 14: o[me] = 1
+    return o
+
+
 class Fire:
     def __init__(s, room, g, T, film):
         s.T, s.film = T, film; (x0, y0, x1, y1), m = room.roi(g['id']); s.id = g['id']; s.k = g.get('strength', 1.); w, h = x1 - x0, y1 - y0; s.off = rng('fire', g['id']).uniform(0, FIRE_N); s.cycles = max(1, round(T / 46)); s.mean = np.asarray(film[::4, FIRE_H // 3:]).mean((1, 2)); s.mean = s.mean / s.mean.mean() - 1
         p = room.base[y0:y1, x0:x1]; f = p.astype(np.float32); ev = lambda k: np.clip(np.minimum(np.arange(k) + .5, k - np.arange(k) - .5) / (.07 * k), 0, 1).astype(np.float32); ev = ev(h)[:, None] * ev(w)[None]; hot = flame_mask(f) * (m / 255.); s.alive = g.get('style', 'alive' if (hot > .5).mean() > .03 else 'draw') == 'alive'
         cx, by = (x0 + x1) / 2, y1
         if s.alive:      # only flame moves: what is yellow or white hot, and what burns close around it. Embers, glowing logs and lit stones stay where they are
-            core = ((f[..., 2] > 205) & (f[..., 1] > .66 * f[..., 2]) & ((f[..., 2] - f[..., 0] > 12) | (f.min(2) > 215)) & (m > 128)).astype(np.uint8); z = max(1, h // 160); core = cv2.morphologyEx(core, cv2.MORPH_OPEN, np.ones((z, z), np.uint8)); tall = cv2.morphologyEx(core, cv2.MORPH_OPEN, np.ones((max(3, int(h * .15)), 1), np.uint8)); core = tall if tall.any() else core      # a flame is tall; the lit hearth stone below it is a flat strip
+            core = ((f[..., 2] > 205) & (f[..., 1] > .66 * f[..., 2]) & ((f[..., 2] - f[..., 0] > 12) | (f.min(2) > 215)) & (m > 128)).astype(np.uint8); z = max(1, h // 160); core = cv2.morphologyEx(core, cv2.MORPH_OPEN, np.ones((z, z), np.uint8)); every = core; tall = cv2.morphologyEx(core, cv2.MORPH_OPEN, np.ones((max(3, int(h * .15)), 1), np.uint8)); core = tall if tall.any() else core      # a flame is tall; the lit hearth stone below it is a flat strip
             n, lab, st, _ = cv2.connectedComponentsWithStats(core); top = max((st[i][4] for i in range(1, n)), default=0)
-            big = max(range(1, n), key=lambda i: st[i][4], default=0); foot = st[big][1] + .85 * st[big][3]; keep = [i for i in range(1, n) if st[i][4] > .03 * top and st[i][1] < foot and (st[i][3] > .75 * st[i][2] or st[i][3] > .3 * h)]; core = np.isin(lab, keep).astype(np.uint8) if keep else core * 0; white = np.clip((f[..., 1] - 150) / 60, 0, 1) * (core > 0)
-            r = max(3, int(h * .05)); hot = np.maximum(hot, white) * cv2.GaussianBlur(cv2.dilate(core, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))).astype(np.float32), (0, 0), r / 3)
+            big = max(range(1, n), key=lambda i: st[i][4], default=0); foot = st[big][1] + .85 * st[big][3]; keep = [i for i in range(1, n) if st[i][4] > .03 * top and st[i][1] < foot and (st[i][3] > .75 * st[i][2] or st[i][3] > .3 * h)]; core = np.isin(lab, keep).astype(np.uint8) if keep else core * 0
+            few = small_flames(f, every, core, st[big]) if keep else core; white = np.clip((f[..., 1] - 150) / 60, 0, 1) * ((core | few) > 0)
+            r = max(3, int(h * .05)); near = lambda c, r: cv2.GaussianBlur(cv2.dilate(c, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))).astype(np.float32), (0, 0), r / 3); hot = np.maximum(hot, white) * np.maximum(near(core, r), near(few, max(2, h // 64)))      # a small flame has a small margin: the stone beside it is close
         if s.alive and (hot > .4).any():      # split the picture into its flames and the hearth without them
             hx0, hy0, hx1, hy1 = bounds((hot > .4).astype(np.uint8)); cx = x0 + (hx0 + hx1) / 2; by = y0 + hy1; s.fw = (hx1 - hx0) * 1.12; s.fh = (hy1 - hy0) * 1.25; z = max(1., h / 360); q = cv2.resize(p, (int(w / z), int(h / z)), interpolation=cv2.INTER_AREA); n = (cv2.resize(hot, q.shape[1::-1], interpolation=cv2.INTER_AREA) > .16).astype(np.uint8); n = cv2.dilate(n, np.ones((5, 5), np.uint8))
             qf = q.astype(np.float32); keep = 1. - n.astype(np.float32); soft = lambda x: cv2.GaussianBlur(x, (0, 0), max(3., q.shape[0] * .14)); back = soft(qf * keep[..., None]) / (soft(keep) + 1e-3)[..., None]; a = cv2.GaussianBlur(n.astype(np.float32), (0, 0), 2); s.L = np.maximum(qf - back, 0) * (a * cv2.resize(ev, a.shape[::-1]))[..., None]; s.B = back[..., 2:]; big = lambda x: cv2.resize(x, (w, h), interpolation=cv2.INTER_LINEAR); A = (big(a) * ev)[..., None];      # nothing may end in a straight line at the edge of the box
