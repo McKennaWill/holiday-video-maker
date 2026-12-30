@@ -68,7 +68,7 @@ Every region has an `id`, a `type` and a shape: `box`, `polygon`, or `polygons` 
 | `object` | Draws nothing. Something solid to hide behind | |
 
 All of them: `strength` (1 is normal, 0 to 3), `front`, `soft` (blur of the edge, as a share of the height), `important: true` (get a warning when a QR card covers it).
-For a fire that burns in the picture, draw the box loosely around it: only the flames move, while embers, logs and stones stay still. For an empty hearth, make the box as wide as the logs and as tall as the flames should be, with the bottom on the logs.
+For a fire that burns in the picture, draw the box loosely around it: only the flames move, while embers, logs and stones stay still. If a small flame beside the big one stands still in the preview, give it a small fire box of its own. For an empty hearth, make the box as wide as the logs and as tall as the flames should be, with the bottom on the logs.
 Fireworks need dark to show. Against a bright or blue evening sky, night falls in the sky region while they play, and the evening comes back afterwards.
 
 ## Cutouts
